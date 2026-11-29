@@ -232,3 +232,45 @@ describe('what the recogniser heard instead', () => {
     }
   });
 });
+
+describe('pidgin, for the health records too', () => {
+  const say = (text: string) =>
+    parseQuickRecord(text, { schedule: SCHEDULE, today: TODAY, currentBirds: 480 }).fields[0];
+
+  // Rule 1 of the vocabulary: Pidgin is not a dialect to bolt on
+  // later. A named product carries in it exactly as in English.
+  it('resolves a named product said in pidgin', () => {
+    expect(say('I give dem vitamin for water')?.detail?.treatmentType)
+      .toBe('Glucose + Multivitamin (anti-stress)');
+    expect(say('I don give dem amprolium')?.detail?.treatmentType)
+      .toBe('Anticoccidial (Amprolium)');
+    expect(say('I give dem lasota for water')?.detail?.vaccineName)
+      .toBe('Newcastle Disease Booster (Lasota)');
+  });
+
+  // "Medicine" is the plainest word for this in the language and was
+  // missing outright: these two sentences produced nothing at all.
+  it('hears "medicine"', () => {
+    expect(say('I give dem medicine')?.kind).toBe('treatment');
+    expect(say('I put medicine for their water')?.kind).toBe('treatment');
+  });
+
+  it('hears "injection"', () => {
+    expect(say('I give dem injection')?.kind).toBe('vaccination');
+    expect(say('I don inject dem')?.kind).toBe('vaccination');
+  });
+
+  // Named nothing, so it asks rather than guessing — the farmer taps
+  // the scheduled row on the chip.
+  it('asks when the sentence names no product', () => {
+    const f = say('I don jab dem');
+    expect(f?.kind).toBe('vaccination');
+    expect(f?.detail?.vaccineName).toBeUndefined();
+    expect(f?.caution).toBe('Vaccine not recognised. Pick it before saving');
+  });
+
+  it('still refuses to invent a purchase from a pidgin treatment', () => {
+    // "I buy medicine for 5000" is money out, not a treatment record.
+    expect(say('I buy medicine for 5000')?.kind).toBe('expense');
+  });
+});
