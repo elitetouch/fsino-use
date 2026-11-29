@@ -81,6 +81,25 @@ interface QuickRecordProps {
   readonly onUseWizard?: () => void;
 }
 
+
+/**
+ * OFF ON PURPOSE. The read-back works, but the only voice a phone can
+ * offer is its own, and on most devices that is an American or
+ * British robot reading a Nigerian farmer's record back to them. It
+ * sounded wrong enough to be worse than silence, so nobody sees the
+ * button until the voice is one we chose rather than one we found.
+ *
+ * Everything behind it stays built and tested: the sentences in both
+ * languages, the pidgin detection, and the rule that a voice running
+ * on someone's server is never used. The plan it is waiting on is a
+ * set of short clips recorded in a real Nigerian voice and shipped
+ * with the app, which is the only route that is natural, offline and
+ * free to run at the same time.
+ *
+ * Flip this to true to bring it back. Nothing else needs to change.
+ */
+const SHOW_READ_BACK = false;
+
 const KIND_LABEL: Readonly<Record<ParsedField['kind'], string>> = {
   expense: 'Spent',
   produce_sale: 'Sold',
@@ -656,7 +675,7 @@ export function QuickRecord({
         voice, because a button that cannot work is worse than no
         button.
       */}
-      {speech.available && kept.length > 0 && (
+      {SHOW_READ_BACK && speech.available && kept.length > 0 && (
         <button
           type="button"
           onClick={() =>
