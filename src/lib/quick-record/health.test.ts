@@ -165,3 +165,70 @@ describe('without a protocol loaded', () => {
     expect(p?.payload).not.toHaveProperty('reason');
   });
 });
+
+describe('what the recogniser heard instead', () => {
+  // Real recogniser output, twice, for one spoken "gumboro vaccine".
+  const GUMBORO_ID = '55555555-5555-4555-8555-555555555555';
+  const withGumboro = [
+    ...SCHEDULE,
+    row({
+      id: GUMBORO_ID, name: 'Gumboro / Infectious Bursal Disease (intermediate)',
+      diseaseTarget: 'gumboro', vaccineStrain: 'IBD intermediate (D78 / Bursine-2)',
+      altNames: ['Gumboro', 'IBD', 'Bursine'], scheduledDate: TODAY, critical: true,
+    }),
+  ];
+  const heard = (text: string) =>
+    parseQuickRecord(text, { schedule: withGumboro, today: TODAY }).fields[0];
+
+  it('understands the forms the recogniser actually produced', () => {
+    expect(heard('i gave them gongoro basin')?.detail?.vaccineName)
+      .toBe('Gumboro / Infectious Bursal Disease (intermediate)');
+    expect(heard('i gave them bunguru')?.detail?.vaccineName)
+      .toBe('Gumboro / Infectious Bursal Disease (intermediate)');
+  });
+
+  // The point of the two-pass match: "bunguru" resembles no protocol
+  // name at all, so only the shipped vocabulary can bridge it, and
+  // only the protocol can name the dose the dashboard counts.
+  it('carries a misheard word all the way to the scheduled dose', () => {
+    const p = buildQuickRecordPayloads(
+      parseQuickRecord('i gave them bunguru', { schedule: withGumboro, today: TODAY }).fields,
+      OPTS,
+    )[0];
+    expect(p?.payload).toMatchObject({
+      vaccine_name: 'Gumboro / Infectious Bursal Disease (intermediate)',
+      protocol_item_id: GUMBORO_ID,
+    });
+  });
+
+  it('understands the Lasota forms the recogniser produced', () => {
+    // Same farmer, consecutive attempts at one spoken "Lasota".
+    for (const said of ['i gave them lasuta', 'i gave them last soda']) {
+      expect(heard(said)?.detail?.vaccineName).toBe('Newcastle Disease Booster (Lasota)');
+    }
+  });
+
+  // "Soda" on its own stays an ordinary word: washing soda is real.
+  it('does not read soda alone as a vaccine', () => {
+    const f = parseQuickRecord('i cleaned the drinkers with soda',
+      { schedule: withGumboro, today: TODAY }).fields;
+    expect(f.some((x) => x.kind === 'vaccination')).toBe(false);
+  });
+
+  it('still names it when no protocol is loaded', () => {
+    expect(parseQuickRecord('i gave them bunguru', { today: TODAY })
+      .fields[0]?.detail?.vaccineName).toBe('Gumboro (IBD)');
+  });
+
+  // Every form added for this is nonsense in English, so none of them
+  // can turn an ordinary sentence into a health record. "Basin" was
+  // the tempting one — it is what the recogniser produced for
+  // "vaccine" — and it is left out because a farmer washing a basin
+  // must not be recorded as vaccinating.
+  it('does not claim an ordinary sentence', () => {
+    for (const s of ['i washed the basin', 'the water basin is empty']) {
+      const f = parseQuickRecord(s, { schedule: withGumboro, today: TODAY }).fields;
+      expect(f.some((x) => x.kind === 'vaccination')).toBe(false);
+    }
+  });
+});

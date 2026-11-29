@@ -315,13 +315,28 @@ export const FEED_BRANDS: ReadonlyArray<{
 export const VACCINES: ReadonlyArray<{ re: RegExp; value: string }> = [
   {
     // MISHEARD: every form below was produced by the recogniser for
-    // one spoken "Lasota".
-    re: /\b(lasota|la\s*sota|la\s*so|lassota|la\s*soda|lasotta|the\s*sorta)\b/,
+    // one spoken "Lasota". "Last soda" and "lasuta" came from the
+    // same farmer on consecutive attempts.
+    //
+    // "Last soda" is two real words, and it is here anyway: nobody
+    // writes it in a farm record, and the pair is what the recogniser
+    // reaches for. "Soda" alone is NOT listed — washing soda is a
+    // real thing on a real farm.
+    re: /\b(lasota|la\s*sota|la\s*so|lassota|la\s*soda|lasotta|the\s*sorta|lasuta|la\s*suta|lasuda|last\s*soda|last\s*sota)\b/,
     value: 'Lasota',
   },
   {
-    // MISHEARD: "gumbo", "gum borrow".
-    re: /\b(gumboro|gumbo(?:ro)?|gum\s*borrow|ibd)\b/,
+    // MISHEARD, and this one is the worst in the vocabulary. One
+    // farmer saying "gumboro vaccine" got back "gongoro Basin" and
+    // "bunguru" on consecutive attempts — "bunguru" is five edits
+    // away from the word they said, which is past what any fuzzy
+    // match could safely accept and is why these are listed by hand.
+    //
+    // Every form below is nonsense in English, so none of them can
+    // collide with an ordinary sentence. "Basin" for "vaccine" is NOT
+    // listed for exactly that reason: it is a real word, and a farmer
+    // who washes a basin must not be recorded as vaccinating.
+    re: /\b(gumboro|gumbo(?:ro)?|gum\s*borrow|gongoro|gonguro|gongora|bunguru|bunguro|bonguro|gumburu|gumbura|ibd)\b/,
     value: 'Gumboro (IBD)',
   },
   {

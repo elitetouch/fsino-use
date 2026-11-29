@@ -88,6 +88,15 @@ const routes = (path) => {
           completedAt: null, skipped: false,
         },
         {
+          id: '55555555-5555-4555-8555-555555555555', kind: 'vaccine',
+          name: 'Gumboro / Infectious Bursal Disease (intermediate)',
+          diseaseTarget: 'gumboro', vaccineStrain: 'IBD intermediate (D78 / Bursine-2)',
+          altNames: ['Gumboro', 'IBD', 'Bursine'], method: 'drinking_water',
+          dosage: '1 dose per bird in withdrawn water (no chlorine)',
+          ageDays: 7, scheduledDate: day(0), windowDays: 1, critical: true,
+          completedAt: null, skipped: false,
+        },
+        {
           id: '33333333-3333-4333-8333-333333333333', kind: 'treatment',
           name: 'Anticoccidial (Amprolium)', diseaseTarget: 'coccidiosis',
           vaccineStrain: null, altNames: ['Amprolium', 'Embazin'],

@@ -366,6 +366,31 @@ function today(ctx: ParseContext): string {
   return ctx.today ?? new Date().toISOString().slice(0, 10);
 }
 
+/**
+ * The protocol row for a clause, in two passes.
+ *
+ * THE SECOND PASS IS WHAT MAKES THE MISHEARD LISTS WORTH KEEPING. A
+ * farmer saying "gumboro vaccine" got back "bunguru", which no
+ * protocol name resembles, so the first pass finds nothing. The
+ * shipped vocabulary does know that word, because it was added the
+ * day it was observed, and it answers "Gumboro (IBD)" — which the
+ * protocol DOES recognise. So the canonical name goes back through
+ * the matcher, and a mangled sentence still lands on the scheduled
+ * dose rather than on a generic label.
+ *
+ * The same path carries "vitamin" to "Glucose + Multivitamin
+ * (anti-stress)" when the sentence named no protocol word at all.
+ */
+function protocolFor(
+  clause: string,
+  known: string | undefined,
+  ctx: ParseContext,
+): ProtocolMatch | null {
+  const direct = matchProtocol(clause, ctx.schedule, today(ctx));
+  if (direct !== null || known === undefined) return direct;
+  return matchProtocol(known, ctx.schedule, today(ctx));
+}
+
 /** The protocol row carried onto the field, for the chip and the payload. */
 function protocolDetail(m: ProtocolMatch | null) {
   if (m === null) return {};
@@ -768,8 +793,9 @@ function buildField(
     // is a word; "Newcastle Disease Booster (Lasota)" is the dose this
     // flock is scheduled to receive, and only the second one lets the
     // dashboard mark it given.
-    const scheduled = matchProtocol(clause, ctx.schedule, today(ctx));
-    const vaccineName = scheduled?.name ?? readFrom(clause, VACCINES);
+    const known = readFrom(clause, VACCINES);
+    const scheduled = protocolFor(clause, known, ctx);
+    const vaccineName = scheduled?.name ?? known;
     const dose = readNumber(clause);
     const doseUnit = readUnit(clause);
     return {
@@ -792,8 +818,9 @@ function buildField(
   // here rather than down the numeric path so both forms resolve
   // against the protocol in one place.
   if (kind === 'treatment') {
-    const scheduled = matchProtocol(clause, ctx.schedule, today(ctx));
-    const treatmentType = scheduled?.name ?? readFrom(clause, TREATMENT_TYPES);
+    const known = readFrom(clause, TREATMENT_TYPES);
+    const scheduled = protocolFor(clause, known, ctx);
+    const treatmentType = scheduled?.name ?? known;
     const birds = readNumber(clause);
     const caution = cautionFor(scheduled, treatmentType, 'Treatment');
     // The wizard makes the reason a required field and quick record
