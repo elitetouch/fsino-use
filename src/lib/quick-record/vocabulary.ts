@@ -60,11 +60,21 @@ export const KEYWORDS: ReadonlyArray<{ kind: FieldKind; re: RegExp }> = [
   // tested before the bird-movement verbs that often sit beside it.
   {
     kind: 'vaccination',
-    re: /\b(vaccinat(?:e|ed|ion)|vaccine|jab|dose[ds]?|lasota|gumboro|newcastle|marek|debeak)\b/,
+    // "Injection" sits here rather than under treatment, and it is a
+    // judgement call worth stating. A Nigerian farmer saying "I give
+    // dem injection" is usually talking about a vaccine: the
+    // treatments in the protocol go into drinking water, while the
+    // doses that come on a needle are vaccines. Either way the
+    // sentence names no product, so the chip asks which one and the
+    // farmer settles it in one tap.
+    re: /\b(vaccinat(?:e|ed|ion)|vaccine|jab|jabbed|injection[s]?|inject(?:ed|ing)?|immuni[sz]e[d]?|dose[ds]?|lasota|gumboro|newcastle|marek|debeak)\b/,
   },
   {
     kind: 'treatment',
-    re: /\b(treat(?:ed|ment|ing)?|antibiotic?s?|medicat(?:e|ed|ion)|drugs?|dewormer?|deworm(?:ed|ing)?|vitamins?|coccidiosta(?:t|ts)|coccidiosis|glucose|antistress|anti\s*stress)\b/,
+    // "Medicine" was missing, which is the plainest word for this in
+    // the language: "I give dem medicine" and "I put medicine for
+    // their water" both produced nothing at all.
+    re: /\b(treat(?:ed|ment|ing)?|antibiotic?s?|medicat(?:e|ed|ion)|medicines?|drugs?|dewormer?|deworm(?:ed|ing)?|vitamins?|coccidiosta(?:t|ts)|coccidiosis|glucose|antistress|anti\s*stress)\b/,
   },
 
   // ── Bird-count movements ────────────────────────────────────────────
