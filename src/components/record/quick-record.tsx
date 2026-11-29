@@ -401,6 +401,18 @@ export function QuickRecord({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [kept, currentBirds, finance],
   );
+  /**
+   * What this flock is due around now, for the "did you mean" row.
+   *
+   * Three, because this is a prompt and not a protocol screen: the
+   * farmer is looking for the thing in their hand, and a list long
+   * enough to scroll is one they will ignore.
+   */
+  const dueSoon = useMemo(
+    () => scheduleChoices(protocol, recordDate).slice(0, 3),
+    [protocol, recordDate],
+  );
+
   const hasLowConfidence = kept.some((f) => f.confidence === 'low');
   const note = keepNote ? parsed.leftover : '';
 
@@ -759,6 +771,42 @@ export function QuickRecord({
               on {(EXPENSE_CATEGORY_LABEL[impact.categoryToDate.category] ?? impact.categoryToDate.category).toLowerCase()}.
             </p>
           )}
+        </div>
+      )}
+
+      {/*
+        THE RECOGNISER WILL KEEP INVENTING WORDS, so this is the net
+        under all of them. One farmer saying "gumboro vaccine" got
+        back "gongoro Basin" and then "bunguru" — five edits from the
+        word they said, which no fuzzy match could safely accept and
+        no list could have predicted.
+        
+        What the app does know is what this flock is due. Offering
+        those by name turns an unrecognisable sentence into one tap,
+        and it costs nothing when the guess is wrong: the row's name
+        is appended to what they said, so they can see it land and
+        clear it.
+      */}
+      {text.trim() !== '' && parsed.understoodNothing && dueSoon.length > 0 && (
+        <div className="mt-3">
+          <p className="text-xs font-semibold text-[var(--color-brand-fg)]">
+            Did you mean one of these?
+          </p>
+          <ul className="mt-1.5 flex flex-wrap gap-1.5">
+            {dueSoon.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setText((prev) => `${prev.trim()} ${item.name}`.slice(0, MAX_INPUT))
+                  }
+                  className="rounded-full border border-[var(--color-brand-input-border)] bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]"
+                >
+                  {item.name}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
