@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { AlertTriangle, Check, Loader2, Mic, Square, X } from 'lucide-react';
+import { AlertTriangle, Check, Loader2, Mic, Square, Volume2, X } from 'lucide-react';
 import { useDictation } from '@/lib/quick-record/use-dictation';
+import { useSpeech } from '@/lib/speech/use-speech';
+import { detectTongue, readBack } from '@/lib/speech/phrases';
 import { applyCarryForward, type LastFeedEntry } from '@/lib/quick-record/carry-forward';
 import { activeAliases } from '@/lib/quick-record/learning';
 import { learnFromSave } from '@/lib/quick-record/learn-from-save';
@@ -289,6 +291,15 @@ export function QuickRecord({
 
   const dictation = useDictation(appendDictated);
   const listening = dictation.status === 'listening';
+
+  /**
+   * The app's own voice, for the farmer who cannot read the chips.
+   *
+   * NEVER AUTOMATIC. It speaks on a tap and on nothing else: a phone
+   * that talks by itself in a market is a phone that gets silenced
+   * for good. See use-speech.ts for why it can never cost airtime.
+   */
+  const speech = useSpeech();
 
   // Parsing is a pure function over a 500-character cap, so running it
   // on every keystroke costs nothing and avoids the stale-chip window a
@@ -630,6 +641,34 @@ export function QuickRecord({
             ? 'Tap the microphone and talk, or just type. Pidgin is fine.'
             : 'Type what happened, or use the microphone on your keyboard. Pidgin is fine.'}
         </p>
+      )}
+
+      {/*
+        READ IT BACK.
+        
+        The one moment in this flow that needs reading is the one
+        moment being wrong costs something: the chips, just before
+        saving. A farmer who reads poorly can do everything else here
+        by voice and then has to squint at a row of numbers. This
+        hands them the same sentence in the language they used.
+        
+        Hidden rather than disabled when the phone has no on-device
+        voice, because a button that cannot work is worse than no
+        button.
+      */}
+      {speech.available && kept.length > 0 && (
+        <button
+          type="button"
+          onClick={() =>
+            speech.speaking
+              ? speech.stop()
+              : speech.speak(readBack(kept, detectTongue(text)))
+          }
+          className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-brand-input-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]"
+        >
+          <Volume2 className="h-3.5 w-3.5 text-[var(--color-brand-primary)]" aria-hidden />
+          {speech.speaking ? 'Stop' : 'Read it back'}
+        </button>
       )}
 
       {/* Time of day, always visible once anything parsed.
