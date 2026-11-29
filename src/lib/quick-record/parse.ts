@@ -54,6 +54,7 @@ import {
   type UnitSpec,
 } from './vocabulary';
 import { matchProtocol, reasonForTarget, type ProtocolMatch } from './protocol';
+import { matchOverlay, overlayName, type VocabTerm } from './overlay';
 import type { FlockScheduleItemDto } from '@/lib/api';
 
 /**
@@ -229,6 +230,17 @@ export interface ParseContext {
   readonly schedule?: readonly FlockScheduleItemDto[];
   /** Today, as YYYY-MM-DD, for deciding what was due. */
   readonly today?: string;
+  /**
+   * Words the server taught the app since it was built.
+   *
+   * The shipped vocabulary is a baseline and this adds to it, so a
+   * mishearing found on a Tuesday does not wait for a release to be
+   * understood. Authored by us, not learned from a farmer, so a field
+   * built from one is not flagged the way a learned alias is: it is
+   * the shipped vocabulary, delivered later. See overlay.ts for what
+   * it deliberately cannot do.
+   */
+  readonly extraTerms?: readonly VocabTerm[];
 }
 
 /**
@@ -793,7 +805,8 @@ function buildField(
     // is a word; "Newcastle Disease Booster (Lasota)" is the dose this
     // flock is scheduled to receive, and only the second one lets the
     // dashboard mark it given.
-    const known = readFrom(clause, VACCINES);
+    const known = readFrom(clause, VACCINES)
+      ?? overlayName(clause, ctx.extraTerms, 'vaccination');
     const scheduled = protocolFor(clause, known, ctx);
     const vaccineName = scheduled?.name ?? known;
     const dose = readNumber(clause);
@@ -818,7 +831,8 @@ function buildField(
   // here rather than down the numeric path so both forms resolve
   // against the protocol in one place.
   if (kind === 'treatment') {
-    const known = readFrom(clause, TREATMENT_TYPES);
+    const known = readFrom(clause, TREATMENT_TYPES)
+      ?? overlayName(clause, ctx.extraTerms, 'treatment');
     const scheduled = protocolFor(clause, known, ctx);
     const treatmentType = scheduled?.name ?? known;
     const birds = readNumber(clause);
@@ -1081,7 +1095,12 @@ export function parseQuickRecord(
     const trimmed = clause.trim();
     if (trimmed === '') continue;
 
-    const known = classifyClause(trimmed);
+    const known = classifyClause(trimmed)
+      // The server's own additions rank with the shipped tables,
+      // because that is what they are. Consulted after them so a
+      // later word can never shadow one already understood.
+      ?? matchOverlay(trimmed, ctx.extraTerms)?.kind
+      ?? null;
     // THE PROTOCOL IS VOCABULARY TOO. "Gave them oxytet" names no word
     // the shipped tables know, and it is a treatment this flock is
     // scheduled to receive. Consulted after the shipped vocabulary so
