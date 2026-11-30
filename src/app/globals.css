@@ -179,6 +179,32 @@ button {
   }
 }
 
+/* ───────── SHEETS AND DIALOGS ───────── */
+
+/*
+ * A sheet clips its own corners and must never become a scroll
+ * container.
+ *
+ * THE BUG THIS EXISTS FOR, which only ever showed on a phone. The
+ * sheet held a header, a tall scrolling body and a footer, and was
+ * clipped with `overflow: hidden`. Hidden still makes an element
+ * scrollable programmatically, so when the browser scrolled a focused
+ * row into view, it scrolled the sheet itself as well as the body:
+ * the header slid off the top, the footer rode up the screen, and the
+ * rest of the sheet was blank white with no way to scroll it back,
+ * because a hidden overflow has no scrollbar and a thumb drag goes to
+ * the inner list. A farmer ticking a permission saw the dialog turn
+ * into an empty white card.
+ *
+ * `clip` clips exactly the same way and does NOT create a scroll
+ * container, so there is nothing to scroll. `hidden` stays as the
+ * fallback for browsers that predate it.
+ */
+.sheet-clip {
+  overflow: hidden;
+  overflow: clip;
+}
+
 /* ───────── ANIMATIONS ───────── */
 
 @keyframes fade-up {

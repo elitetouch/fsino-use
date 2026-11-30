@@ -39,6 +39,13 @@ const PEN = { id: 'pen-1', name: 'Pen 1', farmId: 'farm-1', capacity: 600, curre
 
 const routes = (path) => {
   if (path.startsWith('/api/v1/health')) return { ok: true };
+  if (path.includes('/members')) {
+    return { members: [
+      { userId: 2, name: 'Peter Okonmah', email: 'peter@example.com',
+        role: 'staff', status: 'active', permissions: { 'flocks.view': true } },
+    ] };
+  }
+  if (path.startsWith('/api/v1/staff-invites')) return { invites: [] };
   if (path.startsWith('/api/v1/farms')) return { farms: [FARM] };
   if (path.startsWith('/api/v1/flocks/') && path.includes('/daily-records/calendar')) return { days: [] };
   // Before the generic /daily-records rule — the real path is

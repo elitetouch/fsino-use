@@ -317,7 +317,7 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
       <div aria-hidden className="animate-fade-in absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[520px] sm:rounded-2xl">
+      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[520px] sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-5 py-4">
           <div>
             <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Log a sale</p>
@@ -335,7 +335,7 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
           </button>
         </div>
 
-        <div className="flex-1 space-y-3 overflow-y-auto px-5 py-5">
+        <div className="flex-1 min-h-0 space-y-3 overflow-y-auto px-5 py-5">
           <Field label="Cycle" htmlFor="flock">
             <select
               id="flock"
