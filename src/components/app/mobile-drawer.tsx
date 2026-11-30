@@ -58,7 +58,7 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
             <X className="h-4 w-4" />
           </button>
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 pb-4 pt-2">
+        <nav className="flex-1 min-h-0 overflow-y-auto px-3 pb-4 pt-2">
           {visibleGroups.map((group, gi) => (
             <div key={group.heading ?? `g-${gi}`} className={gi > 0 ? 'mt-5' : ''}>
               {group.heading && (

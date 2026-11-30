@@ -284,7 +284,7 @@ function EditPermissionsDialog({ member, onClose }: { member: FarmMemberDto; onC
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
       <div aria-hidden className="animate-fade-in absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[640px] sm:rounded-2xl">
+      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[640px] sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-5 py-4">
           <div>
             <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Edit permissions</p>
@@ -299,7 +299,7 @@ function EditPermissionsDialog({ member, onClose }: { member: FarmMemberDto; onC
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
+        <div className="flex-1 min-h-0 space-y-4 overflow-y-auto px-5 py-5">
           <PermissionsPicker value={permissions} onChange={setPermissions} />
           <FieldError message={error ?? undefined} />
         </div>
@@ -328,7 +328,7 @@ function ConfirmRemoveDialog({
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
       <div aria-hidden className="animate-fade-in absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="animate-fade-up relative z-10 flex w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(180,30,40,0.20)] sm:max-w-[440px] sm:rounded-2xl">
+      <div className="animate-fade-up relative z-10 flex w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(180,30,40,0.20)] sm:max-w-[440px] sm:rounded-2xl">
         <div className="px-5 py-5">
           <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Remove {member.name}?</p>
           <p className="mt-1 text-[0.78125rem] leading-relaxed text-[var(--color-brand-muted)]">
@@ -464,7 +464,7 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
       <div aria-hidden className="animate-fade-in absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[640px] sm:rounded-2xl">
+      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[640px] sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-5 py-4">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
@@ -487,7 +487,7 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
 
         <form
           onSubmit={(e) => { e.preventDefault(); setError(null); invite.mutate(); }}
-          className="flex-1 space-y-4 overflow-y-auto px-5 py-5"
+          className="flex-1 min-h-0 space-y-4 overflow-y-auto px-5 py-5"
         >
           <div>
             <Label htmlFor="email">Email *</Label>

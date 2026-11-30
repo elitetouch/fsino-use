@@ -163,7 +163,7 @@ export function BuyTokensDialog({
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
       <div aria-hidden className="animate-fade-in absolute inset-0 bg-black/40" onClick={onClose} />
 
-      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[460px] sm:rounded-2xl">
+      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[460px] sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-5 py-4">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
@@ -184,7 +184,7 @@ export function BuyTokensDialog({
           </button>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
+        <div className="flex-1 min-h-0 space-y-4 overflow-y-auto px-5 py-5">
           {/* Token type */}
           <div>
             <Label>Token type</Label>

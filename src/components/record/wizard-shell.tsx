@@ -496,7 +496,7 @@ export function LearnMoreDrawer({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
       <div aria-hidden className="absolute inset-0 animate-fade-in bg-black/40" onClick={onClose} />
-      <div className="relative z-10 flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[520px] sm:rounded-2xl">
+      <div className="relative z-10 flex max-h-[85vh] w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[520px] sm:rounded-2xl">
         <header className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-5 py-4">
           <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">{title}</p>
           <button
@@ -508,7 +508,7 @@ export function LearnMoreDrawer({
             <X className="h-4 w-4" />
           </button>
         </header>
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5 text-[0.8125rem] leading-relaxed text-[var(--color-brand-fg)]">
+        <div className="flex-1 min-h-0 space-y-4 overflow-y-auto px-5 py-5 text-[0.8125rem] leading-relaxed text-[var(--color-brand-fg)]">
           {children}
         </div>
       </div>
