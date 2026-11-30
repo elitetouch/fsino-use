@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
@@ -528,6 +529,29 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
                 </button>
               ))}
             </div>
+          </div>
+
+          {/*
+            WHAT THEY WILL ACTUALLY RECORD, said here rather than
+            discovered weeks later.
+
+            Permissions decide what this person may do. The daily
+            record form is a separate thing: it follows the farm's own
+            capture settings until they change it for themselves. That
+            split is reasonable and completely invisible, and it used
+            to end with an owner seeing six steps, their new staff
+            seeing four, and the vaccination entries never arriving.
+          */}
+          <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)] p-3.5 text-[0.75rem] text-[var(--color-brand-muted)]">
+            Their daily record form starts with everything this farm records, set
+            under{' '}
+            <Link
+              href="/settings/farm/daily-record"
+              className="font-semibold text-[var(--color-brand-primary)] underline underline-offset-2"
+            >
+              Farm daily record defaults
+            </Link>
+            . They can shorten their own form later, but never beyond what the farm allows.
           </div>
 
           {role === 'staff' && (
