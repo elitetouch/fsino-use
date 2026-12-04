@@ -1051,6 +1051,18 @@ export const endpoints = {
    * dashboard on a phone to name a vaccine is not a trade worth
    * making.
    */
+  /**
+   * Words taught to every app since it was built.
+   *
+   * Global and identical for every caller, so it needs no farm
+   * context and caches hard. `version` changes when a word is added,
+   * switched off or edited.
+   */
+  vocabulary: () =>
+    unwrap<{ version: string; terms: Array<{ token: string; kind: string; value?: string }> }>(
+      api.get('/vocabulary'),
+    ),
+
   flockVaccinationSchedule: (flockId: string) =>
     unwrap<{ schedule: FlockScheduleItemDto[] }>(
       api.get(`/flocks/${flockId}/vaccination-schedule`),

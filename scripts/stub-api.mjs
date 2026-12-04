@@ -130,6 +130,17 @@ const routes = (path) => {
   if (path.startsWith('/api/v1/pens')) return { pens: [PEN] };
   if (path.startsWith('/api/v1/billing/balances')) return { balances: [{ tokenType: 'broiler', tier: 'basic', balance: brollerBalance }], freemium: { enabled: false, used: true } };
   if (path.startsWith('/api/v1/alerts')) return { alerts: [] };
+  // A word the shipped vocabulary does NOT know, so a probe can prove
+  // the overlay reached the parser rather than something else did.
+  if (path.startsWith('/api/v1/vocabulary')) {
+    return {
+      version: '2026-12-04T12:00:00Z',
+      terms: [
+        { token: 'zobo', kind: 'feed' },
+        { token: 'gongoro basin', kind: 'vaccination', value: 'Gumboro (IBD)' },
+      ],
+    };
+  }
   // One sale that left the pen with no price, for the inline pricer.
   if (path.startsWith('/api/v1/sales')) {
     return {

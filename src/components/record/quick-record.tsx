@@ -26,6 +26,7 @@ import { moneyImpact } from '@/lib/quick-record/money-impact';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { endpoints, type FlockFinanceDto, type FlockScheduleItemDto } from '@/lib/api';
 import { scheduleChoices, reasonForTarget } from '@/lib/quick-record/protocol';
+import { sanitiseTerms } from '@/lib/quick-record/overlay';
 import { VACCINE_LABELS, TREATMENT_LABELS } from '@/lib/health-vocabulary';
 import { DEFAULT_CURRENCY } from '@/lib/currencies';
 import { enabledKinds, notTrackedReason } from '@/lib/quick-record/enabled-kinds';
@@ -235,6 +236,36 @@ export function QuickRecord({
   const protocol: readonly FlockScheduleItemDto[] | undefined =
     schedule.data?.schedule;
 
+  /**
+   * Words taught to the app since it was built.
+   *
+   * THE POINT OF THE WHOLE OVERLAY. A farmer's phone mangles a word
+   * on Tuesday morning, somebody adds it in the admin portal at
+   * lunch, and every phone understands it that afternoon without a
+   * release. Without this fetch the shipped vocabulary is all there
+   * is, which is where we were.
+   *
+   * Global and identical for every farm, so it is cached hard and
+   * keyed on nothing. SILENT ON FAILURE, like the protocol above: an
+   * older server has no such endpoint, and a farmer recording
+   * mortality must not be stopped by a word list. The persisted query
+   * cache keeps the last answer, so a phone that has fetched once
+   * keeps its vocabulary offline.
+   *
+   * Sanitised on arrival rather than trusted. See overlay.ts: these
+   * come off the wire and the parser compiles nothing from them.
+   */
+  const vocabulary = useQuery({
+    queryKey: ['app-vocabulary'],
+    queryFn: () => endpoints.vocabulary(),
+    staleTime: 6 * 60 * 60 * 1000,
+    retry: false,
+  });
+  const extraTerms = useMemo(
+    () => sanitiseTerms(vocabulary.data?.terms),
+    [vocabulary.data],
+  );
+
   // This farmer's learned words, loaded once. Failure is silent and
   // harmless — an empty map just means the shipped vocabulary alone.
   const [aliases, setAliases] = useState<ReadonlyMap<string, FieldKind>>(new Map());
@@ -273,7 +304,7 @@ export function QuickRecord({
       // the actual parse, so the reading that mentioned eggs could
       // beat the one that mentioned the vaccine, and the vaccine was
       // lost.
-      const ctx = { currentBirds, aliases, productionType, schedule: protocol, today: recordDate };
+      const ctx = { currentBirds, aliases, productionType, schedule: protocol, today: recordDate, extraTerms };
 
       // ONLY high-confidence fields count, and alternative 0 has to be
       // beaten outright to be displaced.
@@ -305,7 +336,7 @@ export function QuickRecord({
     setEdited(new Map());
     setPicked(new Map());
     },
-    [currentBirds, aliases, productionType, protocol, recordDate],
+    [currentBirds, aliases, productionType, protocol, recordDate, extraTerms],
   );
 
   const dictation = useDictation(appendDictated);
@@ -331,9 +362,11 @@ export function QuickRecord({
       // farmer is scheduled to give rather than to the word.
       schedule: protocol,
       today: recordDate,
+      // Words taught since this build shipped.
+      extraTerms,
     });
     return { ...result, fields: applyCarryForward(result.fields, lastFeed ?? null) };
-  }, [text, currentBirds, lastFeed, aliases, productionType, protocol, recordDate]);
+  }, [text, currentBirds, lastFeed, aliases, productionType, protocol, recordDate, extraTerms]);
 
   const moment = momentOverride ?? parsed.moment;
 
