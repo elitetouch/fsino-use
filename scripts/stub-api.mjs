@@ -128,8 +128,15 @@ const routes = (path) => {
   }
   if (path.startsWith('/api/v1/flocks')) return { flocks: [FLOCK] };
   if (path.startsWith('/api/v1/pens')) return { pens: [PEN] };
-  if (path.startsWith('/api/v1/billing/balances')) return { balances: [{ tokenType: 'broiler', tier: 'basic', balance: 900 }], freemium: { enabled: false, used: true } };
+  if (path.startsWith('/api/v1/billing/balances')) return { balances: [{ tokenType: 'broiler', tier: 'basic', balance: brollerBalance }], freemium: { enabled: false, used: true } };
   if (path.startsWith('/api/v1/alerts')) return { alerts: [] };
+  // The flock wizard cannot leave its breed step without these.
+  if (path.startsWith('/api/v1/breeds')) {
+    return { breeds: [
+      { id: 'breed-1', name: 'Ross 308', slug: 'ross-308', productionType: 'broiler', production_type: 'broiler' },
+      { id: 'breed-2', name: 'Cobb 500', slug: 'cobb-500', productionType: 'broiler', production_type: 'broiler' },
+    ] };
+  }
   // Expenses are served back from what was POSTed, so a probe can
   // check the LEDGER ROW and not merely the request body. A row that
   // posts correctly and renders blank is the bug this stub missed.
@@ -178,6 +185,9 @@ const routes = (path) => {
  * Promo codes the stub will accept, and the refusals it can produce.
  * Keyed by what a farmer types, so a probe can exercise each branch.
  */
+/** Moves when a promo code is claimed, so a probe can watch it. */
+let brollerBalance = 900;
+
 const PROMO = {
   'FSI-GOOD': { ok: true, quantity: 250, tokenType: 'broiler', tier: 'basic' },
   'FSI-USED': { status: 422, message: 'This farm has already claimed that code.' },
@@ -204,6 +214,7 @@ createServer((req, res) => {
   if (req.url === '/__reset') {
     writes.length = 0;
     createdExpenses.length = 0;
+    brollerBalance = 900;
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end('[]');
   }
@@ -232,6 +243,7 @@ createServer((req, res) => {
           res.writeHead(hit.status, { 'Content-Type': 'application/json' });
           return res.end(JSON.stringify({ success: false, message: hit.message }));
         }
+        brollerBalance += hit.quantity;
         res.writeHead(200, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({
           success: true,
