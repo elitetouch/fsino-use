@@ -174,6 +174,16 @@ const routes = (path) => {
   return {};
 };
 
+/**
+ * Promo codes the stub will accept, and the refusals it can produce.
+ * Keyed by what a farmer types, so a probe can exercise each branch.
+ */
+const PROMO = {
+  'FSI-GOOD': { ok: true, quantity: 250, tokenType: 'broiler', tier: 'basic' },
+  'FSI-USED': { status: 422, message: 'This farm has already claimed that code.' },
+  'FSI-OLD': { status: 422, message: 'That code has expired.' },
+};
+
 /** Every write the server actually received — the point of the test. */
 const writes = [];
 
@@ -210,6 +220,26 @@ createServer((req, res) => {
         body: (() => { try { return JSON.parse(raw); } catch { return raw.slice(0, 200); } })(),
       });
       const last = writes[writes.length - 1];
+      const promoPath = req.url.split('?')[0];
+      if (req.method === 'POST' && promoPath.endsWith('/billing/promo-codes/redeem')) {
+        const typed = String(last?.body?.code ?? '');
+        const hit = PROMO[typed];
+        if (!hit) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ success: false, message: 'That code was not recognised. Check the spelling and try again.' }));
+        }
+        if (!hit.ok) {
+          res.writeHead(hit.status, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ success: false, message: hit.message }));
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({
+          success: true,
+          message: `Added ${hit.quantity} ${hit.tier} ${hit.tokenType} tokens to your wallet.`,
+          data: { ...hit, label: 'Launch promo', balance: 1000 + hit.quantity },
+        }));
+      }
+
       if (req.method === 'POST' && req.url.split('?')[0].endsWith('/api/v1/expenses')
           && last.body && typeof last.body === 'object') {
         createdExpenses.unshift({
