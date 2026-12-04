@@ -12,7 +12,7 @@ import {
 } from '@/components/record/wizard-shell';
 import { Dropdown, FieldStack, FOCUS_INPUT } from '@/components/record/inputs';
 import { EntryPicker, useEntryChoice } from '@/components/record/entry-picker';
-import { VACCINE_OPTIONS } from '@/lib/health-vocabulary';
+import { VACCINE_OPTIONS } from '@fsi/record-core';
 
 /**
  * Step 3 — Vaccination.

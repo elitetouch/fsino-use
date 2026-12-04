@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { mutateOffline } from '@/lib/offline/api';
-import type { ExpensePayload } from '@/lib/quick-record/to-payloads';
+import type { ExpensePayload } from '@fsi/record-core';
 
 /**
  * Record an expense, surviving no signal.

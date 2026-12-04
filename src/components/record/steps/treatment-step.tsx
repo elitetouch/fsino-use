@@ -12,7 +12,7 @@ import {
   Dropdown, FieldStack, FOCUS_INPUT, FOCUS_WRAPPER,
 } from '@/components/record/inputs';
 import { EntryPicker, useEntryChoice } from '@/components/record/entry-picker';
-import { TREATMENT_OPTIONS, TREATMENT_REASONS } from '@/lib/health-vocabulary';
+import { TREATMENT_OPTIONS, TREATMENT_REASONS } from '@fsi/record-core';
 import { cn } from '@/lib/utils';
 
 /**

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { pickVoice, hasNigerianVoice, type Voice } from '@/lib/speech/voices';
 import { detectTongue, readBack, readDose, readSaved } from '@/lib/speech/phrases';
-import { parseQuickRecord } from '@/lib/quick-record/parse';
+import { parseQuickRecord } from '@fsi/record-core';
 
 const v = (name: string, lang: string, localService = true): Voice =>
   ({ name, lang, localService });

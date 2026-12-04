@@ -1,7 +1,7 @@
 'use client';
 
 import { NEVER_LEARNED, isLearnableToken, observe } from './learning';
-import type { ParsedField } from './parse';
+import type { ParsedField } from '@fsi/record-core';
 
 /**
  * Turn one confirmed save into training signal.
