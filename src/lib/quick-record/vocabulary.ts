@@ -549,6 +549,19 @@ export const MAX_MONEY = 999_999_999.99;
  * "empty sacks" are two words each and must be tested before the
  * single words they contain.
  */
+/**
+ * A price said per bird rather than for the lot.
+ *
+ * "Sold 10 birds for 4500 per bird" is forty-five thousand naira, not
+ * four and a half, and reading it the wrong way under-reports a
+ * cycle's revenue by the size of the flock. The phrasings below are
+ * the ones farmers use; anything else is read as a total, which is
+ * the safer default because it matches the plainest reading of
+ * "sold 20 birds for 200000".
+ */
+export const PER_BIRD =
+  /\b(each|apiece|per\s*(?:bird|one|head|chicken|fowl)|a\s*(?:bird|head)|every\s*(?:bird|one))\b/;
+
 export const SALE_VERBS = /\b(sold|sell|sells|selling|sale)\b/;
 
 export const PRODUCE_ITEMS: ReadonlyArray<{ re: RegExp; value: string; label: string }> = [

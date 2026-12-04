@@ -41,6 +41,7 @@ import {
   SALE_VERBS,
   MONEY_MULTIPLIERS,
   PAY_VERBS,
+  PER_BIRD,
   MAX_MONEY,
   FEED_TYPES,
   KEYWORDS,
@@ -540,15 +541,50 @@ function expenseCategoryOf(clause: string): string {
   return readExpenseBrand(clause, stated) === null ? stated : 'feed';
 }
 
-function readAmount(clause: string): number | undefined {
-  const m = clause.match(/\bfor\s+(\d{1,9})(?:\.(\d{1,2}))?\b/);
-  if (!m) return undefined;
-  const whole = Number.parseInt(m[1] as string, 10);
-  const frac = m[2] ? Number.parseFloat(`0.${m[2]}`) : 0;
-  const amount = whole + frac;
-  return Number.isFinite(amount) && amount >= 0 && amount <= MAX_VALUE
-    ? amount
-    : undefined;
+/**
+ * Money said about birds leaving the pen, per bird or in total.
+ *
+ * TWO THINGS WERE WRONG HERE, and the second one was worse than the
+ * first because it was silent.
+ *
+ * "Sold 3 birds for 5k each" captured NO price. This read digits
+ * only, so the "k" that every Nigerian farmer uses for a thousand
+ * made the whole amount invisible, and the sale landed in the
+ * money-in ledger as a row awaiting a price. Expenses have always
+ * understood "45k"; sales did not.
+ *
+ * "Sold 10 birds for 4500 per bird" recorded four thousand five
+ * hundred naira. The farmer meant forty-five thousand. Nothing on
+ * screen was obviously wrong: the number they said was the number
+ * they saw, and the cycle's revenue was out by a factor of ten.
+ *
+ * So the amount now goes through the same money reader as every
+ * other figure, and a per-bird phrase multiplies it by the count.
+ */
+function readAmount(
+  clause: string,
+  count: number,
+): { total: number; perBird?: number } | undefined {
+  const money = readMoney(clause);
+  if (money === undefined) return undefined;
+
+  if (!PER_BIRD.test(clause)) {
+    return money <= MAX_MONEY ? { total: money } : undefined;
+  }
+
+  // "Each" with no believable count is a sentence we have misread,
+  // and multiplying by a wrong count invents revenue.
+  if (!Number.isFinite(count) || count <= 0) return { total: money };
+
+  const total = Math.round(money * count * 100) / 100;
+  if (total <= 0 || total > MAX_MONEY) return undefined;
+
+  return { total, perBird: money };
+}
+
+/** "3 × ₦5,000", so the multiplication is shown and not just done. */
+function perBirdNote(count: number, perBird: number): string {
+  return `${count} × ₦${perBird.toLocaleString('en-NG')}`;
 }
 
 function readUnit(clause: string): UnitSpec | null {
@@ -1013,6 +1049,14 @@ function buildField(
     caution = 'No unit heard. Confirm the unit before saving';
   }
 
+  // A sale's price, which may have been said per bird. Read here so
+  // the multiplication can be SHOWN as well as done: a farmer who
+  // said "5k each" should see the total they are about to save.
+  const sale = kind === 'sold' ? readAmount(clause, value) : undefined;
+  if (sale?.perBird !== undefined) {
+    conversionNote = perBirdNote(value, sale.perBird);
+  }
+
   // Kind-specific extras, so "two bags of starter feed" keeps the
   // ration and "30 medium eggs" keeps the size.
   const brand = kind === 'feed' ? readBrand(clause) : null;
@@ -1043,7 +1087,7 @@ function buildField(
     kind,
     value,
     unit: unitSpec?.apiUnit,
-    amount: kind === 'sold' ? readAmount(clause) : undefined,
+    amount: sale?.total,
     confidence,
     caution,
     sourceText: clause,
