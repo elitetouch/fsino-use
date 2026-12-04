@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/app/page-header';
 import { BuyTokensDialog } from '@/components/billing/buy-tokens-dialog';
+import { PromoCodeCard } from '@/components/billing/promo-code-card';
 import { Gate } from '@/lib/access';
 import {
   apiErrorMessage, endpoints,
@@ -114,6 +115,11 @@ export default function WalletPage() {
           )}
         </div>
       </section>
+
+      {/* A code is no use to anyone if there is nowhere to type it. */}
+      <Gate anyOf={['billing.manage']}>
+        <PromoCodeCard />
+      </Gate>
 
       {/* Balances grid */}
       <section>

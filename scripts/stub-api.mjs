@@ -128,8 +128,15 @@ const routes = (path) => {
   }
   if (path.startsWith('/api/v1/flocks')) return { flocks: [FLOCK] };
   if (path.startsWith('/api/v1/pens')) return { pens: [PEN] };
-  if (path.startsWith('/api/v1/billing/balances')) return { balances: [{ tokenType: 'broiler', tier: 'basic', balance: 900 }], freemium: { enabled: false, used: true } };
+  if (path.startsWith('/api/v1/billing/balances')) return { balances: [{ tokenType: 'broiler', tier: 'basic', balance: brollerBalance }], freemium: { enabled: false, used: true } };
   if (path.startsWith('/api/v1/alerts')) return { alerts: [] };
+  // The flock wizard cannot leave its breed step without these.
+  if (path.startsWith('/api/v1/breeds')) {
+    return { breeds: [
+      { id: 'breed-1', name: 'Ross 308', slug: 'ross-308', productionType: 'broiler', production_type: 'broiler' },
+      { id: 'breed-2', name: 'Cobb 500', slug: 'cobb-500', productionType: 'broiler', production_type: 'broiler' },
+    ] };
+  }
   // Expenses are served back from what was POSTed, so a probe can
   // check the LEDGER ROW and not merely the request body. A row that
   // posts correctly and renders blank is the bug this stub missed.
@@ -174,6 +181,19 @@ const routes = (path) => {
   return {};
 };
 
+/**
+ * Promo codes the stub will accept, and the refusals it can produce.
+ * Keyed by what a farmer types, so a probe can exercise each branch.
+ */
+/** Moves when a promo code is claimed, so a probe can watch it. */
+let brollerBalance = 900;
+
+const PROMO = {
+  'FSI-GOOD': { ok: true, quantity: 250, tokenType: 'broiler', tier: 'basic' },
+  'FSI-USED': { status: 422, message: 'This farm has already claimed that code.' },
+  'FSI-OLD': { status: 422, message: 'That code has expired.' },
+};
+
 /** Every write the server actually received — the point of the test. */
 const writes = [];
 
@@ -194,6 +214,7 @@ createServer((req, res) => {
   if (req.url === '/__reset') {
     writes.length = 0;
     createdExpenses.length = 0;
+    brollerBalance = 900;
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end('[]');
   }
@@ -210,6 +231,27 @@ createServer((req, res) => {
         body: (() => { try { return JSON.parse(raw); } catch { return raw.slice(0, 200); } })(),
       });
       const last = writes[writes.length - 1];
+      const promoPath = req.url.split('?')[0];
+      if (req.method === 'POST' && promoPath.endsWith('/billing/promo-codes/redeem')) {
+        const typed = String(last?.body?.code ?? '');
+        const hit = PROMO[typed];
+        if (!hit) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ success: false, message: 'That code was not recognised. Check the spelling and try again.' }));
+        }
+        if (!hit.ok) {
+          res.writeHead(hit.status, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ success: false, message: hit.message }));
+        }
+        brollerBalance += hit.quantity;
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({
+          success: true,
+          message: `Added ${hit.quantity} ${hit.tier} ${hit.tokenType} tokens to your wallet.`,
+          data: { ...hit, label: 'Launch promo', balance: 1000 + hit.quantity },
+        }));
+      }
+
       if (req.method === 'POST' && req.url.split('?')[0].endsWith('/api/v1/expenses')
           && last.body && typeof last.body === 'object') {
         createdExpenses.unshift({

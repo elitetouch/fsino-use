@@ -1095,6 +1095,22 @@ export const endpoints = {
   listPrices: () => unwrap<{ prices: TokenPriceDto[] }>(api.get('/billing/prices')),
 
   /**
+   * Claim a promo code for free tokens.
+   *
+   * Needs billing.manage, the same permission as buying, because it
+   * credits the same balance. The server normalises the code, so what
+   * the farmer typed can go straight through.
+   */
+  redeemPromoCode: (code: string) =>
+    unwrap<{
+      quantity: number;
+      tokenType: string;
+      tier: string;
+      label: string | null;
+      balance: number;
+    }>(api.post('/billing/promo-codes/redeem', { code })),
+
+  /**
    * PENKEEP subscription price + installation fee for the currently
    * active farm. Reads the pen_device_pricing / installation-fees
    * tables the super admin manages, scoped to the farm's country and

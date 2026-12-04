@@ -13,6 +13,7 @@ import { FieldError, Input, Label } from '@/components/ui/input';
 import { SetupStepper } from '@/components/setup/stepper';
 import { useVertical } from '@/lib/vertical';
 import { BuyTokensDialog } from '@/components/billing/buy-tokens-dialog';
+import { PromoCodeCard } from '@/components/billing/promo-code-card';
 import { AddPenInline } from '@/components/app/add-pen-inline';
 import { fmtDate } from '@/lib/format';
 import {
@@ -561,6 +562,24 @@ export default function SetupFlocksPage() {
                     </Button>
                   )}
                 </div>
+
+                {/*
+                  A voucher is worth nothing at the moment it is
+                  needed if the only place to type it is another
+                  screen. Someone short of tokens is exactly the
+                  person holding a code, so the field is offered here
+                  as well as in the Wallet. Claiming refetches the
+                  balance, which recomputes how short this placement
+                  still is and unblocks Add flock when it reaches
+                  zero. Buying covers whatever the code did not: the
+                  dialog opens on the REMAINING shortfall, so nobody
+                  pays for tokens a code already gave them.
+                */}
+                {blocked && (
+                  <div className="mt-3">
+                    <PromoCodeCard compact onRedeemed={() => { void balances.refetch(); }} />
+                  </div>
+                )}
               </div>
 
               <div>
@@ -667,7 +686,12 @@ export default function SetupFlocksPage() {
         initial={{
           tokenType,
           tier: selectedTier,
-          quantity: Math.max(100, shortBy || placedBirds || 100),
+          // THE SHORTFALL, NOT A ROUND NUMBER. This floored the
+          // suggestion at 100, so a farmer twenty tokens short was
+          // asked to buy a hundred. There is no minimum purchase: the
+          // dialog's own input allows one. Buy what is missing, and
+          // nothing is charged for tokens a promo code just gave.
+          quantity: shortBy > 0 ? shortBy : (placedBirds || 100),
         }}
       />
 
