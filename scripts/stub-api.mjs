@@ -130,6 +130,18 @@ const routes = (path) => {
   if (path.startsWith('/api/v1/pens')) return { pens: [PEN] };
   if (path.startsWith('/api/v1/billing/balances')) return { balances: [{ tokenType: 'broiler', tier: 'basic', balance: brollerBalance }], freemium: { enabled: false, used: true } };
   if (path.startsWith('/api/v1/alerts')) return { alerts: [] };
+  // One sale that left the pen with no price, for the inline pricer.
+  if (path.startsWith('/api/v1/sales')) {
+    return {
+      sales: [{
+        id: 'sale-1', flockId: 'cycle-1', flockName: 'BR-6603X', birds: 3,
+        amount: null, currency: 'NGN', recordDate: '2026-12-04', needsPricing: true,
+        createdByName: 'vinicius Okonmah', source: 'bird_count', note: null,
+      }],
+      meta: { total: 1, perPage: 25, currentPage: 1, lastPage: 1,
+        revenueRecorded: 0, birdsPriced: 0, birdsAwaitingPrice: 3 },
+    };
+  }
   // The flock wizard cannot leave its breed step without these.
   if (path.startsWith('/api/v1/breeds')) {
     return { breeds: [

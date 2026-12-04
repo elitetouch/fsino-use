@@ -999,7 +999,11 @@ function Chip({
           )}
           {field.unit && field.unit !== 'eggs' ? ` ${field.unit}` : ''}
           {detail ? ` · ${detail}` : ''}
-          {field.amount !== undefined ? ` · ₦${field.amount}` : ''}
+          {/* Grouped. A bare 200000 beside a bird count is the one
+              figure a farmer cannot check at a glance. */}
+          {field.amount !== undefined
+            ? ` · ₦${field.amount.toLocaleString('en-NG')}`
+            : ''}
         </span>
         <button
           type="button"

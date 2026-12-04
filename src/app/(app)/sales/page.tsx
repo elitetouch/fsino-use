@@ -187,7 +187,24 @@ function StatTile({ icon: Icon, label, value, tone }: {
 /** A sale with birds but no money — priced inline, no dialog. */
 function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) {
   const [amount, setAmount] = useState('');
-  const value = parseFloat(amount || '') || 0;
+  /**
+   * WHICH NUMBER THE FARMER IS TYPING.
+   *
+   * A farmer selling birds knows the price of a bird. Asking only for
+   * a total makes them do the multiplication on the spot, and a
+   * mistake there is revenue that is wrong for the rest of the cycle
+   * with nothing to show it. So they say which one they mean and the
+   * app does the arithmetic, in front of them.
+   *
+   * Total stays the default because that is what the field used to
+   * be, and a farmer who already types totals should not have to
+   * change anything.
+   */
+  const [basis, setBasis] = useState<'total' | 'each'>('total');
+  const typed = parseFloat(amount || '') || 0;
+  const value = basis === 'each'
+    ? Math.round(typed * row.birds * 100) / 100
+    : typed;
   const perBird = row.birds > 0 && value > 0 ? value / row.birds : null;
 
   const price = useMutation({
@@ -212,7 +229,11 @@ function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) 
           {row.recordDate ? fmtDate(row.recordDate) : '—'}
           {row.createdByName ? ` · logged by ${row.createdByName}` : ''}
           {row.source === 'bird_count' ? ' · from daily record' : ''}
-          {perBird !== null ? ` · ≈ ${money(perBird)} per bird` : ''}
+          {perBird !== null
+            ? basis === 'each'
+              ? ` · ${num(row.birds)} × ${money(typed)} = ${money(value)}`
+              : ` · ≈ ${money(perBird)} per bird`
+            : ''}
         </p>
       </div>
 
@@ -223,10 +244,30 @@ function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) 
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'))}
             inputMode="decimal"
-            placeholder="Sale amount"
-            aria-label={`Sale amount for ${row.birds} birds`}
+            placeholder={basis === 'each' ? 'Price per bird' : 'Sale amount'}
+            aria-label={basis === 'each'
+              ? `Price per bird, for ${row.birds} birds`
+              : `Total sale amount for ${row.birds} birds`}
             className="w-32 bg-transparent text-[0.84375rem] font-bold tabular-nums outline-none placeholder:font-normal placeholder:text-[var(--color-brand-muted-soft)]"
           />
+        </div>
+        <div className="flex h-10 shrink-0 overflow-hidden rounded-lg border border-[var(--color-brand-input-border)]">
+          {(['total', 'each'] as const).map((b) => (
+            <button
+              key={b}
+              type="button"
+              onClick={() => setBasis(b)}
+              aria-pressed={basis === b}
+              className={cn(
+                'px-2.5 text-[0.6875rem] font-bold uppercase tracking-wider transition-colors',
+                basis === b
+                  ? 'bg-[var(--color-brand-primary)] text-white'
+                  : 'bg-white text-[var(--color-brand-muted)]',
+              )}
+            >
+              {b === 'total' ? 'Total' : 'Each'}
+            </button>
+          ))}
         </div>
         <Gate perm="sales.record">
           <Button size="sm" className="h-10" disabled={value <= 0 || price.isPending} onClick={() => price.mutate()}>
