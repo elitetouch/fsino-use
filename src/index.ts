@@ -65,8 +65,14 @@ export {
 } from './health-vocabulary';
 
 // The vocabulary itself, for screens that need the labels.
+//
+// NUMBER_WORDS is exported for the learned-words feature each app
+// keeps locally: a token that is a number word must never be promoted
+// to an alias, or "two" becomes a permanent synonym for whatever the
+// farmer happened to say first.
 export {
   KEYWORDS,
+  NUMBER_WORDS,
   FEED_BRANDS,
   FEED_TYPES,
   VACCINES,
