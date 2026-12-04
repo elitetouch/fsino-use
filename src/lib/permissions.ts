@@ -78,6 +78,18 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     ],
   },
   {
+    heading: 'Cold chain',
+    description:
+      'For cold stores. Recording why a room went out of its temperature range is not an internal note: it appears on the breach report an insurer, a buyer or NAFDAC is shown, so only grant it to someone who is actually on site and will get it right.',
+    items: [
+      {
+        key: 'coldchain.cause.record',
+        label: 'Record why a room went warm',
+        hint: 'Say what caused a temperature breach, for example a power cut, a defrost, or a compressor fault. The device records a power cut or an open door by itself; this is for the causes only a person can see, and a person’s answer overrides the device’s.',
+      },
+    ],
+  },
+  {
     heading: 'Settings & preferences',
     description: 'Farm-wide configuration and personal preferences.',
     items: [
