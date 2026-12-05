@@ -522,6 +522,29 @@ export const endpoints = {
     payload: { status: 'dispatched' | 'discarded'; dispatched_to?: string; notes?: string },
   ) => unwrap<{ batch: ColdChainBatchDto }>(api.post(`/cold-chain/batches/${id}/close`, payload)),
 
+  /**
+   * Part of a consignment left; the rest stays in store.
+   *
+   * Returns both rows, because the screen has to show the operator
+   * what is left as well as what went: the whole reason this is not a
+   * close is that the remainder matters.
+   */
+  splitColdChainBatch: (
+    id: string,
+    payload: {
+      quantity: number;
+      status: 'dispatched' | 'discarded';
+      dispatched_to?: string;
+      notes?: string;
+    },
+  ) =>
+    unwrap<{
+      batch: ColdChainBatchDto;
+      remaining: ColdChainBatchDto;
+      /** How many excursion rows were carried onto the part that left. */
+      exposures_carried: number;
+    }>(api.post(`/cold-chain/batches/${id}/split`, payload)),
+
   coldChainReport: (params?: { from?: string; to?: string }) =>
     unwrap<{
       facility: { id: string; name: string };
@@ -1474,6 +1497,13 @@ export type ColdChainBatchDto = {
   dispatched_at: string | null;
   dispatched_to: string | null;
   notes: string | null;
+  /**
+   * The consignment this was broken off, when it was a part-draw.
+   *
+   * Lets the list show a dispatched part as a piece of something
+   * rather than as stock that appeared out of nowhere.
+   */
+  split_from_id?: string | null;
   pen: { id: string | null; name: string | null };
 };
 
