@@ -277,6 +277,37 @@ describe('what it refuses to do', () => {
     expect(r.movements[0]!.sourceText.length).toBeLessThanOrEqual(MAX_STOCK_INPUT);
   });
 
+  it.each([
+    ['all letters, no digit', 'a'.repeat(5000)],
+    ['letters then one digit', `${'a'.repeat(5000)}1`],
+    ['separator chain', `${'ab-'.repeat(2000)}cd`],
+    ['digit and letter alternating', 'a1'.repeat(2500)],
+    ['nothing but separators', '-'.repeat(5000)],
+    ['every separator in turn', 'a-1.b_2/'.repeat(1000)],
+    ['combining marks', '́'.repeat(5000)],
+    ['money cue repeated', 'at 400000 '.repeat(1000)],
+  ])('cannot be made expensive with %s', (_name, payload) => {
+    // Each of these targets a pattern with real structure in it: the
+    // lot-code shapes, the separator alternation, the money cue. The
+    // input cap means none of them ever reaches a regex at full
+    // length, and every pattern is a flat alternation besides, so
+    // there is no backtracking to drive. This bound is generous
+    // against a measured worst case of a few milliseconds — it is
+    // here to catch a future pattern that reintroduces nesting, not
+    // to police the current ones.
+    const started = Date.now();
+    parseStockMoves(`took out 20 cartons of ${payload}`);
+    expect(Date.now() - started).toBeLessThan(100);
+  });
+
+  it('is cheap even when every clause is a movement', () => {
+    const bomb = Array.from({ length: 5000 }, (_, i) => `out ${i} cartons of fish`).join(' and ');
+    const started = Date.now();
+    const r = parseStockMoves(bomb);
+    expect(Date.now() - started).toBeLessThan(100);
+    expect(r.movements.length).toBeLessThanOrEqual(12);
+  });
+
   it('strips everything that is not sentence material', () => {
     // Control characters, bidi overrides, markup and emoji, all
     // answered by one allowlist. The label is a slice of that output,
