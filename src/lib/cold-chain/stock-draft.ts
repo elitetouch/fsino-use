@@ -219,6 +219,26 @@ export function planFor(d: StockDraft, defaultCurrency?: string): StockPlan {
 }
 
 /**
+ * "20 cartons", "1 carton", "20 kg".
+ *
+ * The outcome sentence is the last thing an operator reads before
+ * they dispatch stock, and "Dispatches 20 carton of Frozen tilapia"
+ * reads like a machine wrote it, which is exactly the moment you want
+ * them paying attention rather than skimming.
+ *
+ * The abbreviations are left alone: "20 kgs" is wrong in a way
+ * "20 cartons" is not. Everything else takes a plain -s, which is
+ * correct for every unit in STOCK_UNITS.
+ */
+const UNCOUNTABLE: ReadonlySet<string> = new Set(['kg', 'g', 'ml']);
+
+function unitPhrase(unit: string, quantity: number): string {
+  if (unit === '') return '';
+  if (UNCOUNTABLE.has(unit) || quantity === 1) return ` ${unit}`;
+  return ` ${unit}s`;
+}
+
+/**
  * What Save will do, said plainly before it does it.
  *
  * Built from the plan rather than from the draft, so the sentence
@@ -228,7 +248,6 @@ export function planFor(d: StockDraft, defaultCurrency?: string): StockPlan {
  * decision.
  */
 export function outcomeSentence(d: StockDraft, plan: StockPlan): string {
-  const unit = d.unit !== '' ? ` ${d.unit}` : '';
   const chosen = chosenMatch(d);
   const name = chosen?.batch.label ?? 'it';
 
@@ -238,7 +257,9 @@ export function outcomeSentence(d: StockDraft, plan: StockPlan): string {
 
     case 'create':
       return `Records ${
-        plan.quantity !== undefined ? `${plan.quantity}${unit} of ` : ''
+        plan.quantity !== undefined
+          ? `${plan.quantity}${unitPhrase(d.unit, plan.quantity)} of `
+          : ''
       }${plan.label} as new stock in store.`;
 
     case 'move':
@@ -248,14 +269,14 @@ export function outcomeSentence(d: StockDraft, plan: StockPlan): string {
       const held = chosen?.batch.quantity ?? 0;
       const left = Math.round((held - plan.quantity) * 1000) / 1000;
       const verb = plan.status === 'discarded' ? 'Writes off' : 'Dispatches';
-      return `${verb} ${plan.quantity}${unit} of ${name} and leaves ${left}${unit} in store.`;
+      return `${verb} ${plan.quantity}${unitPhrase(d.unit, plan.quantity)} of ${name} and leaves ${left}${unitPhrase(d.unit, left)} in store.`;
     }
 
     case 'close': {
       const held = chosen?.batch.quantity;
       const verb = plan.status === 'discarded' ? 'Writes off' : 'Dispatches';
       return `${verb} the whole consignment of ${name}${
-        typeof held === 'number' ? ` (${held}${unit})` : ''
+        typeof held === 'number' ? ` (${held}${unitPhrase(d.unit, held)})` : ''
       }.`;
     }
   }

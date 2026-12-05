@@ -206,8 +206,8 @@ describe('the sentence shown to the operator matches the call', () => {
     const d = { ...draft('took out twenty cartons of tilapia'), batchId: 'b1' };
     const text = outcomeSentence(d, planFor(d));
 
-    expect(text).toMatch(/Dispatches 20 carton of Frozen tilapia/);
-    expect(text).toMatch(/leaves 30 carton in store/);
+    expect(text).toMatch(/Dispatches 20 cartons of Frozen tilapia/);
+    expect(text).toMatch(/leaves 30 cartons in store/);
   });
 
   it('says the whole consignment, for a close', () => {
@@ -223,6 +223,34 @@ describe('the sentence shown to the operator matches the call', () => {
   it('repeats the blocking reason rather than describing a call', () => {
     const d = draft('took out twenty cartons of tilapia');
     expect(outcomeSentence(d, planFor(d))).toMatch(/Tap the consignment/);
+  });
+});
+
+describe('the sentence reads like a person wrote it', () => {
+  it('pluralises the unit', () => {
+    // "Dispatches 20 carton" is the last thing an operator reads
+    // before stock leaves, and it is the moment you want them paying
+    // attention rather than skimming past a machine's phrasing.
+    const d = { ...draft('took out twenty cartons of tilapia'), batchId: 'b1' };
+    expect(outcomeSentence(d, planFor(d))).toMatch(/20 cartons/);
+  });
+
+  it('leaves a single unit singular', () => {
+    const d = { ...draft('took out 1 carton of tilapia'), batchId: 'b1' };
+    expect(outcomeSentence(d, planFor(d))).toMatch(/1 carton of/);
+    expect(outcomeSentence(d, planFor(d))).not.toMatch(/1 cartons/);
+  });
+
+  it('does not pluralise an abbreviation', () => {
+    // "20 kgs" is wrong in a way "20 cartons" is not.
+    const d = {
+      ...draft('took out 2 kg of prawns', [
+        { ...batch(), id: 'p1', label: 'Prawns', quantity: 10, unit: 'kg' },
+      ]),
+      batchId: 'p1',
+    };
+    expect(outcomeSentence(d, planFor(d))).toMatch(/2 kg of/);
+    expect(outcomeSentence(d, planFor(d))).not.toMatch(/kgs/);
   });
 });
 
