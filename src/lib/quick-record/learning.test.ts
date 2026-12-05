@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import { isLearnableToken, NEVER_LEARNED, PROMOTION_THRESHOLD } from './learning';
-import { parseQuickRecord } from './parse';
-import type { FieldKind } from './vocabulary';
+import { parseQuickRecord, type FieldKind } from '@fsi/record-core';
 
 /**
  * These tests guard the containment model, not the convenience.

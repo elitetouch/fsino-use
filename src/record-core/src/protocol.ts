@@ -29,7 +29,7 @@
  * day a catastrophic one.
  */
 
-import type { FlockScheduleItemDto } from '@/lib/api';
+import type { FlockScheduleItemDto } from './types';
 
 /** What a resolved clause carries forward. */
 export interface ProtocolMatch {

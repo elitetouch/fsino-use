@@ -1,5 +1,5 @@
 import type { FieldKind } from './vocabulary';
-import type { DailyRecordPrefs } from '@/lib/api';
+import type { DailyRecordPrefs } from './types';
 
 /**
  * What this farm actually tracks.

@@ -16,7 +16,7 @@ import { fmtDate } from '@/lib/format';
 import { useDailyRecordsForDate, pickRecord, pickAllRecords } from '@/lib/use-daily-record';
 import { DatePickerStep } from '@/components/record/date-picker-step';
 import { QuickRecord } from '@/components/record/quick-record';
-import { lastFeedFromGuidance } from '@/lib/quick-record/carry-forward';
+import { lastFeedFromGuidance } from '@fsi/record-core';
 import { FeedStep } from '@/components/record/steps/feed-step';
 import { WaterStep } from '@/components/record/steps/water-step';
 import { VaccinationStep } from '@/components/record/steps/vaccination-step';

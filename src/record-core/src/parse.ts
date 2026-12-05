@@ -56,7 +56,7 @@ import {
 } from './vocabulary';
 import { matchProtocol, reasonForTarget, type ProtocolMatch } from './protocol';
 import { matchOverlay, overlayName, type VocabTerm } from './overlay';
-import type { FlockScheduleItemDto } from '@/lib/api';
+import type { FlockScheduleItemDto } from './types';
 
 /**
  * Longest input we will look at.

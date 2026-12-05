@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseQuickRecord } from '@/lib/quick-record/parse';
-import { buildExpensePayloads } from '@/lib/quick-record/to-payloads';
+import { parseQuickRecord } from './parse';
+import { buildExpensePayloads } from './to-payloads';
 
 const expense = (text: string) =>
   buildExpensePayloads(parseQuickRecord(text).fields, {

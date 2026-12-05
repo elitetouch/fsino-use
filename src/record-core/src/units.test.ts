@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseQuickRecord } from '@/lib/quick-record/parse';
+import { parseQuickRecord } from './parse';
 
 const one = (text: string) => {
   const f = parseQuickRecord(text).fields;

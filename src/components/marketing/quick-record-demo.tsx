@@ -2,10 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Mic, Check, AlertTriangle } from 'lucide-react';
-import { parseQuickRecord } from '@/lib/quick-record/parse';
-import { buildExpensePayloads, goodsDescription } from '@/lib/quick-record/to-payloads';
-import { moneyImpact } from '@/lib/quick-record/money-impact';
-import type { ParsedField } from '@/lib/quick-record/parse';
+import {
+  buildExpensePayloads,
+  goodsDescription,
+  moneyImpact,
+  parseQuickRecord,
+  type ParsedField,
+} from '@fsi/record-core';
 
 /**
  * The quick-record demo on the landing page.

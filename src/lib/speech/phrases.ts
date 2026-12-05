@@ -23,7 +23,7 @@
  * Pidgin string is on its own line below for exactly that reason.
  */
 
-import type { ParsedField } from '@/lib/quick-record/parse';
+import type { ParsedField } from '@fsi/record-core';
 
 export type Tongue = 'english' | 'pidgin';
 

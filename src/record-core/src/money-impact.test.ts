@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parseQuickRecord } from './parse';
 import { moneyImpact } from './money-impact';
-import type { FlockFinanceDto } from '@/lib/api';
+import type { FlockFinanceDto } from './types';
 
 /**
  * The figure a farmer sees in the second before they confirm.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { enabledKinds, notTrackedReason } from './enabled-kinds';
-import type { DailyRecordPrefs } from '@/lib/api';
+import type { DailyRecordPrefs } from './types';
 
 /**
  * Quick record and the wizard must agree on what a farm records.

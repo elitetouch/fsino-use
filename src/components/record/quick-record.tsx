@@ -5,31 +5,37 @@ import { AlertTriangle, Check, Loader2, Mic, Square, Volume2, X } from 'lucide-r
 import { useDictation } from '@/lib/quick-record/use-dictation';
 import { useSpeech } from '@/lib/speech/use-speech';
 import { detectTongue, readBack } from '@/lib/speech/phrases';
-import { applyCarryForward, type LastFeedEntry } from '@/lib/quick-record/carry-forward';
+import {
+  applyCarryForward,
+  brandVendor,
+  buildExpensePayloads,
+  buildProduceSalePayloads,
+  buildQuickRecordPayloads,
+  enabledKinds,
+  goodsDescription,
+  MAX_INPUT,
+  MAX_NOTE,
+  moneyImpact,
+  notTrackedReason,
+  parseQuickRecord,
+  reasonForTarget,
+  sanitiseTerms,
+  scheduleChoices,
+  TREATMENT_LABELS,
+  VACCINE_LABELS,
+  type FieldKind,
+  type LastFeedEntry,
+  type ParsedField,
+} from '@fsi/record-core';
 import { activeAliases } from '@/lib/quick-record/learning';
 import { learnFromSave } from '@/lib/quick-record/learn-from-save';
-import type { FieldKind } from '@/lib/quick-record/vocabulary';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useCreateDailyRecord } from '@/lib/use-daily-record';
-import {
-  MAX_INPUT,
-  parseQuickRecord,
-  type ParsedField,
-} from '@/lib/quick-record/parse';
-import {
-  buildQuickRecordPayloads, buildExpensePayloads, buildProduceSalePayloads,
-  goodsDescription, brandVendor, MAX_NOTE,
-} from '@/lib/quick-record/to-payloads';
 import { useCreateExpense } from '@/lib/use-expense';
-import { moneyImpact } from '@/lib/quick-record/money-impact';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { endpoints, type FlockFinanceDto, type FlockScheduleItemDto } from '@/lib/api';
-import { scheduleChoices, reasonForTarget } from '@/lib/quick-record/protocol';
-import { sanitiseTerms } from '@/lib/quick-record/overlay';
-import { VACCINE_LABELS, TREATMENT_LABELS } from '@/lib/health-vocabulary';
 import { DEFAULT_CURRENCY } from '@/lib/currencies';
-import { enabledKinds, notTrackedReason } from '@/lib/quick-record/enabled-kinds';
 import { apiErrorMessage, type DailyRecordPrefs } from '@/lib/api';
 import { toast } from 'sonner';
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { parseQuickRecord } from '@/lib/quick-record/parse';
-import { buildQuickRecordPayloads } from '@/lib/quick-record/to-payloads';
-import type { FlockScheduleItemDto } from '@/lib/api';
+import { parseQuickRecord } from './parse';
+import { buildQuickRecordPayloads } from './to-payloads';
+import type { FlockScheduleItemDto } from './types';
 
 /**
  * Vaccines and treatments, read against the flock's own protocol.

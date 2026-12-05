@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { matchProtocol, scheduleChoices, reasonForTarget } from '@/lib/quick-record/protocol';
-import type { FlockScheduleItemDto } from '@/lib/api';
+import { matchProtocol, scheduleChoices, reasonForTarget } from './protocol';
+import type { FlockScheduleItemDto } from './types';
 
 /**
  * Rows copied from the Nigerian broiler protocol in

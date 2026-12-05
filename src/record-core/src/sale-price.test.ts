@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseQuickRecord } from '@/lib/quick-record/parse';
-import { buildQuickRecordPayloads } from '@/lib/quick-record/to-payloads';
+import { parseQuickRecord } from './parse';
+import { buildQuickRecordPayloads } from './to-payloads';
 
 const OPTS = { recordDate: '2026-12-04', moment: 'entire_day' as const };
 

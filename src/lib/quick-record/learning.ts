@@ -1,7 +1,7 @@
 'use client';
 
 import { getDB } from '@/lib/offline/db';
-import { KEYWORDS, NUMBER_WORDS, type FieldKind } from './vocabulary';
+import { KEYWORDS, NUMBER_WORDS, type FieldKind } from '@fsi/record-core';
 
 /**
  * Per-farmer vocabulary, learned from the words they actually get back.

@@ -25,7 +25,7 @@
  *      unbounded that we were given unbounded.
  */
 
-import type { CreateDailyRecordPayload } from '@/lib/api';
+import type { CreateDailyRecordPayload } from './types';
 import { FEED_BRANDS } from './vocabulary';
 import type { ParsedField } from './parse';
 

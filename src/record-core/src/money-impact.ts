@@ -1,5 +1,5 @@
 import type { ParsedField } from './parse';
-import type { FlockFinanceDto } from '@/lib/api';
+import type { FlockFinanceDto } from './types';
 
 /**
  * What the money a farmer just said actually means for this cycle.
