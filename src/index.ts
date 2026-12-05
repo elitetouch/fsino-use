@@ -15,6 +15,30 @@ export {
   type RejectedField,
 } from './parse';
 
+// Cold chain: one sentence about stock through a door, out as
+// movements the operator confirms. A separate parser from the flock
+// one, for the reasons in stock-vocabulary.ts.
+export {
+  parseStockMoves,
+  MAX_STOCK_INPUT,
+  MAX_STOCK_LABEL,
+  type StockMovement,
+  type StockParseResult,
+  type StockDirection,
+} from './stock-move';
+
+export { STOCK_UNITS, type StockVerb } from './stock-vocabulary';
+
+// Which consignment, and which room, the operator meant. Ranked,
+// never chosen — see the module docblock.
+export {
+  matchStoredBatch,
+  matchRoom,
+  type BatchCandidate,
+  type BatchMatch,
+  type BatchMatchResult,
+} from './batch-match';
+
 // Words the server taught the app since it was built.
 export {
   sanitiseTerms,
