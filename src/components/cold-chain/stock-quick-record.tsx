@@ -178,16 +178,16 @@ export function StockQuickRecord({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button onClick={read} disabled={text.trim() === '' || saving} className="h-10">
+        <Button onClick={read} disabled={text.trim() === '' || saving} className="h-11">
           Read it back
         </Button>
         {drafts !== null && (
-          <Button variant="outline" onClick={reset} disabled={saving} className="h-10">
+          <Button variant="outline" onClick={reset} disabled={saving} className="h-11">
             Start again
           </Button>
         )}
         {onUseForm && (
-          <Button variant="ghost" onClick={onUseForm} disabled={saving} className="h-10">
+          <Button variant="ghost" onClick={onUseForm} disabled={saving} className="h-11">
             Use the form instead
           </Button>
         )}
@@ -272,7 +272,7 @@ function DraftCard({
           // -m-2 keeps the icon where it was while p-2 grows the hit
           // area to 40px. A 24px target next to a Save button is a
           // mis-tap waiting to delete the entry somebody just checked.
-          className="-m-2 rounded p-2 text-muted-foreground hover:bg-muted"
+          className="-m-2.5 rounded p-2.5 text-muted-foreground hover:bg-muted"
         >
           <X className="h-5 w-5" />
         </button>
