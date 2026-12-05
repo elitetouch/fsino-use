@@ -195,8 +195,12 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasCycles: true,
     usesTokens: false,
     unitsHref: '/pens',
-    // No dashboard of its own yet, so it keeps the poultry one.
-    dashboardHref: '/home',
+    // /ponds, not /home. The poultry dashboard shows flock age,
+    // mortality, feed conversion and birds sold; three of those mean
+    // something different in a pond and the fourth means nothing, and
+    // a fish farmer reading "Birds sold" over their catfish learns the
+    // product was not built for them however good the rest of it is.
+    dashboardHref: '/ponds',
     capacityLabel: 'Capacity (fish)',
     capacityPlaceholder: '5,000',
     namePlaceholder: 'Sunrise Fish Farm',

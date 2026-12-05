@@ -676,6 +676,16 @@ export const endpoints = {
    * Response includes the saved record plus a `warnings: []` array
    * the UI surfaces as soft "Are you sure?" anomaly messages.
    */
+  /**
+   * Standing biomass, the ration it implies, and the apparent FCR.
+   *
+   * Derived from the farmer's own records on every request, nothing
+   * stored: correcting a feed entry moves the ratio, which a cached
+   * figure would not.
+   */
+  pondBiomass: (flockId: string) =>
+    unwrap<PondBiomassDto>(api.get(`/ponds/${flockId}/biomass`)),
+
   createDailyRecord: (flockId: string, payload: CreateDailyRecordPayload) =>
     unwrap<{ record: DailyRecordDto; flockCurrentBirds: number; warnings: DailyRecordWarning[] }>(
       api.post(`/flocks/${flockId}/daily-records`, payload),
@@ -1981,6 +1991,77 @@ export type DailyRecordEventType =
  * specifics. The TypeScript shape stays permissive so each step
  * component can compose what it needs.
  */
+/**
+ * What is in the pond, what to feed it, and how the feed is
+ * converting.
+ *
+ * EVERY BLOCK CARRIES ITS OWN CAVEATS, as strings the server writes
+ * and the client shows verbatim. That is not politeness: a standing
+ * biomass figure rests on a fish count nobody can verify, because a
+ * dead fish sinks and is never counted, and a farmer who acts on the
+ * number without that caveat feeds a pond for fish that are not
+ * there. The caveat belongs next to the number, not in a tooltip.
+ */
+export type PondBiomassDto = {
+  batch: {
+    id: string;
+    name: string | null;
+    stocked: number | null;
+    estimated_now: number | null;
+    days_in: number | null;
+  };
+  pond: {
+    id: string;
+    name: string;
+    species: string | null;
+    species_label: string | null;
+  } | null;
+  biomass:
+    | { available: false; missing: string[] }
+    | {
+        available: true;
+        average_g: number;
+        count: number;
+        /** 'estimated' in a pond, always. See the type docblock. */
+        count_basis: 'estimated' | 'counted';
+        standing_kg: number;
+        stage: string;
+        sample_age_days: number | null;
+        sample_is_stale: boolean;
+        ration: {
+          low_kg: number;
+          high_kg: number;
+          percent_low: number;
+          percent_high: number;
+          guidance: string;
+        } | null;
+        caveats: string[];
+      };
+  conversion:
+    | { available: false; reason: string }
+    | {
+        available: true;
+        ratio: number;
+        /** 'apparent'. A true FCR needs the weight of fish that died. */
+        basis: string;
+        feed_kg: number;
+        gain_kg: number;
+        alarming: boolean;
+        reading: string;
+        caveat: string;
+      };
+  weigh_ins: {
+    date: string;
+    average_g: number;
+    sample_count: number | null;
+    sample_total_kg: number | null;
+    /** False when the stored average contradicts the stored sample. */
+    consistent: boolean;
+  }[];
+  feed_kg: number;
+  window_days: number;
+};
+
 export type CreateDailyRecordPayload = {
   event_type: DailyRecordEventType;
   /** Override the implicit "today"; format YYYY-MM-DD. */

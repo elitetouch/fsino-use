@@ -1,0 +1,343 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+import { AlertTriangle, Droplets, Fish, Info, Loader2, Scale } from 'lucide-react';
+import { PageHeader } from '@/components/app/page-header';
+import { Gate } from '@/lib/access';
+import { endpoints, type FlockDto, type PondBiomassDto } from '@/lib/api';
+import { useCurrentFarmId } from '@/lib/farm-context';
+import { cn } from '@/lib/utils';
+import { SampleWeighIn } from '@/components/aquaculture/sample-weigh-in';
+
+/**
+ * The aquaculture dashboard.
+ *
+ * IT EXISTS BECAUSE /home IS A SCREEN ABOUT BIRDS. Until now the
+ * aquaculture vertical pointed its dashboard at the poultry one,
+ * which shows flock age, mortality, feed conversion and birds sold.
+ * Three of those four mean something different in a pond and the
+ * fourth means nothing at all, and a fish farmer reading "Birds sold"
+ * over their catfish learns the product was not built for them
+ * however good the rest of it is.
+ *
+ * WHAT A FISH FARMER ACTUALLY NEEDS TO SEE, in order: how much fish is
+ * in the water, how much to feed it today, and whether the feed is
+ * becoming fish. Everything on this screen serves one of those three,
+ * and each of them carries what it assumed, because the first rests on
+ * a fish count nobody can verify.
+ */
+export default function PondsPage() {
+  const farmId = useCurrentFarmId();
+  const [selected, setSelected] = useState<string | null>(null);
+
+  const flocks = useQuery({
+    queryKey: ['flocks', farmId],
+    queryFn: () => endpoints.listFlocks(),
+    enabled: !!farmId,
+  });
+
+  const batches = useMemo(
+    () => (flocks.data?.flocks ?? []).filter((f: FlockDto) => f.isActive !== false),
+    [flocks.data],
+  );
+
+  const current = selected ?? batches[0]?.id ?? null;
+
+  const figures = useQuery({
+    queryKey: ['pond-biomass', farmId, current],
+    queryFn: () => endpoints.pondBiomass(current as string),
+    enabled: !!farmId && !!current,
+  });
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Aquaculture"
+        title="Ponds"
+        description="What is in the water, what to feed it, and whether the feed is becoming fish."
+      />
+
+      {flocks.isLoading ? (
+        <Loading>Loading your stock batches</Loading>
+      ) : batches.length === 0 ? (
+        <Empty>
+          No stock batch yet. Add one for the pond you have stocked, and the figures here follow
+          from your weigh-ins and feed records.
+        </Empty>
+      ) : (
+        <>
+          {batches.length > 1 && (
+            <div className="flex flex-wrap gap-2">
+              {batches.map((b: FlockDto) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => setSelected(b.id)}
+                  aria-pressed={current === b.id}
+                  className={cn(
+                    'rounded-full border px-3 py-1.5 text-sm transition',
+                    current === b.id
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-input hover:bg-muted',
+                  )}
+                >
+                  {b.name ?? 'Unnamed batch'}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {figures.isLoading ? (
+            <Loading>Working out what is in the pond</Loading>
+          ) : figures.data ? (
+            <PondFigures data={figures.data} />
+          ) : (
+            <Empty>Could not load the figures for this batch.</Empty>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function PondFigures({ data }: { data: PondBiomassDto }) {
+  const { biomass, conversion, pond, batch } = data;
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-xl border border-border bg-card p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <Fish className="h-4 w-4 text-muted-foreground" />
+            {pond?.name ?? 'Pond not set'}
+          </h2>
+          {pond?.species_label && (
+            <span className="text-xs text-muted-foreground">{pond.species_label}</span>
+          )}
+        </div>
+        <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+          <Pair label="Stocked" value={batch.stocked?.toLocaleString() ?? '—'} />
+          {/* Labelled as an estimate on the dashboard itself, not
+              only in the caveats. This is the number every other
+              figure on the screen is multiplied by. */}
+          <Pair label="Believed in pond" value={batch.estimated_now?.toLocaleString() ?? '—'} />
+          <Pair label="Days in" value={batch.days_in?.toString() ?? '—'} />
+          <Pair label="Fed so far" value={`${data.feed_kg.toLocaleString()} kg`} />
+        </dl>
+      </div>
+
+      {/* Standing biomass and the ration it implies. */}
+      {biomass.available ? (
+        <div className="rounded-xl border border-border bg-card p-4">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <Scale className="h-4 w-4 text-muted-foreground" />
+            In the water
+          </h3>
+
+          <div className="mt-3 grid gap-4 sm:grid-cols-3">
+            <Big
+              label="Standing biomass"
+              value={`${biomass.standing_kg.toLocaleString()} kg`}
+              note={`${biomass.count.toLocaleString()} fish, ${biomass.count_basis}`}
+            />
+            <Big
+              label="Average fish"
+              value={`${biomass.average_g.toLocaleString()} g`}
+              note={biomass.stage}
+            />
+            {biomass.ration ? (
+              <Big
+                label="Feed today"
+                value={`${biomass.ration.low_kg}–${biomass.ration.high_kg} kg`}
+                note={`${biomass.ration.percent_low}–${biomass.ration.percent_high}% of biomass`}
+              />
+            ) : (
+              <Big label="Feed today" value="—" note="No species set" />
+            )}
+          </div>
+
+          {biomass.sample_is_stale && (
+            <Note tone="warn">
+              The last weigh-in was {biomass.sample_age_days} days ago. Fish grow fast enough that
+              this average is now low.
+            </Note>
+          )}
+
+          {biomass.ration && <Note tone="info">{biomass.ration.guidance}</Note>}
+
+          {/* The caveats come from the server verbatim. They sit next
+              to the numbers rather than behind a tooltip, because a
+              biomass figure read without them is a pond fed for fish
+              that are not there. */}
+          {biomass.caveats.map((c) => (
+            <Note key={c} tone="plain">
+              {c}
+            </Note>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-xl border border-amber-500/50 bg-card p-4">
+          <h3 className="text-sm font-semibold">Not enough recorded yet</h3>
+          <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
+            {biomass.missing.map((m) => (
+              <li key={m} className="flex items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                {m}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Feed conversion. */}
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <Droplets className="h-4 w-4 text-muted-foreground" />
+          Feed conversion
+        </h3>
+
+        {conversion.available ? (
+          <>
+            <div className="mt-3 flex flex-wrap items-baseline gap-3">
+              <span
+                className={cn(
+                  'text-3xl font-semibold tabular-nums',
+                  conversion.alarming ? 'text-amber-600 dark:text-amber-500' : '',
+                )}
+              >
+                {conversion.ratio.toFixed(2)}
+              </span>
+              {/* The word that keeps this number honest. A farmer
+                  comparing it against a feed bag's promise has to
+                  know the two were not computed the same way. */}
+              <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                {conversion.basis}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {conversion.feed_kg.toLocaleString()} kg fed for{' '}
+                {conversion.gain_kg.toLocaleString()} kg gained
+              </span>
+            </div>
+
+            <p className="mt-3 text-sm">{conversion.reading}</p>
+            <Note tone="plain">{conversion.caveat}</Note>
+          </>
+        ) : (
+          <p className="mt-2 text-sm text-muted-foreground">{conversion.reason}</p>
+        )}
+      </div>
+
+      {/* Weigh-ins, and the way to add one. */}
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h3 className="text-sm font-semibold">Weigh-ins</h3>
+
+        {data.weigh_ins.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">
+            None yet. Net a sample, count the fish in it, and weigh them together.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-border text-sm">
+            {[...data.weigh_ins].reverse().map((w) => (
+              <li key={`${w.date}-${w.average_g}`} className="flex items-baseline gap-3 py-2">
+                <span className="w-24 shrink-0 text-xs text-muted-foreground tabular-nums">
+                  {w.date}
+                </span>
+                <span className="font-medium tabular-nums">{w.average_g.toLocaleString()} g</span>
+                {w.sample_count !== null && w.sample_total_kg !== null && (
+                  <span className="text-xs text-muted-foreground">
+                    from {w.sample_count} fish weighing {w.sample_total_kg} kg
+                  </span>
+                )}
+                {!w.consistent && (
+                  // The stored average and the stored sample disagree,
+                  // so one of the two is wrong and we must not quietly
+                  // prefer either.
+                  <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-500">
+                    <AlertTriangle className="h-3 w-3" />
+                    does not match its sample
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <Gate perm="flocks.records.create">
+          <div className="mt-4 border-t border-border pt-4">
+            <SampleWeighIn flockId={batch.id} />
+          </div>
+        </Gate>
+      </div>
+
+      <p className="text-xs text-muted-foreground">
+        Figures cover the last {data.window_days} days and are worked out from your own records
+        each time this screen loads.{' '}
+        <Link href={`/cycles/${batch.id}`} className="underline">
+          See the batch
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+/* ──────────────────────────── small parts ──────────────────────────── */
+
+function Pair({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="font-medium tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+function Big({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-2xl font-semibold tabular-nums">{value}</p>
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
+    </div>
+  );
+}
+
+function Note({ tone, children }: { tone: 'info' | 'warn' | 'plain'; children: React.ReactNode }) {
+  return (
+    <p
+      className={cn(
+        'mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-xs',
+        tone === 'warn'
+          ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300'
+          : tone === 'info'
+            ? 'bg-sky-500/10 text-sky-800 dark:text-sky-300'
+            : 'bg-muted text-muted-foreground',
+      )}
+    >
+      {tone === 'warn' ? (
+        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+      ) : (
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+      )}
+      <span>{children}</span>
+    </p>
+  );
+}
+
+function Loading({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
+      <Loader2 className="h-4 w-4 animate-spin" />
+      {children}
+    </div>
+  );
+}
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
+      {children}
+    </p>
+  );
+}
