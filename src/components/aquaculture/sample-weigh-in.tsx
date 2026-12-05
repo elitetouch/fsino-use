@@ -120,7 +120,7 @@ export function SampleWeighIn({ flockId }: { readonly flockId: string }) {
         )
       )}
 
-      <Button onClick={save} disabled={!read.ok || create.isPending} className="h-10 w-full">
+      <Button onClick={save} disabled={!read.ok || create.isPending} className="h-11 w-full">
         {create.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Save weigh-in
       </Button>
