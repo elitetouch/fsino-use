@@ -178,6 +178,25 @@ describe('matching a room', () => {
   });
 });
 
+describe('cost', () => {
+  it('stays cheap against a large inventory and a long label', () => {
+    // A distributor with thousands of consignments in store, and a
+    // spoken label long enough to make every comparison work. This
+    // runs on the operator's phone on every parse, so it has to be
+    // cheap on the hardware that is actually in their hand.
+    const many = Array.from({ length: 5000 }, (_, i) => ({
+      id: `b${i}`,
+      label: `Frozen tilapia fillets batch ${i}`,
+      quantity: 50,
+      unit: 'carton',
+    }));
+
+    const started = Date.now();
+    matchStoredBatch('frozen tilapia fillets from oceanic export grade a', many, 20, 'carton');
+    expect(Date.now() - started).toBeLessThan(150);
+  });
+});
+
 describe('purity', () => {
   it('does not mutate the candidates', () => {
     const snapshot = JSON.stringify(stock);
