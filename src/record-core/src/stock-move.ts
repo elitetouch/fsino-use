@@ -339,9 +339,39 @@ function toNumber(whole: string, frac: string | undefined): number | null {
   return Number.isFinite(n) ? Math.round(n * 1000) / 1000 : null;
 }
 
-/** A money cue, so a bare number is never read as a price. */
-const MONEY_CUE =
-  /\b(?:worth|valued?|value|costing|cost|price[ds]?|at|for|naira|ngn|n)\s*(\d{1,10})(?:\.(\d{1,2}))?\s*(k|m|thousand|thousands|million|millions)?\b/;
+/**
+ * Money cues, in two strengths, and the strength matters.
+ *
+ * A STRONG CUE CAN ONLY MEAN MONEY. "Worth 400000", "valued 450k",
+ * "costing 1.5m": nothing else follows those words, so any figure
+ * after one is a price.
+ *
+ * A WEAK CUE USUALLY MEANS SOMETHING ELSE. "At" and "for" introduce
+ * prices constantly and also introduce everything else — "stored at 4
+ * degrees" read 4 as the value of the consignment, which is how an
+ * earlier cut of this put a four-naira valuation on a pallet of
+ * vaccine. So a weak cue is only believed when the figure itself
+ * looks like money: a hundred or more, or carrying a multiplier.
+ *
+ * A hundred, because nothing on a Nigerian cold store's inventory is
+ * worth less than that, and because the alternative readings — a
+ * temperature, a room number, a day of the month, a percentage — all
+ * live below it.
+ */
+const STRONG_MONEY_CUE =
+  /\b(?:worth|valued?|value|costing|cost|price[ds]?|naira|ngn)\s*(\d{1,10})(?:\.(\d{1,2}))?\s*(k|m|thousand|thousands|million|millions)?\b/;
+
+const WEAK_MONEY_CUE =
+  /\b(?:at|for|n)\s*(\d{1,10})(?:\.(\d{1,2}))?\s*(k|m|thousand|thousands|million|millions)?\b/;
+
+/**
+ * Below this, a figure behind a weak cue is not a price.
+ *
+ * Matches the flock parser's IMPLAUSIBLE_EXPENSE for the same reason:
+ * a hundred naira buys almost nothing, so a smaller number after
+ * "at" is a temperature or a count, not money.
+ */
+const WEAK_CUE_FLOOR = 100;
 
 /**
  * Money, only when the sentence gave a cue for it.
@@ -352,16 +382,29 @@ const MONEY_CUE =
  * "400k" means the same thing in both.
  */
 function readAmount(clause: string): number | null {
-  const m = clause.match(MONEY_CUE);
-  if (!m) return null;
+  const strong = clause.match(STRONG_MONEY_CUE);
+  if (strong) return amountFrom(strong, 0);
 
+  const weak = clause.match(WEAK_MONEY_CUE);
+  if (weak) return amountFrom(weak, WEAK_CUE_FLOOR);
+
+  return null;
+}
+
+/** @param floor Smallest figure this cue is allowed to produce. */
+function amountFrom(m: RegExpMatchArray, floor: number): number | null {
   const base = toNumber(m[1] as string, m[2]);
   if (base === null) return null;
 
   const mult = m[3] ? (MONEY_MULTIPLIERS.get(m[3]) ?? 1) : 1;
   const n = base * mult;
 
-  return Number.isFinite(n) && n > 0 && n <= MAX_AMOUNT ? Math.round(n * 100) / 100 : null;
+  if (!Number.isFinite(n) || n <= 0 || n > MAX_AMOUNT) return null;
+  // A multiplier is itself a money signal — nobody says "at 4k
+  // degrees" — so it clears the floor on its own.
+  if (mult === 1 && n < floor) return null;
+
+  return Math.round(n * 100) / 100;
 }
 
 /* ──────────────────────────── the parse ──────────────────────────── */
@@ -548,8 +591,12 @@ function readLabel(
   rest = rest
     .replace(DESTINATION_STRIP, ' ')
     // Money cues and their figures, so "worth 400000" never becomes
-    // part of a consignment's name.
-    .replace(MONEY_CUE, ' ')
+    // part of a consignment's name. Both strengths, because the label
+    // has to lose the phrase whether or not readAmount believed it:
+    // "at 4 degrees" is not a value and it is not a consignment's
+    // name either.
+    .replace(STRONG_MONEY_CUE, ' ')
+    .replace(WEAK_MONEY_CUE, ' ')
     .replace(/\b\d+(?:\.\d+)?\b/g, ' ');
 
   // Suspected lot tokens, by exact token match rather than substring:

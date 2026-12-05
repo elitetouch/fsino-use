@@ -182,6 +182,31 @@ describe('money', () => {
     expect(one('brought in 50 cartons of tilapia').amount).toBeUndefined();
   });
 
+  it('does not read a temperature as a valuation', () => {
+    // The bug this split the cues for: "at" introduces prices
+    // constantly and everything else as well, and an earlier cut put
+    // a four-naira valuation on a pallet of vaccine.
+    expect(one('brought in 20 cartons of vaccine at 4 degrees').amount).toBeUndefined();
+    expect(one('brought in 20 cartons at 5').amount).toBeUndefined();
+    expect(one('brought in 20 cartons into room 2').amount).toBeUndefined();
+  });
+
+  it('still believes a weak cue when the figure looks like money', () => {
+    expect(one('brought in 20 cartons of tilapia at 400000').amount).toBe(400000);
+    // A multiplier is itself a money signal: nobody says "at 4k
+    // degrees".
+    expect(one('brought in 20 cartons of tilapia at 450k').amount).toBe(450000);
+  });
+
+  it('believes a strong cue at any figure', () => {
+    // "Worth 50" is a cheap consignment, not a temperature.
+    expect(one('brought in 20 cartons of ice worth 50').amount).toBe(50);
+  });
+
+  it('keeps a rejected money phrase out of the label too', () => {
+    expect(one('brought in 20 cartons of vaccine at 4 degrees').label).toBe('vaccine degrees');
+  });
+
   it('does not propose a price on a dispatch, which has nowhere to store one', () => {
     // Better to not read it than to put it in a form field that drops
     // it silently. When close() gains a sale column, this test changes.
