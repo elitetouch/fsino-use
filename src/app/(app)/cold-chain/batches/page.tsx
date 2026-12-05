@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ChevronDown, FileText, Loader2, Package, Plus, Truck, X } from 'lucide-react';
+import { ChevronDown, FileText, Loader2, Mic, Package, Plus, Truck, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageHeader } from '@/components/app/page-header';
@@ -97,10 +97,22 @@ export default function BatchesPage() {
         description="What is in each room, what it is worth, and what it was exposed to."
         actions={
           <Gate perm="pens.update">
-            <Button size="sm" className="h-10" onClick={() => setAdding(true)}>
-              <Plus className="h-4 w-4" />
-              Add stock
-            </Button>
+            <div className="flex gap-2">
+              {/* The fast door, offered first. An operator moving
+                  stock all day wants a sentence, not a form; the form
+                  is still right there for a consignment that needs a
+                  lot code, a supplier and an expiry date. */}
+              <Button size="sm" variant="outline" className="h-10" asChild>
+                <Link href="/cold-chain/quick">
+                  <Mic className="h-4 w-4" />
+                  Quick record
+                </Link>
+              </Button>
+              <Button size="sm" className="h-10" onClick={() => setAdding(true)}>
+                <Plus className="h-4 w-4" />
+                Add stock
+              </Button>
+            </div>
           </Gate>
         }
       />
