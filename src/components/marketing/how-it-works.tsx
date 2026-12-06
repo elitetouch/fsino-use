@@ -39,7 +39,7 @@ export function HowItWorks() {
           {STEPS.map((s, i) => (
             <article
               key={s.number}
-              className="reveal relative overflow-hidden rounded-3xl border border-[var(--color-brand-border)] bg-white p-8"
+              className="reveal relative overflow-hidden rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-8"
             >
               {/* Connector line between cards on desktop */}
               {i < STEPS.length - 1 && (

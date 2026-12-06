@@ -35,9 +35,9 @@ export function PhoneMockup() {
                   Samuel 👋
                 </p>
               </div>
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm">
+              <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-brand-surface)] shadow-sm">
                 <Bell className="h-4 w-4 text-[var(--color-brand-fg-soft)]" />
-                <span className="absolute -right-0.5 -top-0.5 inline-block h-2.5 w-2.5 rounded-full border-2 border-white bg-[var(--color-brand-primary)]" />
+                <span className="absolute -right-0.5 -top-0.5 inline-block h-2.5 w-2.5 rounded-full border-2 border-[var(--color-brand-surface)] bg-[var(--color-brand-primary)]" />
               </div>
             </div>
           </div>
@@ -48,7 +48,7 @@ export function PhoneMockup() {
               <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white/75">
                 Today
               </p>
-              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[0.5625rem] font-semibold uppercase tracking-wider">
+              <span className="rounded-full bg-[var(--color-brand-surface)]/20 px-2 py-0.5 text-[0.5625rem] font-semibold uppercase tracking-wider">
                 4 tasks
               </span>
             </div>
@@ -75,7 +75,7 @@ export function PhoneMockup() {
                 <button
                   key={q.label}
                   type="button"
-                  className="flex flex-col items-center gap-1.5 rounded-2xl border border-[var(--color-brand-border)] bg-white py-2.5 transition-transform active:scale-95"
+                  className="flex flex-col items-center gap-1.5 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] py-2.5 transition-transform active:scale-95"
                 >
                   <q.icon className="h-4 w-4 text-[var(--color-brand-primary-deep)]" />
                   <span className="text-[0.625rem] font-semibold text-[var(--color-brand-fg)]">{q.label}</span>
@@ -85,7 +85,7 @@ export function PhoneMockup() {
           </div>
 
           {/* Flock card */}
-          <div className="mx-4 mb-5 mt-4 rounded-[20px] border border-[var(--color-brand-border)] bg-white p-3.5">
+          <div className="mx-4 mb-5 mt-4 rounded-[20px] border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-3.5">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-[0.5625rem] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">

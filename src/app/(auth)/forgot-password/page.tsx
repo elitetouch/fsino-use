@@ -100,7 +100,7 @@ function RequestStep({ onSent }: { onSent: (email: string) => void }) {
   });
 
   return (
-    <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-6">
+    <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-6">
       <h1 className="text-[1.25rem] font-extrabold text-[var(--color-brand-fg)]">
         Forgot your password?
       </h1>
@@ -173,7 +173,7 @@ function ResetStep({
   });
 
   return (
-    <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-6">
+    <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-6">
       <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
         <MailCheck className="h-5 w-5" />
       </span>

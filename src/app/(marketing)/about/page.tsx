@@ -54,7 +54,7 @@ export default function AboutPage() {
         />
       </div>
 
-      <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-6 sm:p-8">
+      <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-6 sm:p-8">
         <div className="flex items-start gap-3">
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
             <Sparkles className="h-4 w-4" strokeWidth={2.2} />
@@ -91,7 +91,7 @@ export default function AboutPage() {
         <StatCard label="Records logged" value="220k+" hint="Feed, mortality, vaccine, sales" />
       </section>
 
-      <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-6 sm:p-8">
+      <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-6 sm:p-8">
         <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
           Building for a continent
         </p>
@@ -123,7 +123,7 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <section className="rounded-xl border border-[var(--color-brand-border)] bg-white p-5">
+      <section className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
         <div className="flex items-start gap-3">
           <Bird className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-brand-primary-deep)]" />
           <div>
@@ -151,7 +151,7 @@ function StatCard({
   hint: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5 text-center">
+    <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5 text-center">
       <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
         {label}
       </p>
@@ -175,7 +175,7 @@ function FeatureCard({
   body: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5">
+    <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
       <div className="flex items-start gap-3">
         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
           <Icon className="h-4 w-4" strokeWidth={2.2} />

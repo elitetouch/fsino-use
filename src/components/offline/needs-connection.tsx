@@ -31,7 +31,7 @@ export function NeedsConnection({
   return (
     <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)] p-5">
       <div className="flex items-start gap-3">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[var(--color-brand-muted)]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-surface)] text-[var(--color-brand-muted)]">
           <CloudOff className="h-4 w-4" strokeWidth={2.2} />
         </span>
         <div className="min-w-0">

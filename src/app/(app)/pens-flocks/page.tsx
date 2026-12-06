@@ -112,7 +112,7 @@ function TabButton({
       className={cn(
         'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[0.78125rem] font-semibold transition-colors',
         active
-          ? 'bg-white text-[var(--color-brand-fg)] shadow-sm'
+          ? 'bg-[var(--color-brand-surface)] text-[var(--color-brand-fg)] shadow-sm'
           : 'text-[var(--color-brand-muted)] hover:text-[var(--color-brand-fg)]',
       )}
     >
@@ -133,7 +133,7 @@ function PensView({ pens, loading }: { pens: PenDto[]; loading: boolean }) {
     return (
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-40 animate-pulse rounded-xl bg-white" />
+          <div key={i} className="h-40 animate-pulse rounded-xl bg-[var(--color-brand-surface)]" />
         ))}
       </div>
     );
@@ -158,7 +158,7 @@ function PensView({ pens, loading }: { pens: PenDto[]; loading: boolean }) {
           <Link
             key={pen.id}
             href={`/pens/${pen.id}`}
-            className="group block overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--color-brand-primary)]/40 hover:shadow-[0_8px_24px_-12px_rgba(15,80,30,0.10)]"
+            className="group block overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--color-brand-primary)]/40 hover:shadow-[0_8px_24px_-12px_rgba(15,80,30,0.10)]"
           >
             <div className="flex items-start justify-between gap-2">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
@@ -199,7 +199,7 @@ function FlocksView({ flocks, loading }: { flocks: FlockDto[]; loading: boolean 
     return (
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-44 animate-pulse rounded-xl bg-white" />
+          <div key={i} className="h-44 animate-pulse rounded-xl bg-[var(--color-brand-surface)]" />
         ))}
       </div>
     );
@@ -235,7 +235,7 @@ function Empty({
   ctaPerm: 'pens.create' | 'flocks.create';
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-10 text-center">
+    <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-10 text-center">
       <span className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
         <Icon className="h-4 w-4" />
       </span>

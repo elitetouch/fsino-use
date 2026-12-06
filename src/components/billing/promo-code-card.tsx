@@ -55,8 +55,8 @@ export function PromoCodeCard({
     <section
       className={cn(
         compact
-          ? 'rounded-lg border border-[var(--color-brand-border)] bg-white p-3'
-          : 'rounded-xl border border-[var(--color-brand-border)] bg-white p-4',
+          ? 'rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-3'
+          : 'rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4',
       )}
     >
       <div className="flex items-start gap-3">

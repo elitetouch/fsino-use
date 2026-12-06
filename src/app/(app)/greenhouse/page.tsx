@@ -156,7 +156,7 @@ export default function GreenhouseDashboardPage() {
           </p>
           <Link
             href="/setup/crops"
-            className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-input)] bg-[var(--color-brand-primary)] px-5 text-sm font-bold text-white"
+            className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-input)] bg-[var(--color-brand-primary)] px-5 text-sm font-bold text-[var(--color-brand-on-primary)]"
           >
             Place a crop <ArrowRight className="h-4 w-4" />
           </Link>
@@ -192,9 +192,9 @@ type Row = {
  * wrong, and loud only when something is.
  */
 const TONE: Record<BandVerdict['status'], { bg: string; fg: string; dot: string }> = {
-  critical: { bg: 'bg-[#FEE2E2]', fg: 'text-[#991B1B]', dot: 'bg-[#DC2626]' },
-  high: { bg: 'bg-[#FEF3C7]', fg: 'text-[#78350F]', dot: 'bg-[#D97706]' },
-  low: { bg: 'bg-[#DBEAFE]', fg: 'text-[#1E3A8A]', dot: 'bg-[#2563EB]' },
+  critical: { bg: 'bg-[var(--color-state-danger-bg)]', fg: 'text-[var(--color-state-danger-fg)]', dot: 'bg-[var(--color-state-dot-critical)]' },
+  high: { bg: 'bg-[var(--color-state-warning-bg)]', fg: 'text-[var(--color-state-warning-fg)]', dot: 'bg-[var(--color-state-dot-warning)]' },
+  low: { bg: 'bg-[var(--color-state-info-bg)]', fg: 'text-[var(--color-state-info-fg)]', dot: 'bg-[var(--color-state-dot-info)]' },
   ok: {
     bg: 'bg-[var(--color-brand-surface-soft)]',
     fg: 'text-[var(--color-brand-muted)]',
@@ -209,7 +209,7 @@ function BayCard({ row, unit }: { row: Row; unit: string }) {
   return (
     <article
       className={cn(
-        'rounded-2xl border bg-white p-5',
+        'rounded-2xl border bg-[var(--color-brand-surface)] p-5',
         band?.status === 'critical'
           ? 'border-[#DC2626]'
           : 'border-[var(--color-brand-border)]',
@@ -291,7 +291,7 @@ function BayCard({ row, unit }: { row: Row; unit: string }) {
           </div>
 
           {band.status === 'critical' && (
-            <p className="mt-3 flex gap-2 rounded-xl bg-[#FEE2E2] px-3 py-2.5 text-xs leading-relaxed text-[#991B1B]">
+            <p className="mt-3 flex gap-2 rounded-xl bg-[var(--color-state-danger-bg)] px-3 py-2.5 text-xs leading-relaxed text-[var(--color-state-danger-fg)]">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{band.note}</span>
             </p>
@@ -370,7 +370,7 @@ function Metric({
       <dd
         className={cn(
           'mt-0.5 text-sm font-bold tabular-nums',
-          tone === 'warn' ? 'text-[#B45309]' : 'text-[var(--color-brand-fg)]',
+          tone === 'warn' ? 'text-[var(--color-state-warning-fg)]' : 'text-[var(--color-brand-fg)]',
         )}
       >
         {value}

@@ -191,7 +191,7 @@ export function QuickRecordDemo() {
 
   return (
     <div ref={hostRef} className="mx-auto w-full max-w-[26rem]">
-      <div className="rounded-2xl border-2 border-[var(--color-brand-input-border)] bg-white p-4 shadow-[0_24px_60px_-30px_rgba(15,80,30,0.45)]">
+      <div className="rounded-2xl border-2 border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-4 shadow-[0_24px_60px_-30px_rgba(15,80,30,0.45)]">
         <p className="flex items-center gap-2 text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
           <Mic className="h-4 w-4 text-[var(--color-brand-primary)]" aria-hidden />
           Say what happened today
@@ -267,7 +267,7 @@ export function QuickRecordDemo() {
           </div>
         )}
 
-        <div className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-brand-primary)] text-[0.875rem] font-bold text-white">
+        <div className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-brand-primary)] text-[0.875rem] font-bold text-[var(--color-brand-on-primary)]">
           <Check className="h-4 w-4" aria-hidden /> {saveLabel}
         </div>
       </div>

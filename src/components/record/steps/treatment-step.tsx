@@ -285,7 +285,7 @@ function TreatmentForm({
                 <div className="flex items-stretch gap-2">
                   <div className="flex-1">
                     <div className={cn(
-                      'flex h-11 items-center gap-2 rounded-lg border border-[var(--color-brand-input-border)] bg-white px-3',
+                      'flex h-11 items-center gap-2 rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3',
                       FOCUS_WRAPPER,
                     )}>
                       <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
@@ -311,8 +311,8 @@ function TreatmentForm({
                     className={cn(
                       'h-11 shrink-0 rounded-lg border px-4 text-[0.78125rem] font-bold tracking-tight transition-colors',
                       allBirds
-                        ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)] text-white'
-                        : 'border-[var(--color-brand-input-border)] bg-white text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]/40',
+                        ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
+                        : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]/40',
                     )}
                   >
                     All birds
@@ -340,7 +340,7 @@ function TreatmentForm({
                   value={otherType}
                   onChange={(e) => setOtherType(e.target.value)}
                   placeholder="Type the treatment"
-                  className={`h-11 w-full rounded-lg border border-[var(--color-brand-input-border)] bg-white px-3.5 text-[0.8125rem] font-semibold text-[var(--color-brand-fg)] ${FOCUS_INPUT}`}
+                  className={`h-11 w-full rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3.5 text-[0.8125rem] font-semibold text-[var(--color-brand-fg)] ${FOCUS_INPUT}`}
                 />
               )}
 
@@ -358,7 +358,7 @@ function TreatmentForm({
                   value={otherReason}
                   onChange={(e) => setOtherReason(e.target.value)}
                   placeholder="Type the reason"
-                  className={`h-11 w-full rounded-lg border border-[var(--color-brand-input-border)] bg-white px-3.5 text-[0.8125rem] font-semibold text-[var(--color-brand-fg)] ${FOCUS_INPUT}`}
+                  className={`h-11 w-full rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3.5 text-[0.8125rem] font-semibold text-[var(--color-brand-fg)] ${FOCUS_INPUT}`}
                 />
               )}
             </>

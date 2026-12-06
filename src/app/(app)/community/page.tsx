@@ -32,7 +32,7 @@ export default function CommunityPage() {
 
       <section className="rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[#25D366]/10 to-white p-6 sm:p-8">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
-          <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#25D366] text-white">
+          <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-state-whatsapp)] text-white">
             <MessageCircle className="h-6 w-6" strokeWidth={2.2} />
           </span>
 
@@ -52,7 +52,7 @@ export default function CommunityPage() {
               href={groupUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-5 py-3 text-[0.875rem] font-bold text-white transition-colors hover:bg-[#1DA851]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-state-whatsapp)] px-5 py-3 text-[0.875rem] font-bold text-white transition-colors hover:bg-[var(--color-state-whatsapp-deep)]"
             >
               <MessageCircle className="h-4 w-4" />
               Request to join
@@ -66,7 +66,7 @@ export default function CommunityPage() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-[var(--color-brand-border)] bg-white p-5">
+      <section className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
         <div className="flex items-start gap-3">
           <Users2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-brand-primary-deep)]" />
           <div>

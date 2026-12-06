@@ -216,7 +216,7 @@ export default function SetupPensPage() {
                 key={p.id}
                 className="flex items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)] px-4 py-3"
               >
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[var(--color-brand-primary-deep)] shadow-sm">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] shadow-sm">
                   <Warehouse className="h-4 w-4" strokeWidth={2.2} />
                 </span>
                 <div className="flex-1 min-w-0">
@@ -274,7 +274,7 @@ export default function SetupPensPage() {
               <select
                 id="pen_type"
                 {...form.register('pen_type')}
-                className="block h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-white px-3.5 text-[0.9375rem] text-[var(--color-brand-fg)] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+                className="block h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3.5 text-[0.9375rem] text-[var(--color-brand-fg)] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
               >
                 <option value="">Select…</option>
                 {unitTypes.map((t) => (

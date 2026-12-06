@@ -63,8 +63,8 @@ export default function ColdChainReportPage() {
             className={cn(
               'rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold',
               days === d
-                ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)] text-white'
-                : 'border-[var(--color-brand-border)] bg-white hover:bg-[var(--color-brand-surface-soft)]',
+                ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
+                : 'border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] hover:bg-[var(--color-brand-surface-soft)]',
             )}
           >
             Last {d} days
@@ -104,7 +104,7 @@ export default function ColdChainReportPage() {
               {data.excursions.map((e) => (
                 <article
                   key={e.id}
-                  className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-4"
+                  className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="text-[14px] font-bold">
@@ -175,7 +175,7 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: 'ba
   return (
     <div
       className={cn(
-        'rounded-2xl border bg-white p-4',
+        'rounded-2xl border bg-[var(--color-brand-surface)] p-4',
         tone === 'bad' ? 'border-rose-300' : 'border-[var(--color-brand-border)]',
       )}
     >

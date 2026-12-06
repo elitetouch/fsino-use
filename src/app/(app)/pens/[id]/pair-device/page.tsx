@@ -209,7 +209,7 @@ function LookupResult({
 
   if (state.kind === 'verifying') {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-white p-4">
+      <div className="flex items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
         <Loader2 className="h-4 w-4 animate-spin text-[var(--color-brand-primary-deep)]" />
         <p className="text-[0.78125rem] text-[var(--color-brand-fg-soft)]">
           Checking <span className="font-mono text-[var(--color-brand-fg)]">{state.deviceId}</span>…
@@ -281,7 +281,7 @@ function LookupResult({
           onChange={(e) => onStationLabelChange(e.target.value.slice(0, 40))}
           placeholder="e.g. Front, Middle, Back, Aisle A"
           maxLength={40}
-          className="mt-1 block h-10 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-white px-3 text-[0.84375rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+          className="mt-1 block h-10 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 text-[0.84375rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
         />
         <p className="mt-1 text-[0.6875rem] leading-snug text-[var(--color-brand-muted)]">
           Useful when a {unitLower} has more than one PENKEEP, so you know which corner each
@@ -424,17 +424,17 @@ function ScannerCard({ onDecode }: { onDecode: (text: string) => void }) {
         {/* Reticle */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="relative h-3/5 w-3/5 max-w-[260px]">
-            <span className="absolute left-0 top-0 h-6 w-6 border-l-2 border-t-2 border-white/90" />
-            <span className="absolute right-0 top-0 h-6 w-6 border-r-2 border-t-2 border-white/90" />
-            <span className="absolute bottom-0 left-0 h-6 w-6 border-b-2 border-l-2 border-white/90" />
-            <span className="absolute bottom-0 right-0 h-6 w-6 border-b-2 border-r-2 border-white/90" />
+            <span className="absolute left-0 top-0 h-6 w-6 border-l-2 border-t-2 border-[var(--color-brand-surface)]/90" />
+            <span className="absolute right-0 top-0 h-6 w-6 border-r-2 border-t-2 border-[var(--color-brand-surface)]/90" />
+            <span className="absolute bottom-0 left-0 h-6 w-6 border-b-2 border-l-2 border-[var(--color-brand-surface)]/90" />
+            <span className="absolute bottom-0 right-0 h-6 w-6 border-b-2 border-r-2 border-[var(--color-brand-surface)]/90" />
           </div>
         </div>
         {/* Helper line */}
         <div className="absolute inset-x-0 bottom-3 flex flex-col items-center gap-2 px-4">
           <span className={cn(
             'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider backdrop-blur',
-            running ? 'bg-[var(--color-brand-primary)]/85 text-white' : 'bg-white/70 text-[var(--color-brand-fg)]',
+            running ? 'bg-[var(--color-brand-primary)]/85 text-[var(--color-brand-on-primary)]' : 'bg-[var(--color-brand-surface)]/70 text-[var(--color-brand-fg)]',
           )}>
             <Camera className="h-3.5 w-3.5" />
             {running ? 'Scanning' : 'Initialising'}
@@ -443,7 +443,7 @@ function ScannerCard({ onDecode }: { onDecode: (text: string) => void }) {
             <button
               type="button"
               onClick={toggleFlash}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-2.5 py-1 text-[0.6875rem] font-semibold text-[var(--color-brand-fg)] backdrop-blur"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-brand-surface)]/70 px-2.5 py-1 text-[0.6875rem] font-semibold text-[var(--color-brand-fg)] backdrop-blur"
             >
               <Sparkles className="h-3.5 w-3.5" />
               {flashOn ? 'Flash off' : 'Flash on'}
@@ -466,7 +466,7 @@ function ManualCard({
   verifying: boolean;
 }) {
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 sm:p-5">
+    <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
       <form
         onSubmit={(e) => { e.preventDefault(); onSubmit(); }}
         className="space-y-3"
@@ -512,7 +512,7 @@ function ModeTab({
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.75rem] font-semibold transition',
         active
-          ? 'bg-white text-[var(--color-brand-primary-deep)] shadow-sm'
+          ? 'bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] shadow-sm'
           : 'text-[var(--color-brand-muted)] hover:text-[var(--color-brand-fg)]',
       )}
     >
@@ -526,7 +526,7 @@ function ModeTab({
 
 function HelpPanel() {
   return (
-    <aside className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 sm:p-5">
+    <aside className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
           <Cpu className="h-4 w-4" strokeWidth={2.2} />
@@ -568,7 +568,7 @@ function HelpPanel() {
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-3 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)]/40 p-3">
-      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-[0.6875rem] font-bold text-white">
+      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-[0.6875rem] font-bold text-[var(--color-brand-on-primary)]">
         {n}
       </span>
       <div className="min-w-0">

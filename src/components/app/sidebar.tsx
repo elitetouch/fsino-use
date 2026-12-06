@@ -43,7 +43,7 @@ export function Sidebar() {
   // main column scrolls — without these, the sidebar inherits the page
   // flow and scrolls away as the dashboard content grows tall.
   return (
-    <aside className="sticky top-0 hidden h-screen w-[260px] shrink-0 flex-col self-start border-r border-[var(--color-brand-border)] bg-white lg:flex">
+    <aside className="sticky top-0 hidden h-screen w-[260px] shrink-0 flex-col self-start border-r border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] lg:flex">
       {/* Sidebar logo block — same proportions as the super-admin
           sidebar: the logo (cloud + bird + wordmark) takes a generous
           ~160px width centred at the top of the rail. */}
@@ -96,7 +96,7 @@ function SidebarLink({ href, label, icon: Icon, beta }: NavItem) {
           'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors',
           active
             ? 'bg-[var(--color-brand-primary)]/15 text-[var(--color-brand-primary-deep)]'
-            : 'bg-[var(--color-brand-surface-soft)] text-[var(--color-brand-muted)] group-hover:bg-white',
+            : 'bg-[var(--color-brand-surface-soft)] text-[var(--color-brand-muted)] group-hover:bg-[var(--color-brand-surface)]',
         )}
       >
         <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />

@@ -115,7 +115,7 @@ export default function ExpensesPage() {
       />
 
       {totals.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
           <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-[var(--color-brand-muted)]">
             Page total{totals.length > 1 ? 's' : ''}
           </p>
@@ -133,14 +133,14 @@ export default function ExpensesPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 rounded-xl border border-[var(--color-brand-border)] bg-white p-3">
+      <div className="flex flex-wrap gap-2 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-3">
         {/* A cold store has no cycles to filter by — the category
             filter beside this one is the only one that applies. */}
         {hasCycles && (
         <select
           value={filterFlockId}
           onChange={(e) => setFilterFlockId(e.target.value)}
-          className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 text-[0.78125rem]"
+          className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.78125rem]"
         >
           <option value="">All {(cyclePlural ?? 'cycles').toLowerCase()}</option>
           {(flocks.data?.flocks ?? []).map((f) => (
@@ -151,7 +151,7 @@ export default function ExpensesPage() {
         <select
           value={filterCategory}
           onChange={(e) => setFilterCategory(e.target.value as ExpenseCategory | '')}
-          className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 text-[0.78125rem]"
+          className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.78125rem]"
         >
           <option value="">All categories</option>
           {CATEGORY_KEYS.map((k) => (
@@ -160,7 +160,7 @@ export default function ExpensesPage() {
         </select>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+      <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
         {expenses.isLoading ? (
           <div className="flex items-center justify-center p-10 text-[0.8125rem] text-[var(--color-brand-muted)]">
             <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading expenses…
@@ -324,7 +324,7 @@ function AddExpenseDialog({
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+      <div className="w-full max-w-md overflow-hidden rounded-t-2xl bg-[var(--color-brand-surface)] shadow-2xl sm:rounded-2xl">
         <header className="flex items-start justify-between gap-3 border-b border-[var(--color-brand-border)] px-4 py-3 sm:px-5">
           <div>
             <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
@@ -354,7 +354,7 @@ function AddExpenseDialog({
             <select
               value={flockId}
               onChange={(e) => setFlockId(e.target.value)}
-              className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 text-[0.8125rem]"
+              className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.8125rem]"
             >
               <option value="">Select a {(cycle ?? 'cycle').toLowerCase()}…</option>
               {flocks.map((f) => (
@@ -368,7 +368,7 @@ function AddExpenseDialog({
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-              className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 text-[0.8125rem]"
+              className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.8125rem]"
             >
               {CATEGORY_KEYS.map((k) => (
                 <option key={k} value={k}>{CATEGORY_LABELS[k]}</option>
@@ -386,7 +386,7 @@ function AddExpenseDialog({
                   placeholder="0"
                   min={0}
                   step="0.01"
-                  className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 text-[0.8125rem]"
+                  className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.8125rem]"
                 />
               </Field>
             </div>
@@ -398,7 +398,7 @@ function AddExpenseDialog({
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
-                className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 text-[0.8125rem]"
+                className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.8125rem]"
               >
                 {CURRENCIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -414,7 +414,7 @@ function AddExpenseDialog({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 text-[0.8125rem]"
+              className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.8125rem]"
             />
           </Field>
 
@@ -429,7 +429,7 @@ function AddExpenseDialog({
               onChange={(e) => setVendor(e.target.value.slice(0, 120))}
               placeholder="e.g. Olam, Hipro Vet"
               list="known-vendors"
-              className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 text-[0.8125rem]"
+              className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.8125rem]"
             />
             {knownVendors.length > 0 && (
               <datalist id="known-vendors">
@@ -446,7 +446,7 @@ function AddExpenseDialog({
               onChange={(e) => setDescription(e.target.value.slice(0, 2000))}
               placeholder="e.g. 10 bags of starter mash"
               rows={2}
-              className="w-full rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 py-1.5 text-[0.8125rem]"
+              className="w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 py-1.5 text-[0.8125rem]"
             />
           </Field>
         </div>
@@ -498,7 +498,7 @@ function VoidExpenseDialog({
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+      <div className="w-full max-w-md overflow-hidden rounded-t-2xl bg-[var(--color-brand-surface)] shadow-2xl sm:rounded-2xl">
         <header className="flex items-start justify-between gap-3 border-b border-[var(--color-brand-border)] px-4 py-3 sm:px-5">
           <div>
             <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-rose-700">
@@ -535,7 +535,7 @@ function VoidExpenseDialog({
               onChange={(e) => setReason(e.target.value.slice(0, 500))}
               rows={3}
               placeholder="e.g. Duplicate entry: the same feed purchase was logged twice."
-              className="mt-1 w-full rounded-md border border-[var(--color-brand-input-border)] bg-white px-3 py-2 text-[0.8125rem]"
+              className="mt-1 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 py-2 text-[0.8125rem]"
             />
             <p className={cn('mt-1 text-[0.6875rem]', canSubmit ? 'text-[var(--color-brand-muted)]' : 'text-amber-800')}>
               At least 3 characters. {reason.length}/500

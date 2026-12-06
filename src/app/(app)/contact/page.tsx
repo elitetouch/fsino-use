@@ -75,10 +75,10 @@ export default function ContactPage() {
           href={whatsappGroup}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center justify-between rounded-2xl border border-[#25D366]/30 bg-[#25D366]/5 p-4 transition-colors hover:bg-[#25D366]/10"
+          className="group flex items-center justify-between rounded-2xl border border-[#25D366]/30 bg-[var(--color-state-whatsapp)]/5 p-4 transition-colors hover:bg-[var(--color-state-whatsapp)]/10"
         >
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#25D366] text-white">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-state-whatsapp)] text-white">
               <MessageCircle className="h-4 w-4" strokeWidth={2.2} />
             </span>
             <div>
@@ -90,7 +90,7 @@ export default function ContactPage() {
               </p>
             </div>
           </div>
-          <span className="text-[#25D366] transition-transform group-hover:translate-x-1">
+          <span className="text-[var(--color-state-whatsapp)] transition-transform group-hover:translate-x-1">
             <ArrowRight className="h-5 w-5" />
           </span>
         </a>
@@ -120,14 +120,14 @@ function ChannelCard({
 }) {
   const disabled = !href;
   const iconClasses = tone === 'whatsapp'
-    ? 'bg-[#25D366] text-white'
+    ? 'bg-[var(--color-state-whatsapp)] text-white'
     : 'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]';
   const ctaClasses = tone === 'whatsapp'
-    ? 'bg-[#25D366] text-white hover:bg-[#1DA851]'
-    : 'bg-[var(--color-brand-primary)] text-white hover:bg-[var(--color-brand-primary-deep)]';
+    ? 'bg-[var(--color-state-whatsapp)] text-white hover:bg-[var(--color-state-whatsapp-deep)]'
+    : 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)] hover:bg-[var(--color-brand-primary-deep)]';
 
   return (
-    <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5">
+    <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
       <div className="flex items-start gap-3">
         <span className={cn('inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', iconClasses)}>
           <Icon className="h-5 w-5" strokeWidth={2.2} />
@@ -200,7 +200,7 @@ function SupportInbox() {
   const rows = threads.data?.threads ?? [];
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <header className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-4 py-3 sm:px-5">
         <div>
           <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
@@ -230,7 +230,7 @@ function SupportInbox() {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value.slice(0, 200))}
                 placeholder="e.g. Wrong flock count after voiding a mortality record"
-                className="mt-1 h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-white px-2.5 text-[0.8125rem]"
+                className="mt-1 h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2.5 text-[0.8125rem]"
               />
             </div>
             <div>
@@ -242,7 +242,7 @@ function SupportInbox() {
                 onChange={(e) => setBody(e.target.value.slice(0, 5000))}
                 rows={5}
                 placeholder="Give as much detail as you can: which flock, which page, what you expected, what happened. Screenshots welcome via WhatsApp."
-                className="mt-1 w-full rounded-md border border-[var(--color-brand-input-border)] bg-white px-3 py-2 text-[0.8125rem]"
+                className="mt-1 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 py-2 text-[0.8125rem]"
               />
               <p className="mt-1 text-[0.6875rem] text-[var(--color-brand-muted)]">
                 {body.length}/5000 · we usually reply within a working day.

@@ -104,7 +104,7 @@ export function PushDeviceCard() {
 
   if (!state) {
     return (
-      <div className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+      <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
         <div className="h-16 animate-pulse rounded-lg bg-[var(--color-brand-surface-soft)]" />
       </div>
     );
@@ -142,7 +142,7 @@ export function PushDeviceCard() {
   const on = state.subscribed && state.permission === 'granted';
 
   return (
-    <div className="rounded-xl border border-[var(--color-brand-border)] bg-white">
+    <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <div className="flex items-start gap-3 p-4">
         <span
           className={[
@@ -203,7 +203,7 @@ function Notice({
   return (
     <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)] p-4">
       <div className="flex items-start gap-3">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[var(--color-brand-muted)]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-surface)] text-[var(--color-brand-muted)]">
           {icon}
         </span>
         <div className="min-w-0 flex-1">

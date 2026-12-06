@@ -425,7 +425,7 @@ function BirdRow({
         {label}
       </p>
       <div className={cn(
-        'flex h-11 flex-1 items-center gap-2 rounded-lg border border-[var(--color-brand-input-border)] bg-white px-3',
+        'flex h-11 flex-1 items-center gap-2 rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3',
         FOCUS_WRAPPER,
       )}>
         <input

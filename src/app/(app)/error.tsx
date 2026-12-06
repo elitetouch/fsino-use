@@ -58,7 +58,7 @@ export default function AppError({
 
   return (
     <div className="flex min-h-[50vh] items-center justify-center p-6">
-      <div className="max-w-sm rounded-2xl border border-[var(--color-brand-border)] bg-white p-6 text-center shadow-sm">
+      <div className="max-w-sm rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-6 text-center shadow-sm">
         <span className="mx-auto mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-brand-surface-soft)] text-[var(--color-brand-muted)]">
           <CloudOff className="h-5 w-5" strokeWidth={2.2} />
         </span>
@@ -75,7 +75,7 @@ export default function AppError({
               if (chunk) window.location.reload();
               else reset();
             }}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--color-brand-primary)] px-5 text-sm font-semibold text-white"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--color-brand-primary)] px-5 text-sm font-semibold text-[var(--color-brand-on-primary)]"
           >
             <RefreshCw className="h-4 w-4" /> Try again
           </button>

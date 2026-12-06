@@ -107,7 +107,7 @@ export function CyclePicker({
         ref={buttonRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2.5 rounded-lg bg-[var(--color-brand-primary-dark)] px-4 py-2 text-white shadow-sm transition-colors hover:bg-[#062c0d]"
+        className="inline-flex items-center gap-2.5 rounded-lg bg-[var(--color-brand-primary-dark)] px-4 py-2 text-[var(--color-brand-on-primary)] shadow-sm transition-colors hover:bg-[var(--color-brand-primary-darker)]"
         aria-expanded={open}
       >
         <Bird className="h-4 w-4 text-[var(--color-brand-accent-strong)]" strokeWidth={2.2} />
@@ -125,7 +125,7 @@ export function CyclePicker({
         // keeps working even though we're laid out in viewport space.
         <div
           style={{ left: pos.left, top: pos.top, width: pos.width }}
-          className="animate-fade-up fixed z-40 overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white shadow-[0_30px_60px_-25px_rgba(15,80,30,0.25)]"
+          className="animate-fade-up fixed z-40 overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] shadow-[0_30px_60px_-25px_rgba(15,80,30,0.25)]"
         >
           <div className="max-h-[420px] overflow-y-auto p-1.5">
             {cycles.length === 0 ? (

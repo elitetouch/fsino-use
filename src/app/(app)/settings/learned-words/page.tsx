@@ -104,7 +104,7 @@ export default function LearnedWordsPage() {
             {active.map((alias) => (
               <li
                 key={alias.token}
-                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-brand-input-border)] bg-white px-3 py-2.5"
+                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 py-2.5"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">

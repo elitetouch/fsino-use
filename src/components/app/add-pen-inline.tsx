@@ -129,7 +129,7 @@ export function AddPenInline({
             <select
               value={penType}
               onChange={(e) => setPenType(e.target.value)}
-              className="block h-9 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-white px-2.5 text-[0.8125rem]"
+              className="block h-9 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2.5 text-[0.8125rem]"
             >
               <option value="">Select…</option>
               <option value="deep_litter">Deep litter</option>

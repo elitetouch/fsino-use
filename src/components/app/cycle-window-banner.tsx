@@ -102,7 +102,7 @@ export function CycleWindowBanner({
             'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
             locked
               ? 'bg-[var(--color-brand-danger)]/12 text-[var(--color-brand-danger)]'
-              : 'bg-white text-[var(--color-brand-muted)]',
+              : 'bg-[var(--color-brand-surface)] text-[var(--color-brand-muted)]',
           ].join(' ')}
         >
           {locked ? <Lock className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
@@ -169,7 +169,7 @@ export function CycleWindowBanner({
              * straight to the wallet with the right token, the right
              * tier and the exact shortfall already filled in.
              */
-            <div className="mt-3 rounded-lg border border-[var(--color-brand-border)] bg-white p-3">
+            <div className="mt-3 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-3">
               <p className="flex items-center gap-1.5 text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
                 <Wallet className="h-3.5 w-3.5 text-[var(--color-brand-muted)]" />
                 {short.shortfall.toLocaleString()} more{' '}

@@ -91,7 +91,7 @@ export function Topbar({
   const lowBalance = !balances.isLoading && totalTokens < 50;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--color-brand-border)] bg-white/85 backdrop-blur-lg">
+    <header className="sticky top-0 z-30 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]/85 backdrop-blur-lg">
       <div className="flex h-[60px] items-center justify-between gap-3 px-4 sm:px-5 lg:px-6">
         {/* Left: mobile hamburger + (mobile-only) logo, OR (desktop) title */}
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -161,7 +161,7 @@ export function Topbar({
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-brand-border)] bg-white p-1 pr-2.5 transition-all hover:border-[var(--color-brand-primary)]/40 hover:bg-[var(--color-brand-surface-soft)]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-1 pr-2.5 transition-all hover:border-[var(--color-brand-primary)]/40 hover:bg-[var(--color-brand-surface-soft)]"
               aria-expanded={menuOpen}
             >
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[var(--color-brand-primary)] to-[var(--color-brand-primary-deep)] text-[0.6875rem] font-bold text-white">
@@ -174,7 +174,7 @@ export function Topbar({
             </button>
 
             {menuOpen && (
-              <div className="animate-fade-up absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-2 shadow-[0_30px_60px_-25px_rgba(15,80,30,0.25)]">
+              <div className="animate-fade-up absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-2 shadow-[0_30px_60px_-25px_rgba(15,80,30,0.25)]">
                 <div className="rounded-xl bg-[var(--color-brand-surface-soft)] px-3 py-3">
                   <p className="text-sm font-bold text-[var(--color-brand-fg)]">{user?.name}</p>
                   <p className="mt-0.5 truncate text-xs text-[var(--color-brand-muted)]">{user?.email}</p>

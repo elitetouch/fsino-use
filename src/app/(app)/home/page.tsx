@@ -291,7 +291,7 @@ export default function HomePage() {
       )}
 
       {/* Quick add */}
-      <section className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+      <section className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
         <div className="flex items-start gap-3">
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
             <Sparkles className="h-4 w-4" />
@@ -366,8 +366,8 @@ function TodayRecordCTA({ cycle }: { cycle: FlockDto }) {
         className={
           'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ' +
           (todayHasRecord
-            ? 'bg-[var(--color-brand-primary)] text-white'
-            : 'bg-white/20 text-white')
+            ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
+            : 'bg-[var(--color-brand-surface)]/20 text-white')
         }
       >
         {todayHasRecord
@@ -418,7 +418,7 @@ function TodayRecordCTA({ cycle }: { cycle: FlockDto }) {
             'h-10 w-full sm:w-auto ' +
             (todayHasRecord
               ? ''
-              : 'bg-white text-[var(--color-brand-primary-deep)] hover:bg-white/95')
+              : 'bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] hover:bg-[var(--color-brand-surface)]/95')
           }
           variant={todayHasRecord ? 'outline' : undefined}
         >
@@ -460,7 +460,7 @@ function EmptyCycleNudge({ completedCount = 0 }: { completedCount?: number }) {
   const hasHistory = completedCount > 0;
 
   return (
-    <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-10 text-center">
+    <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-10 text-center">
       <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
         <Bird className="h-5 w-5" />
       </span>

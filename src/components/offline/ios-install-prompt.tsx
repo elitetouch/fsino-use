@@ -64,7 +64,7 @@ export function IosInstallPrompt() {
     <div
       role="dialog"
       aria-label="Install Farm Support Innovation"
-      className="animate-fade-up fixed inset-x-4 bottom-4 z-[55] mx-auto max-w-md rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 shadow-[0_20px_60px_-20px_rgba(15,80,30,0.30)]"
+      className="animate-fade-up fixed inset-x-4 bottom-4 z-[55] mx-auto max-w-md rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 shadow-[0_20px_60px_-20px_rgba(15,80,30,0.30)]"
     >
       <div className="flex items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">

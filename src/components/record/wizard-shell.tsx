@@ -108,9 +108,9 @@ export function StepShell({
   }[sectionTint];
 
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-[640px] flex-col bg-white">
+    <div className="mx-auto flex min-h-svh w-full max-w-[640px] flex-col bg-[var(--color-brand-surface)]">
       {/* Header */}
-      <header className="flex items-center justify-between border-b border-[var(--color-brand-border)] bg-white px-4 py-3">
+      <header className="flex items-center justify-between border-b border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 py-3">
         {onBack ? (
           <button
             type="button"
@@ -137,13 +137,13 @@ export function StepShell({
       </header>
 
       {/* Section pill */}
-      <div className="border-b border-[var(--color-brand-border)] bg-white px-4 py-2.5">
+      <div className="border-b border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 py-2.5">
         <div className={cn('flex items-center justify-between gap-3 rounded-lg px-3 py-2', pillTone)}>
           <div className="flex min-w-0 items-center gap-2">
             <span className="shrink-0">{sectionIcon}</span>
             <p className="truncate text-[0.8125rem] font-bold tracking-tight">{sectionLabel}</p>
             {editing && (
-              <span className="shrink-0 rounded-full bg-white/70 px-1.5 py-0.5 text-[0.59375rem] font-bold uppercase tracking-wider text-[var(--color-brand-primary-deep)]">
+              <span className="shrink-0 rounded-full bg-[var(--color-brand-surface)]/70 px-1.5 py-0.5 text-[0.59375rem] font-bold uppercase tracking-wider text-[var(--color-brand-primary-deep)]">
                 Editing
               </span>
             )}
@@ -204,7 +204,7 @@ export function StepShell({
 
       {/* Sticky CTA */}
       <div
-        className="sticky bottom-0 z-10 border-t border-[var(--color-brand-border)] bg-white px-4 py-3"
+        className="sticky bottom-0 z-10 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 py-3"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0) + 0.75rem)' }}
       >
         <button
@@ -214,8 +214,8 @@ export function StepShell({
           className={cn(
             'group flex h-12 w-full items-center justify-center gap-2 rounded-lg text-[0.875rem] font-bold tracking-tight transition-all',
             continueDisabled
-              ? 'cursor-not-allowed bg-[var(--color-brand-primary)]/40 text-white/80'
-              : 'bg-[var(--color-brand-primary)] text-white hover:bg-[var(--color-brand-primary-deep)]',
+              ? 'cursor-not-allowed bg-[var(--color-brand-primary)]/40 text-[var(--color-brand-on-primary)]/80'
+              : 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)] hover:bg-[var(--color-brand-primary-deep)]',
           )}
         >
           {continuePending && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -256,7 +256,7 @@ export function YesNoPills({
             className={cn(
               'h-12 rounded-lg text-[0.875rem] font-bold capitalize transition-colors',
               active
-                ? 'bg-[var(--color-brand-primary)] text-white hover:bg-[var(--color-brand-primary-deep)]'
+                ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)] hover:bg-[var(--color-brand-primary-deep)]'
                 : 'bg-[var(--color-brand-surface-soft)] text-[var(--color-brand-fg)] hover:bg-[var(--color-brand-border)]',
             )}
           >
@@ -315,7 +315,7 @@ export function NumberKeypadInput({
         </div>
       )}
       <div className={cn(
-        'flex items-center gap-2 rounded-lg border border-[var(--color-brand-input-border)] bg-white px-3 py-2.5',
+        'flex items-center gap-2 rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 py-2.5',
         FOCUS_WRAPPER,
       )}>
         {prefix && (
@@ -496,7 +496,7 @@ export function LearnMoreDrawer({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
       <div aria-hidden className="absolute inset-0 animate-fade-in bg-black/40" onClick={onClose} />
-      <div className="relative z-10 flex max-h-[85vh] w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[520px] sm:rounded-2xl">
+      <div className="relative z-10 flex max-h-[85vh] w-full flex-col sheet-clip rounded-t-2xl bg-[var(--color-brand-surface)] shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[520px] sm:rounded-2xl">
         <header className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-5 py-4">
           <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">{title}</p>
           <button

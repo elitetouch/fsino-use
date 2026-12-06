@@ -22,7 +22,7 @@ export function ComingSoon({
     <div className="space-y-5">
       <PageHeader eyebrow={eyebrow} title={title} />
 
-      <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-10 text-center">
+      <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-10 text-center">
         <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
           <Icon className="h-5 w-5" strokeWidth={2.2} />
         </span>

@@ -177,7 +177,7 @@ export default function SyncPage() {
         // than leaving an empty page that reads as something failing to
         // load — this screen is reached when someone is already worried
         // about their records.
-        <div className="rounded-xl border border-[var(--color-brand-border)] bg-white p-8 text-center">
+        <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-8 text-center">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
             <CheckCircle2 className="h-5 w-5" />
           </span>
@@ -248,7 +248,7 @@ function Row({
   const Icon = state.icon;
 
   return (
-    <li className="rounded-xl border border-[var(--color-brand-border)] bg-white p-3.5">
+    <li className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-3.5">
       <div className="flex items-start gap-3">
         <span
           className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${TONE[state.tone]}`}

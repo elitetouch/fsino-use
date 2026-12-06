@@ -356,14 +356,14 @@ function VerticalChip({
         'group flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-3.5 text-left transition-all',
         checked
           ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-accent)]/40 shadow-[0_8px_18px_-12px_rgba(15,80,30,0.30)]'
-          : 'border-[var(--color-brand-input-border)] bg-white hover:border-[var(--color-brand-primary)]/40',
+          : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] hover:border-[var(--color-brand-primary)]/40',
       )}
     >
       <span
         className={cn(
           'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors',
           checked
-            ? 'bg-[var(--color-brand-primary)] text-white'
+            ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
             : 'bg-[var(--color-brand-surface-soft)] text-[var(--color-brand-primary-deep)] group-hover:bg-[var(--color-brand-accent)]/60',
         )}
       >
@@ -396,7 +396,7 @@ function ProduceChip({
         'group flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-all',
         checked
           ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-accent)]/40 shadow-[0_8px_18px_-12px_rgba(15,80,30,0.30)]'
-          : 'border-[var(--color-brand-input-border)] bg-white hover:border-[var(--color-brand-primary)]/40',
+          : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] hover:border-[var(--color-brand-primary)]/40',
       )}
     >
       <input
@@ -409,7 +409,7 @@ function ProduceChip({
         className={cn(
           'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors',
           checked
-            ? 'bg-[var(--color-brand-primary)] text-white'
+            ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
             : 'bg-[var(--color-brand-surface-soft)] text-[var(--color-brand-primary-deep)] group-hover:bg-[var(--color-brand-accent)]/60',
         )}
       >
@@ -425,7 +425,7 @@ function ProduceChip({
           'mt-1 h-5 w-5 shrink-0 rounded-full border-2 transition-all',
           checked
             ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)]'
-            : 'border-[var(--color-brand-input-border)] bg-white',
+            : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)]',
         )}
       >
         {checked && (

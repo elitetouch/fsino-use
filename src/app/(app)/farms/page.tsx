@@ -63,7 +63,7 @@ function FarmCard({ farm, active }: { farm: FarmDto; active: boolean }) {
       type="button"
       onClick={() => { writeCurrentFarmId(farm.id); window.location.href = '/home'; }}
       className={cn(
-        'group block text-left overflow-hidden rounded-2xl border bg-white p-6 transition-all hover:-translate-y-0.5 hover:shadow-[0_20px_50px_-25px_rgba(15,80,30,0.20)]',
+        'group block text-left overflow-hidden rounded-2xl border bg-[var(--color-brand-surface)] p-6 transition-all hover:-translate-y-0.5 hover:shadow-[0_20px_50px_-25px_rgba(15,80,30,0.20)]',
         active
           ? 'border-[var(--color-brand-primary)] ring-1 ring-[var(--color-brand-primary)]/40'
           : 'border-[var(--color-brand-border)] hover:border-[var(--color-brand-primary)]/40',
@@ -74,7 +74,7 @@ function FarmCard({ farm, active }: { farm: FarmDto; active: boolean }) {
           <Tractor className="h-5 w-5" strokeWidth={2.2} />
         </span>
         {active && (
-          <span className="rounded-full bg-[var(--color-brand-primary)] px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-wider text-white">
+          <span className="rounded-full bg-[var(--color-brand-primary)] px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-wider text-[var(--color-brand-on-primary)]">
             Current
           </span>
         )}
@@ -145,7 +145,7 @@ function Skeleton() {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {Array.from({ length: 2 }).map((_, i) => (
-        <div key={i} className="h-56 animate-pulse rounded-2xl bg-white" />
+        <div key={i} className="h-56 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
       ))}
     </div>
   );
@@ -153,7 +153,7 @@ function Skeleton() {
 
 function Empty() {
   return (
-    <div className="rounded-3xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-12 text-center">
+    <div className="rounded-3xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-12 text-center">
       <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
         <Tractor className="h-5 w-5" />
       </span>

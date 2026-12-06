@@ -92,7 +92,7 @@ export default function SalesPage() {
       {list.isLoading ? (
         <div className="h-40 animate-pulse rounded-xl bg-[var(--color-brand-surface-soft)]" />
       ) : unpriced.length > 0 ? (
-        <div className="overflow-hidden rounded-xl border border-amber-200 bg-white">
+        <div className="overflow-hidden rounded-xl border border-amber-200 bg-[var(--color-brand-surface)]">
           <div className="flex items-start gap-2.5 border-b border-amber-200 bg-amber-50 px-4 py-3">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
             <div>
@@ -114,7 +114,7 @@ export default function SalesPage() {
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+      <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
         <div className="border-b border-[var(--color-brand-border)] p-4">
           <label htmlFor="q" className="mb-1 block text-[0.75rem] font-semibold text-[var(--color-brand-fg)]">
             Search cycle / note / who logged it
@@ -126,7 +126,7 @@ export default function SalesPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="e.g. BR-5779L"
-              className="h-10 w-full rounded-lg border border-[var(--color-brand-input-border)] bg-white pl-9 pr-3 text-[0.84375rem] outline-none focus:border-[var(--color-brand-primary)] focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+              className="h-10 w-full rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] pl-9 pr-3 text-[0.84375rem] outline-none focus:border-[var(--color-brand-primary)] focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
             />
           </div>
         </div>
@@ -172,7 +172,7 @@ function StatTile({ icon: Icon, label, value, tone }: {
   icon: React.ElementType; label: string; value: string; tone: string;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+    <div className="flex items-center gap-3 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
       <span className={cn('inline-flex h-10 w-10 items-center justify-center rounded-lg', tone)}>
         <Icon className="h-5 w-5" />
       </span>
@@ -238,7 +238,7 @@ function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) 
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <div className="flex h-10 items-center gap-1.5 rounded-lg border border-[var(--color-brand-input-border)] bg-white px-3 focus-within:border-[var(--color-brand-primary)] focus-within:ring-2 focus-within:ring-[var(--color-brand-primary)]/20">
+        <div className="flex h-10 items-center gap-1.5 rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 focus-within:border-[var(--color-brand-primary)] focus-within:ring-2 focus-within:ring-[var(--color-brand-primary)]/20">
           <span className="text-[0.8125rem] font-semibold text-[var(--color-brand-muted)]">₦</span>
           <input
             value={amount}
@@ -261,8 +261,8 @@ function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) 
               className={cn(
                 'px-2.5 text-[0.6875rem] font-bold uppercase tracking-wider transition-colors',
                 basis === b
-                  ? 'bg-[var(--color-brand-primary)] text-white'
-                  : 'bg-white text-[var(--color-brand-muted)]',
+                  ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
+                  : 'bg-[var(--color-brand-surface)] text-[var(--color-brand-muted)]',
               )}
             >
               {b === 'total' ? 'Total' : 'Each'}
@@ -358,7 +358,7 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
       <div aria-hidden className="animate-fade-in absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[520px] sm:rounded-2xl">
+      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col sheet-clip rounded-t-2xl bg-[var(--color-brand-surface)] shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[520px] sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-5 py-4">
           <div>
             <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Log a sale</p>
@@ -383,7 +383,7 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
               value={flockId}
               onChange={(e) => setFlockId(e.target.value)}
               disabled={flocks.isLoading}
-              className="h-10 w-full rounded-lg border border-[var(--color-brand-input-border)] bg-white px-3 text-[0.84375rem]"
+              className="h-10 w-full rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 text-[0.84375rem]"
             >
               <option value="">Pick a cycle</option>
               {(flocks.data?.flocks ?? []).map((f) => (
@@ -432,7 +432,7 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
           </Field>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-[var(--color-brand-border)] bg-white px-5 py-4">
+        <div className="flex justify-end gap-2 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-5 py-4">
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
           <Button disabled={!valid || create.isPending} onClick={() => create.mutate()}>
             {create.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -477,7 +477,7 @@ function TextInput({
       placeholder={placeholder}
       maxLength={maxLength}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 w-full rounded-lg border border-[var(--color-brand-input-border)] bg-white px-3 text-[0.84375rem] outline-none focus:border-[var(--color-brand-primary)] focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+      className="h-10 w-full rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 text-[0.84375rem] outline-none focus:border-[var(--color-brand-primary)] focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
     />
   );
 }

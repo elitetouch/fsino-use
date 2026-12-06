@@ -462,7 +462,7 @@ function LearnMoreDrawer({
       <div
         role="dialog"
         aria-modal="true"
-        className="relative z-10 flex max-h-[85vh] w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[520px] sm:rounded-2xl"
+        className="relative z-10 flex max-h-[85vh] w-full flex-col sheet-clip rounded-t-2xl bg-[var(--color-brand-surface)] shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[520px] sm:rounded-2xl"
       >
         <header className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-5 py-4">
           <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">{title}</p>
@@ -2151,7 +2151,7 @@ function OffScheduleRow({ item }: { item: VaccinationOffScheduleItemDto }) {
         onClick={onAdopt}
         disabled={add.isPending}
         title="Add to my farm protocol"
-        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--color-brand-border)] bg-white px-2 py-1 text-[0.6875rem] font-semibold text-[var(--color-brand-primary-deep)] hover:bg-[var(--color-brand-accent)]/30 disabled:opacity-50"
+        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-2 py-1 text-[0.6875rem] font-semibold text-[var(--color-brand-primary-deep)] hover:bg-[var(--color-brand-accent)]/30 disabled:opacity-50"
       >
         {add.isPending ? '…' : <><Plus className="h-3 w-3" />Adopt</>}
       </button>
@@ -2205,7 +2205,7 @@ function SuggestionRow({ suggestion }: { suggestion: VaccinationSuggestionDto })
     });
   };
   return (
-    <li className="flex items-center gap-2 rounded-md bg-white/80 px-2 py-1.5">
+    <li className="flex items-center gap-2 rounded-md bg-[var(--color-brand-surface)]/80 px-2 py-1.5">
       <CalendarPlus className="h-3.5 w-3.5 shrink-0 text-amber-700" strokeWidth={2.2} />
       <p className="min-w-0 flex-1 truncate text-[0.75rem] font-semibold text-[var(--color-brand-fg)]">
         {suggestion.name}{' '}
@@ -2460,7 +2460,7 @@ function Card({ children, className }: { children: React.ReactNode; className?: 
   return (
     <article
       className={cn(
-        'rounded-xl border border-[var(--color-brand-border)] bg-white p-4 transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(15,80,30,0.10)]',
+        'rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(15,80,30,0.10)]',
         className,
       )}
     >

@@ -141,7 +141,7 @@ export default function SubscriptionPage() {
       {usesTokens && balances.data && (
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-accent)] px-5 py-3.5">
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[var(--color-brand-primary-deep)]">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)]">
               <WalletIcon className="h-4 w-4" strokeWidth={2.2} />
             </span>
             <div>
@@ -227,7 +227,7 @@ export default function SubscriptionPage() {
           <Gate perm="billing.manage">
             <Button
               size="lg"
-              className="h-11 bg-white text-[var(--color-brand-primary-deep)] hover:bg-white/90"
+              className="h-11 bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] hover:bg-[var(--color-brand-surface)]/90"
               onClick={() => { setBuyDefaults(undefined); setOpenBuy(true); }}
             >
               <ShoppingCart className="h-4 w-4" /> Buy tokens
@@ -275,7 +275,7 @@ function PlanCard({
 }) {
   return (
     <div className={cn(
-      'flex flex-col overflow-hidden rounded-2xl border bg-white',
+      'flex flex-col overflow-hidden rounded-2xl border bg-[var(--color-brand-surface)]',
       highlighted
         ? 'border-[var(--color-brand-primary)] shadow-lg shadow-[var(--color-brand-primary)]/10'
         : 'border-[var(--color-brand-border)]',
@@ -292,7 +292,7 @@ function PlanCard({
           <span className={cn(
             'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
             accent === 'brand'
-              ? 'bg-[var(--color-brand-primary)] text-white'
+              ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
               : 'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]',
           )}>
             <Sparkles className="h-4 w-4" strokeWidth={2.2} />
@@ -414,7 +414,7 @@ function HardwareFees() {
 
   if (devicePrices.isLoading) {
     return (
-      <section className="rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-white p-5 text-[0.78125rem] text-[var(--color-brand-muted)]">
+      <section className="rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5 text-[0.78125rem] text-[var(--color-brand-muted)]">
         <Loader2 className="mr-2 inline h-3.5 w-3.5 animate-spin" /> Loading hardware pricing…
       </section>
     );
@@ -445,7 +445,7 @@ function DeviceOfferCard({ offer }: { offer: DeviceOfferDto }) {
   const isPenkeep = offer.deviceType === 'penkeep';
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white">
+    <div className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <div className="grid gap-4 p-6 sm:grid-cols-[auto_1fr_auto] sm:items-start sm:gap-6 sm:p-7">
         <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
           <Cpu className="h-5 w-5" strokeWidth={2.2} />
@@ -504,7 +504,7 @@ function DeviceOfferCard({ offer }: { offer: DeviceOfferDto }) {
         <div className="sm:text-right">
           <a
             href="/contact"
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--color-brand-border)] bg-white px-3 py-2 text-[0.75rem] font-semibold text-[var(--color-brand-primary-deep)] hover:bg-[var(--color-brand-surface-soft)]"
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-3 py-2 text-[0.75rem] font-semibold text-[var(--color-brand-primary-deep)] hover:bg-[var(--color-brand-surface-soft)]"
           >
             Talk to support to order →
           </a>
@@ -526,7 +526,7 @@ function TokenRulesPanel() {
     <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)] to-white">
       <div className="p-6 sm:p-7">
         <div className="flex items-start gap-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] text-white">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
             <ShieldCheck className="h-5 w-5" strokeWidth={2.2} />
           </span>
           <div>
@@ -556,7 +556,7 @@ function TokenRulesPanel() {
         </div>
 
         {/* Deduction rules. */}
-        <div className="mt-6 rounded-xl border border-[var(--color-brand-border)] bg-white p-5">
+        <div className="mt-6 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
           <p className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-[var(--color-brand-primary-deep)]">
             When tokens are deducted
           </p>
@@ -583,7 +583,7 @@ function TokenRulesPanel() {
         </div>
 
         {/* Expiry + archive rules. */}
-        <div className="mt-4 rounded-xl border border-[var(--color-brand-border)] bg-white p-5">
+        <div className="mt-4 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
           <p className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-[var(--color-brand-primary-deep)]">
             When cycles end (and tokens do their job)
           </p>
@@ -616,7 +616,7 @@ function TokenRulesPanel() {
         </div>
 
         {/* Wallet policy. */}
-        <div className="mt-4 rounded-xl border border-[var(--color-brand-border)] bg-white p-5">
+        <div className="mt-4 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
           <p className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-[var(--color-brand-primary-deep)]">
             About your token wallet
           </p>
@@ -654,7 +654,7 @@ function TokenRulesPanel() {
 
 function CycleTypeCard({ label, window, body }: { label: string; window: string; body: string }) {
   return (
-    <div className="rounded-xl border border-[var(--color-brand-border)] bg-white px-4 py-3.5">
+    <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 py-3.5">
       <p className="text-[0.65625rem] font-bold uppercase tracking-[0.14em] text-[var(--color-brand-primary-deep)]">
         {label}
       </p>

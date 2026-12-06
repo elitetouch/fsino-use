@@ -105,7 +105,7 @@ export function VoidDailyRecordDialog({
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+      <div className="w-full max-w-md overflow-hidden rounded-t-2xl bg-[var(--color-brand-surface)] shadow-2xl sm:rounded-2xl">
         <header className="flex items-start justify-between gap-3 border-b border-[var(--color-brand-border)] px-4 py-3 sm:px-5">
           <div>
             <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-rose-700">
@@ -165,7 +165,7 @@ export function VoidDailyRecordDialog({
                     ? 'e.g. Duplicate entry: vaccine already logged earlier that day.'
                     : 'e.g. Duplicate entry: logged twice by mistake.'
                 }
-                className="mt-1 block w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-white px-3 py-2 text-[0.84375rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+                className="mt-1 block w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 py-2 text-[0.84375rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
               />
               <p className={'mt-1 text-[0.6875rem] ' + (reasonOk ? 'text-[var(--color-brand-muted)]' : 'text-amber-800')}>
                 {reasonOk

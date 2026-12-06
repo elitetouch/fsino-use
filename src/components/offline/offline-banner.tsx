@@ -54,7 +54,7 @@ export function OfflineBanner() {
     action = (
       <a
         href="/sync"
-        className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white underline-offset-2 hover:underline"
+        className="rounded-full bg-[var(--color-brand-surface)]/15 px-3 py-1 text-xs font-semibold text-white underline-offset-2 hover:underline"
       >
         Review
       </a>
@@ -75,7 +75,7 @@ export function OfflineBanner() {
           await forceNetworkProbe();
           setProbing(false);
         }}
-        className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white hover:bg-white/25"
+        className="inline-flex items-center gap-1 rounded-full bg-[var(--color-brand-surface)]/15 px-3 py-1 text-xs font-semibold text-white hover:bg-[var(--color-brand-surface)]/25"
       >
         {probing ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
         Try again

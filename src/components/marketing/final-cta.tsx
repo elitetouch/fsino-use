@@ -5,7 +5,7 @@ import { PlayStoreButton } from './play-store-button';
 
 export function FinalCTA() {
   return (
-    <section className="relative overflow-hidden bg-white">
+    <section className="relative overflow-hidden bg-[var(--color-brand-surface)]">
       <div
         className="mx-auto px-6 pb-24 pt-10 sm:px-8 md:pb-32 lg:px-12"
         style={{ maxWidth: 'var(--container-page)' }}
@@ -39,7 +39,7 @@ export function FinalCTA() {
           />
           <div
             aria-hidden
-            className="animate-blob pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10 blur-3xl"
+            className="animate-blob pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[var(--color-brand-surface)]/10 blur-3xl"
           />
 
           <p className="relative text-xs font-semibold uppercase tracking-[0.18em] text-white/75">

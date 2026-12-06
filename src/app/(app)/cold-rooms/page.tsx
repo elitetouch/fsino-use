@@ -146,7 +146,7 @@ function RoomCard({ room }: { room: ColdRoomDto }) {
     <Link
       href={`/cold-rooms/${room.id}`}
       className={cn(
-        'block rounded-2xl border bg-white p-5 transition-shadow hover:shadow-md',
+        'block rounded-2xl border bg-[var(--color-brand-surface)] p-5 transition-shadow hover:shadow-md',
         bad
           ? 'border-rose-300 ring-1 ring-rose-200'
           : warn
@@ -297,7 +297,7 @@ function Failed({ error, onRetry }: { error: unknown; onRetry: () => void }) {
 
 function Empty() {
   return (
-    <div className="rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-white p-10 text-center">
+    <div className="rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-10 text-center">
       <Snowflake className="mx-auto h-8 w-8 text-[var(--color-brand-muted)]" />
       <p className="mt-3 text-[15px] font-bold">No cold rooms yet</p>
       <p className="mx-auto mt-1 max-w-sm text-[13px] text-[var(--color-brand-muted)]">

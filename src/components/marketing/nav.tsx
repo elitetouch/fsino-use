@@ -78,8 +78,8 @@ export function MarketingNav() {
       className={cn(
         'sticky top-0 z-50 w-full transition-all duration-300',
         scrolled
-          ? 'border-b border-[var(--color-brand-border)] bg-white/90 backdrop-blur-lg'
-          : 'border-b border-transparent bg-white/60 backdrop-blur-sm',
+          ? 'border-b border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]/90 backdrop-blur-lg'
+          : 'border-b border-transparent bg-[var(--color-brand-surface)]/60 backdrop-blur-sm',
       )}
     >
       <div
@@ -132,7 +132,7 @@ export function MarketingNav() {
 
       {/* Mobile drawer */}
       {open && (
-        <div className="animate-fade-up border-t border-[var(--color-brand-border)] bg-white px-5 py-5 sm:px-8 lg:hidden">
+        <div className="animate-fade-up border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-5 py-5 sm:px-8 lg:hidden">
           <nav className="flex flex-col gap-1 pb-2">
             {LINKS.map((l) =>
               l.external ? (

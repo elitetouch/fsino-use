@@ -68,7 +68,7 @@ export function VetConsultation({
     return (
       <div className="rounded-xl border border-[var(--color-brand-primary)]/30 bg-[var(--color-brand-accent)]/25 p-4">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] text-white">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
             <UserRound className="h-3.5 w-3.5" />
           </span>
           <div>
@@ -104,7 +104,7 @@ export function VetConsultation({
     return (
       <div className="rounded-xl border border-[var(--color-brand-primary)]/30 bg-[var(--color-brand-accent)]/25 p-4">
         <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-white">
+          <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
             <Check className="h-3.5 w-3.5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -133,7 +133,7 @@ export function VetConsultation({
   }
 
   return (
-    <div className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+    <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
       <div className="flex items-start gap-2.5">
         <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-surface-soft)] text-[var(--color-brand-primary-deep)]">
           <Stethoscope className="h-4 w-4" />

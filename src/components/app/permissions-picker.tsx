@@ -74,7 +74,7 @@ export function PermissionsPicker({
         {PERMISSION_GROUPS.map((group) => (
           <fieldset
             key={group.heading}
-            className="rounded-xl border border-[var(--color-brand-border)] bg-white"
+            className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]"
           >
             <legend className="ml-3 mr-3 px-1.5 text-[0.75rem] font-semibold tracking-tight text-[var(--color-brand-primary-deep)]">
               {group.heading}
@@ -127,7 +127,7 @@ function PermissionRow({
           'mt-0.5 inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border-2 transition-all',
           checked
             ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)]'
-            : 'border-[var(--color-brand-input-border)] bg-white group-hover:border-[var(--color-brand-primary)]/50',
+            : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] group-hover:border-[var(--color-brand-primary)]/50',
         )}
       >
         {checked && <Check className="h-3 w-3 text-white" strokeWidth={3.5} />}
@@ -149,7 +149,7 @@ function PresetButton({ label, active, onClick }: { label: string; active?: bool
         'rounded-full border px-2.5 py-1 text-[0.6875rem] font-semibold transition-colors',
         active
           ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]'
-          : 'border-[var(--color-brand-input-border)] bg-white text-[var(--color-brand-muted)] hover:border-[var(--color-brand-primary)]/40 hover:text-[var(--color-brand-fg)]',
+          : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] text-[var(--color-brand-muted)] hover:border-[var(--color-brand-primary)]/40 hover:text-[var(--color-brand-fg)]',
       )}
     >
       {label}

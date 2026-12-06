@@ -115,20 +115,20 @@ export default function PenDetailPage({ params }: { params: Promise<{ id: string
         </h2>
 
         {history.isLoading ? (
-          <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+          <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className={cn('h-14 animate-pulse bg-[var(--color-brand-surface-soft)]', i < 2 && 'border-b border-[var(--color-brand-border)]')} />
             ))}
           </div>
         ) : past.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-8 text-center">
+          <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-8 text-center">
             <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">No completed cycles yet</p>
             <p className="mt-1 text-[0.75rem] text-[var(--color-brand-muted)]">
               Once a cycle here is archived it&rsquo;ll show up below, newest first.
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+          <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
             {past.map((c, i) => (
               <CycleRow
                 key={c.id}
@@ -148,7 +148,7 @@ export default function PenDetailPage({ params }: { params: Promise<{ id: string
 function PenStatusCard({ pen, active }: { pen: PenDto; active?: FlockDto }) {
   const occupied = !!active;
   return (
-    <article className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white p-5">
+    <article className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
       <div className="flex items-start justify-between gap-3">
         <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
           <Warehouse className="h-5 w-5" strokeWidth={2.2} />
@@ -204,7 +204,7 @@ function CycleRow({
         'group flex items-center gap-3 transition-colors',
         completed
           ? cn('px-4 py-3 hover:bg-[var(--color-brand-surface-soft)]', divider && 'border-b border-[var(--color-brand-border)]')
-          : 'rounded-xl border border-[var(--color-brand-border)] bg-white px-4 py-3.5 hover:border-[var(--color-brand-primary)]/40 hover:shadow-[0_8px_24px_-12px_rgba(15,80,30,0.10)]',
+          : 'rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 py-3.5 hover:border-[var(--color-brand-primary)]/40 hover:shadow-[0_8px_24px_-12px_rgba(15,80,30,0.10)]',
       )}
     >
       <span className={cn(

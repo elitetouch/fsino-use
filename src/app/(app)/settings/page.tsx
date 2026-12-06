@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Building2 } from 'lucide-react';
+import { AppearanceChoice } from '@/components/app/appearance-choice';
 import { PageHeader } from '@/components/app/page-header';
 import { MenuRow, Section, ToggleRow } from '@/components/settings/primitives';
 import { Gate } from '@/lib/access';
@@ -152,6 +153,13 @@ function SystemSection() {
   return (
     <>
       <Section
+        title="Appearance"
+        hint="Stored on this device, not on your account — a phone in a dark shed and an office laptop can differ."
+      >
+        <AppearanceChoice />
+      </Section>
+
+      <Section
         title="Updates"
         hint="How this device handles new versions of the app."
       >
@@ -184,7 +192,7 @@ function SystemSection() {
 
 function FarmCeilingExplainer() {
   return (
-    <section className="overflow-hidden rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-5">
+    <section className="overflow-hidden rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-5">
       <div className="flex items-start gap-3">
         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
           <Building2 className="h-4 w-4" />

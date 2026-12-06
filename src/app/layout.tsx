@@ -4,6 +4,7 @@ import { Providers } from './providers';
 import { SwRegistration } from '@/components/offline/sw-registration';
 import { OfflineBanner } from '@/components/offline/offline-banner';
 import { IosInstallPrompt } from '@/components/offline/ios-install-prompt';
+import { themeScript } from '@/lib/theme';
 import './globals.css';
 
 // Roboto Flex — matches the figma source-of-truth. It's a variable
@@ -57,8 +58,27 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={robotoFlex.variable}>
+    // suppressHydrationWarning because the inline script below stamps
+    // data-theme on this element before React hydrates, so the server's
+    // markup and the client's necessarily differ by that one attribute.
+    // Suppressing it here is scoped to <html> and does not hide a
+    // mismatch anywhere else in the tree.
+    <html lang="en" className={robotoFlex.variable} suppressHydrationWarning>
       <head>
+        {/*
+          Resolve the theme BEFORE the first paint.
+
+          This has to be an inline, blocking script. Anything deferred
+          — a module, an effect, a provider — runs after the browser
+          has already painted, so every dark-mode viewer would get a
+          white flash on every navigation. A flash at 5am in a dark
+          room is the thing people actually complain about, and it is
+          worse than having no dark mode at all.
+
+          The content is a constant from lib/theme.ts with no user
+          input anywhere near it.
+        */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* iOS-specific PWA hints (Next.js metadata covers most of this,
             but a couple of older bits live outside the metadata API). */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -67,6 +87,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="mobile-web-app-capable" content="yes" />
         {/* Safari + iOS pinned-tab colour. */}
         <link rel="mask-icon" href="/logo.svg" color="#15a34a" />
+        {/* The browser chrome follows the theme too: the address bar
+            on Android and the status bar on iOS. Without these the
+            app goes dark and the frame around it stays white. */}
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eff1f3" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c1310" />
       </head>
       <body className="min-h-screen antialiased">
         <SwRegistration />

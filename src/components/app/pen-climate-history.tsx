@@ -114,14 +114,14 @@ export function PenClimateHistory({
   return (
     <div className="w-full max-w-full space-y-4 overflow-x-hidden">
       {/* Filter bar */}
-      <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-3 sm:p-4">
+      <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-3 sm:p-4">
         <div className="flex flex-wrap items-end gap-3">
           <FilterField label="From">
             <input
               type="date"
               value={from}
               onChange={(e) => { setFrom(e.target.value); setPage(1); }}
-              className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 text-[0.78125rem] focus:border-[var(--color-brand-primary)] focus:outline-none"
+              className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.78125rem] focus:border-[var(--color-brand-primary)] focus:outline-none"
             />
           </FilterField>
           <FilterField label="To">
@@ -129,7 +129,7 @@ export function PenClimateHistory({
               type="date"
               value={to}
               onChange={(e) => { setTo(e.target.value); setPage(1); }}
-              className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 text-[0.78125rem] focus:border-[var(--color-brand-primary)] focus:outline-none"
+              className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.78125rem] focus:border-[var(--color-brand-primary)] focus:outline-none"
             />
           </FilterField>
 
@@ -138,7 +138,7 @@ export function PenClimateHistory({
               <select
                 value={deviceId}
                 onChange={(e) => { setDeviceId(e.target.value); setPage(1); }}
-                className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 text-[0.78125rem] focus:border-[var(--color-brand-primary)] focus:outline-none"
+                className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.78125rem] focus:border-[var(--color-brand-primary)] focus:outline-none"
               >
                 <option value="">All stations</option>
                 {stations.map((s) => (
@@ -151,7 +151,7 @@ export function PenClimateHistory({
           )}
 
           <FilterField label="Show">
-            <div className="inline-flex rounded-md border border-[var(--color-brand-input-border)] bg-white p-0.5 text-[0.71875rem] font-semibold">
+            <div className="inline-flex rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-0.5 text-[0.71875rem] font-semibold">
               {(['all', 'over'] as const).map((f) => (
                 <button
                   key={f}
@@ -160,7 +160,7 @@ export function PenClimateHistory({
                   className={cn(
                     'rounded-md px-2.5 py-1.5 transition-colors',
                     statusFilter === f
-                      ? 'bg-[var(--color-brand-primary)] text-white'
+                      ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
                       : 'text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-surface-soft)]',
                   )}
                 >
@@ -195,7 +195,7 @@ export function PenClimateHistory({
       </section>
 
       {/* Table */}
-      <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white">
+      <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
         <div className="max-w-full overflow-x-auto">
           <table className="w-full min-w-[880px] table-fixed border-collapse">
             <thead>

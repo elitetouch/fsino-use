@@ -98,7 +98,7 @@ export default function CyclesPage() {
           <select
             value={penId}
             onChange={(e) => setPenId(e.target.value)}
-            className="block h-10 w-full appearance-none rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-white pl-9 pr-3 text-[0.8125rem]"
+            className="block h-10 w-full appearance-none rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] pl-9 pr-3 text-[0.8125rem]"
           >
             <option value="all">All pens</option>
             {(pens.data?.pens ?? []).map((p: PenDto) => (
@@ -112,7 +112,7 @@ export default function CyclesPage() {
             value={status}
             onChange={(e) => setStatus(e.target.value as 'all' | 'active' | 'completed')}
             aria-label="Filter by cycle status"
-            className="block h-10 w-full appearance-none rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-white pl-9 pr-3 text-[0.8125rem]"
+            className="block h-10 w-full appearance-none rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] pl-9 pr-3 text-[0.8125rem]"
           >
             <option value="all">All cycles ({all.length})</option>
             <option value="active">Running ({activeCount})</option>
@@ -127,7 +127,7 @@ export default function CyclesPage() {
       ) : cycles.length === 0 ? (
         <Empty filtered={all.length > 0} />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+        <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
           {cycles.map((c, i) => (
             <CycleRow
               key={c.id}
@@ -216,7 +216,7 @@ function CycleRow({
 
 function SkeletonList() {
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+    <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       {Array.from({ length: 4 }).map((_, i) => (
         <div key={i} className={cn('h-14 animate-pulse bg-[var(--color-brand-surface-soft)]', i < 3 && 'border-b border-[var(--color-brand-border)]')} />
       ))}
@@ -231,7 +231,7 @@ function SkeletonList() {
  */
 function Empty({ filtered = false }: { filtered?: boolean }) {
   return (
-    <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-10 text-center">
+    <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-10 text-center">
       <span className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
         <Bird className="h-4 w-4" />
       </span>

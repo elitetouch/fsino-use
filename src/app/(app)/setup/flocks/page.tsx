@@ -301,7 +301,7 @@ export default function SetupFlocksPage() {
                 key={f.id}
                 className="flex items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)] px-4 py-3"
               >
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[var(--color-brand-primary-deep)] shadow-sm">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] shadow-sm">
                   <Bird className="h-4 w-4" strokeWidth={2.2} />
                 </span>
                 <div className="flex-1 min-w-0">
@@ -349,7 +349,7 @@ export default function SetupFlocksPage() {
                           'cursor-pointer rounded-2xl border-2 p-3 text-center text-sm font-semibold transition-all',
                           checked
                             ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-accent)]/40 text-[var(--color-brand-fg)]'
-                            : 'border-[var(--color-brand-input-border)] bg-white text-[var(--color-brand-muted)] hover:border-[var(--color-brand-primary)]/40',
+                            : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] text-[var(--color-brand-muted)] hover:border-[var(--color-brand-primary)]/40',
                         )}
                       >
                         <input
@@ -371,7 +371,7 @@ export default function SetupFlocksPage() {
                 <select
                   id="pen_id"
                   {...form.register('pen_id')}
-                  className="block h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-white px-3.5 text-[0.9375rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+                  className="block h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3.5 text-[0.9375rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
                 >
                   <option value="">{freePens.length === 0 ? 'No free pens yet. Create one below' : 'Pick a pen…'}</option>
                   {freePens.map((p: PenDto) => (
@@ -435,7 +435,7 @@ export default function SetupFlocksPage() {
                       if (found) form.setValue('breed', found.name);
                     },
                   })}
-                  className="block h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-white px-3.5 text-[0.9375rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+                  className="block h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3.5 text-[0.9375rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
                 >
                   <option value="">{breeds.isLoading ? 'Loading…' : 'Pick a breed'}</option>
                   {(breeds.data?.breeds ?? []).map((b: BreedDto) => (
@@ -611,7 +611,7 @@ export default function SetupFlocksPage() {
                           'cursor-pointer rounded-2xl border-2 p-4 text-left transition-all',
                           checked
                             ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-accent)]/40'
-                            : 'border-[var(--color-brand-input-border)] bg-white hover:border-[var(--color-brand-primary)]/40',
+                            : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] hover:border-[var(--color-brand-primary)]/40',
                         )}
                       >
                         <input
@@ -737,7 +737,7 @@ function TokenRulesNote() {
   return (
     <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)] to-white p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] text-white">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
           <ShieldCheck className="h-4 w-4" strokeWidth={2.2} />
         </span>
         <div className="min-w-0">
@@ -750,22 +750,22 @@ function TokenRulesNote() {
           </p>
 
           <ul className="mt-3 grid gap-2 sm:grid-cols-3">
-            <li className="rounded-lg border border-[var(--color-brand-border)] bg-white px-3 py-2">
+            <li className="rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-3 py-2">
               <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-[var(--color-brand-primary-deep)]">Broiler</p>
               <p className="mt-0.5 text-sm font-bold text-[var(--color-brand-fg)]">7 weeks per token</p>
               <p className="text-[0.6875rem] text-[var(--color-brand-muted)]">Full meat-bird cycle window.</p>
             </li>
-            <li className="rounded-lg border border-[var(--color-brand-border)] bg-white px-3 py-2">
+            <li className="rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-3 py-2">
               <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-[var(--color-brand-primary-deep)]">Layer</p>
               <p className="mt-0.5 text-sm font-bold text-[var(--color-brand-fg)]">18 months per token</p>
               <p className="text-[0.6875rem] text-[var(--color-brand-muted)]">Covers brood → onset of lay → peak.</p>
             </li>
-            <li className="rounded-lg border border-[var(--color-brand-border)] bg-white px-3 py-2">
+            <li className="rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-3 py-2">
               <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-[var(--color-brand-primary-deep)]">Cockerel</p>
               <p className="mt-0.5 text-sm font-bold text-[var(--color-brand-fg)]">20 weeks per token</p>
               <p className="text-[0.6875rem] text-[var(--color-brand-muted)]">Cockerels sell from 12 to 20 weeks, so the window stays open to the last bird.</p>
             </li>
-            <li className="rounded-lg border border-[var(--color-brand-border)] bg-white px-3 py-2">
+            <li className="rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-3 py-2">
               <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-[var(--color-brand-primary-deep)]">Dual-purpose</p>
               <p className="mt-0.5 text-sm font-bold text-[var(--color-brand-fg)]">18 months per token</p>
               <p className="text-[0.6875rem] text-[var(--color-brand-muted)]">Priced and timed on the layer policy.</p>

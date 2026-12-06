@@ -47,7 +47,7 @@ export function AlertsFeed({ className }: { className?: string }) {
 
   return (
     <section className={cn(
-      'rounded-2xl border border-[var(--color-brand-border)] bg-white',
+      'rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]',
       className,
     )}>
       <header className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-4 py-3 sm:px-5">
@@ -179,7 +179,7 @@ function AlertRow({ alert }: { alert: FlockAlertDto }) {
           )}
 
           {dismissing && (
-            <div className="mt-3 rounded-lg border border-[var(--color-brand-border)] bg-white p-3">
+            <div className="mt-3 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-3">
               <label className="block text-[0.65625rem] font-bold uppercase tracking-[0.14em] text-[var(--color-brand-muted)]">
                 Reason (optional)
               </label>
@@ -188,7 +188,7 @@ function AlertRow({ alert }: { alert: FlockAlertDto }) {
                 value={dismissReason}
                 onChange={(e) => setDismissReason(e.target.value.slice(0, 500))}
                 placeholder="e.g. Already handled, no longer relevant."
-                className="mt-1 block h-9 w-full rounded-md border border-[var(--color-brand-input-border)] bg-white px-2.5 text-[0.78125rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+                className="mt-1 block h-9 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2.5 text-[0.78125rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
               />
               <div className="mt-2 flex flex-wrap gap-2">
                 <Button size="sm" onClick={() => dismiss.mutate()} disabled={dismiss.isPending}>

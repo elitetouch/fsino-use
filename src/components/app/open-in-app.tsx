@@ -75,7 +75,7 @@ export function OpenInApp({ path = '/', className }: { path?: string; className?
       href={intentUrl(path)}
       className={
         className ??
-        'inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-brand-border)] bg-white px-4 text-[0.875rem] font-semibold text-[var(--color-brand-fg)] transition-colors hover:border-[var(--color-brand-primary)]/40'
+        'inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 text-[0.875rem] font-semibold text-[var(--color-brand-fg)] transition-colors hover:border-[var(--color-brand-primary)]/40'
       }
     >
       <Smartphone className="h-4 w-4" />

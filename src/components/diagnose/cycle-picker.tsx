@@ -86,7 +86,7 @@ export function CyclePicker({
   // the reason and links to the fix.
   if (cycles.length === 0) {
     return (
-      <div className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+      <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
         <p className="text-[0.84375rem] font-bold text-[var(--color-brand-fg)]">
           No running cycle
         </p>
@@ -97,7 +97,7 @@ export function CyclePicker({
         </p>
         <Link
           href="/pens-flocks"
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-brand-primary)] px-3 py-2 text-[0.78125rem] font-semibold text-white"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-brand-primary)] px-3 py-2 text-[0.78125rem] font-semibold text-[var(--color-brand-on-primary)]"
         >
           <Plus className="h-3.5 w-3.5" />
           Go to pens and flocks
@@ -112,7 +112,7 @@ export function CyclePicker({
     // this is now a fact about the check, not an optional extra.
     return (
       <div className="flex w-full items-center gap-2.5 rounded-xl border border-[var(--color-brand-primary)]/35 bg-[var(--color-brand-accent)]/30 p-3">
-        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] text-white">
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
           <Bird className="h-4 w-4" />
         </span>
         <span className="min-w-0 flex-1">
@@ -129,7 +129,7 @@ export function CyclePicker({
   }
 
   return (
-    <div className="rounded-xl border border-[var(--color-brand-border)] bg-white p-3">
+    <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-3">
       <label
         htmlFor="diagnose-cycle"
         className="block text-[0.6875rem] font-bold uppercase tracking-wide text-[var(--color-brand-muted)]"
@@ -140,7 +140,7 @@ export function CyclePicker({
         id="diagnose-cycle"
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value || null)}
-        className="mt-1.5 block h-10 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-white px-3 text-[0.8125rem]"
+        className="mt-1.5 block h-10 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 text-[0.8125rem]"
       >
         {/* No "not linked" option any more — the link is required. The
             empty option is a prompt, not a choice. */}

@@ -148,7 +148,7 @@ export function EntryPicker({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white">
+      <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
         <header className="border-b border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)] px-4 py-3">
           <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
             Multiple entries today
@@ -194,8 +194,8 @@ export function EntryPicker({
                     className={cn(
                       'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
                       isHighlighted
-                        ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)] text-white'
-                        : 'border-[var(--color-brand-input-border)] bg-white text-[var(--color-brand-muted-soft)] group-hover:border-[var(--color-brand-primary)]/40',
+                        ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
+                        : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] text-[var(--color-brand-muted-soft)] group-hover:border-[var(--color-brand-primary)]/40',
                     )}
                   >
                     {isHighlighted && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
@@ -244,7 +244,7 @@ export function EntryPicker({
       <button
         type="button"
         onClick={onAddAnother}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--color-brand-primary)]/40 bg-white px-4 py-3 text-[0.8125rem] font-bold tracking-tight text-[var(--color-brand-primary-deep)] transition-colors hover:border-[var(--color-brand-primary)] hover:bg-[var(--color-brand-accent)]/40"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--color-brand-primary)]/40 bg-[var(--color-brand-surface)] px-4 py-3 text-[0.8125rem] font-bold tracking-tight text-[var(--color-brand-primary-deep)] transition-colors hover:border-[var(--color-brand-primary)] hover:bg-[var(--color-brand-accent)]/40"
       >
         <Plus className="h-4 w-4" />
         Add another {eventLabel}
