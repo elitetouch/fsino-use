@@ -154,7 +154,7 @@ function SystemSection() {
     <>
       <Section
         title="Appearance"
-        hint="Stored on this device, not on your account — a phone in a dark shed and an office laptop can differ."
+        hint="Stored on this device, not on your account. A phone in a dark shed and an office laptop can differ."
       >
         <AppearanceChoice />
       </Section>
