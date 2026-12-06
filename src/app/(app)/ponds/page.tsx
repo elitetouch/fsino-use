@@ -204,7 +204,7 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
               <span
                 className={cn(
                   'text-3xl font-semibold tabular-nums',
-                  conversion.alarming ? 'text-amber-600 dark:text-amber-500' : '',
+                  conversion.alarming ? 'text-amber-700' : '',
                 )}
               >
                 {conversion.ratio.toFixed(2)}
@@ -258,7 +258,7 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
                   // The stored average and the stored sample disagree,
                   // so one of the two is wrong and we must not quietly
                   // prefer either.
-                  <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-500">
+                  <span className="flex items-center gap-1 text-xs text-amber-700">
                     <AlertTriangle className="h-3 w-3" />
                     does not match its sample
                   </span>
@@ -307,15 +307,29 @@ function Big({ label, value, note }: { label: string; value: string; note?: stri
   );
 }
 
+/**
+ * NO dark: VARIANTS HERE, DELIBERATELY. This app renders one theme:
+ * every surface it draws is light unconditionally. A `dark:` text
+ * colour therefore fires on the viewer's OS preference alone,
+ * putting a pale dark-mode colour onto a white panel — which is
+ * exactly what happened: amber-300 on the warning panel measured
+ * 1.33:1 against a required 4.5:1, and a farmer with ordinary
+ * middle-aged eyes could not read it at all.
+ *
+ * The colours below are measured, not chosen by eye: amber-800 on
+ * the amber panel is 6.51:1 and sky-800 on the sky panel is 6.77:1.
+ * If this app ever grows a real dark theme, the surfaces and the
+ * text have to move together.
+ */
 function Note({ tone, children }: { tone: 'info' | 'warn' | 'plain'; children: React.ReactNode }) {
   return (
     <p
       className={cn(
         'mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-xs',
         tone === 'warn'
-          ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300'
+          ? 'bg-amber-500/10 text-amber-800'
           : tone === 'info'
-            ? 'bg-sky-500/10 text-sky-800 dark:text-sky-300'
+            ? 'bg-sky-500/10 text-sky-800'
             : 'bg-muted text-muted-foreground',
       )}
     >

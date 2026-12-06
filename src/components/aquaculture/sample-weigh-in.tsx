@@ -114,7 +114,7 @@ export function SampleWeighIn({ flockId }: { readonly flockId: string }) {
         </p>
       ) : (
         read.reason !== null && (
-          <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
+          <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-800">
             {read.reason}
           </p>
         )
