@@ -178,16 +178,16 @@ export function StockQuickRecord({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button onClick={read} disabled={text.trim() === '' || saving} className="h-10">
+        <Button onClick={read} disabled={text.trim() === '' || saving} className="h-11">
           Read it back
         </Button>
         {drafts !== null && (
-          <Button variant="outline" onClick={reset} disabled={saving} className="h-10">
+          <Button variant="outline" onClick={reset} disabled={saving} className="h-11">
             Start again
           </Button>
         )}
         {onUseForm && (
-          <Button variant="ghost" onClick={onUseForm} disabled={saving} className="h-10">
+          <Button variant="ghost" onClick={onUseForm} disabled={saving} className="h-11">
             Use the form instead
           </Button>
         )}
@@ -269,9 +269,12 @@ function DraftCard({
           type="button"
           onClick={onRemove}
           aria-label="Remove this entry"
-          className="rounded p-1 text-muted-foreground hover:bg-muted"
+          // -m-2 keeps the icon where it was while p-2 grows the hit
+          // area to 40px. A 24px target next to a Save button is a
+          // mis-tap waiting to delete the entry somebody just checked.
+          className="-m-2.5 rounded p-2.5 text-muted-foreground hover:bg-muted"
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5" />
         </button>
       </div>
 
@@ -285,8 +288,12 @@ function DraftCard({
             title={v.hint}
             aria-pressed={draft.verb === v.value}
             onClick={() => onChange({ verb: v.value, batchId: '', roomId: '' })}
+            // min-h-11 is 44px, the smallest target a thumb hits
+            // reliably. These pills decide whether stock comes in or
+            // goes out, and they are tapped on a phone in a cold
+            // store, sometimes through a glove.
             className={cn(
-              'rounded-full border px-3 py-1.5 text-sm transition',
+              'inline-flex min-h-11 items-center rounded-full border px-4 text-sm transition',
               draft.verb === v.value
                 ? 'border-primary bg-primary text-primary-foreground'
                 : 'border-input hover:bg-muted',
@@ -320,7 +327,7 @@ function DraftCard({
           <select
             value={draft.unit}
             onChange={(e) => onChange({ unit: e.target.value })}
-            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+            className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
             <option value="">&mdash;</option>
             {UNIT_VALUES.map((u) => (
@@ -494,7 +501,7 @@ function RoomSelect({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+      className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
     >
       <option value="">Choose a room</option>
       {ordered.map((r) => (
