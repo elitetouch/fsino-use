@@ -413,6 +413,7 @@ function DraftCard({
           buyer's name against stock that was thrown away reads very
           badly on a report somebody takes to an insurer. */}
       {draft.verb === 'out' && (
+        <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Who it went to (optional)">
           <>
             <Input
@@ -434,6 +435,23 @@ function DraftCard({
             </datalist>
           </>
         </Field>
+
+        {/* Never parsed from the sentence, always typed. A
+            mis-heard price lands in a margin, and a wrong number in
+            a ledger is worse than a blank one — the same reason the
+            parser refuses lot codes. */}
+        <Field label={`What it sold for (optional${defaultCurrency ? `, ${defaultCurrency}` : ''})`}>
+          <Input
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="any"
+            value={draft.saleAmount}
+            onChange={(e) => onChange({ saleAmount: e.target.value })}
+            placeholder="185000"
+          />
+        </Field>
+        </div>
       )}
 
       {draft.verb === 'move' && (
@@ -628,6 +646,9 @@ async function run(plan: StockPlan, defaultCurrency?: string): Promise<void> {
         quantity: plan.quantity,
         status: plan.status,
         ...(plan.dispatchedTo !== undefined ? { dispatched_to: plan.dispatchedTo } : {}),
+        ...(plan.saleAmount !== undefined && plan.saleCurrency !== undefined
+          ? { sale_amount: plan.saleAmount, sale_currency: plan.saleCurrency }
+          : {}),
       });
       return;
 
@@ -635,6 +656,9 @@ async function run(plan: StockPlan, defaultCurrency?: string): Promise<void> {
       await endpoints.closeColdChainBatch(plan.batchId, {
         status: plan.status,
         ...(plan.dispatchedTo !== undefined ? { dispatched_to: plan.dispatchedTo } : {}),
+        ...(plan.saleAmount !== undefined && plan.saleCurrency !== undefined
+          ? { sale_amount: plan.saleAmount, sale_currency: plan.saleCurrency }
+          : {}),
       });
       return;
   }

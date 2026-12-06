@@ -53,6 +53,16 @@ export interface StockDraft {
    * answer.
    */
   dispatchedTo: string;
+  /**
+   * What it sold for, on an outward movement.
+   *
+   * Never parsed from the sentence. The parser reads no price off a
+   * dispatch, deliberately and for the same reason it reads no lot
+   * code: a mis-heard figure here lands in a margin calculation,
+   * and a wrong number in a ledger is worse than a blank one. The
+   * operator types it or leaves it.
+   */
+  saleAmount: string;
   readonly caution?: string;
   readonly sourceText: string;
   readonly batchOptions: readonly BatchMatch<ColdChainBatchDto>[];
@@ -76,12 +86,16 @@ export type StockPlan =
       readonly quantity: number;
       readonly status: 'dispatched' | 'discarded';
       readonly dispatchedTo?: string;
+      readonly saleAmount?: number;
+      readonly saleCurrency?: string;
     }
   | {
       readonly kind: 'close';
       readonly batchId: string;
       readonly status: 'dispatched' | 'discarded';
       readonly dispatchedTo?: string;
+      readonly saleAmount?: number;
+      readonly saleCurrency?: string;
     };
 
 /**
@@ -128,6 +142,7 @@ export function toStockDraft(
     // reads before saving. Not pre-filled for a write-off, which has
     // no customer by definition.
     dispatchedTo: m.verb === 'out' ? customerName(m.destination, knownCustomers) : '',
+    saleAmount: '',
     amount: m.amount !== undefined ? String(m.amount) : '',
     caution: m.caution,
     sourceText: m.sourceText,
@@ -262,7 +277,14 @@ export function planFor(d: StockDraft, defaultCurrency?: string): StockPlan {
       };
     }
     if (qty < held) {
-      return { kind: 'split', batchId: d.batchId, quantity: qty, status, ...sentTo(d) };
+      return {
+        kind: 'split',
+        batchId: d.batchId,
+        quantity: qty,
+        status,
+        ...sentTo(d),
+        ...soldFor(d, defaultCurrency),
+      };
     }
   }
 
@@ -270,7 +292,32 @@ export function planFor(d: StockDraft, defaultCurrency?: string): StockPlan {
   // with no recorded quantity to compare against: the whole thing
   // leaves. The consignment with no quantity is the honest case for a
   // close — there is no basis on which to divide it.
-  return { kind: 'close', batchId: d.batchId, status, ...sentTo(d) };
+  return {
+    kind: 'close',
+    batchId: d.batchId,
+    status,
+    ...sentTo(d),
+    ...soldFor(d, defaultCurrency),
+  };
+}
+
+/**
+ * The sale price, when there is one and somewhere to put it.
+ *
+ * Only on a dispatch: a figure against a write-off reads on a
+ * report as though somebody sold what they threw away, and the
+ * server drops it anyway.
+ *
+ * Only with a currency. The server requires the pair, and a figure
+ * nobody can total is worse than no figure — this one ends up in a
+ * margin.
+ */
+function soldFor(d: StockDraft, currency?: string): { saleAmount?: number; saleCurrency?: string } {
+  if (d.verb !== 'out' || currency === undefined) return {};
+
+  const amount = figure(d.saleAmount);
+
+  return amount === null ? {} : { saleAmount: amount, saleCurrency: currency };
 }
 
 /**
