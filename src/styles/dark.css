@@ -251,6 +251,23 @@
      and Material both do and for this reason. */
   --color-brand-on-primary: #ffffff;
 
+  /* WHAT GOES ON TOP OF A FOREGROUND-FILLED SURFACE.
+     ------------------------------------------------
+     Same trap as --color-brand-on-primary, and it caught 17 badges.
+     `--color-brand-fg` is the TEXT colour: near-black in light,
+     near-white in dark. A handful of pills use it as a BACKGROUND
+     with white text on top, which is a black pill in the light theme
+     and a white pill with white text in the dark one. Invisible.
+
+     So the pair is explicit here too: white on the near-black light
+     fill, near-black on the near-white dark one. */
+  --color-brand-on-fg: #ffffff;
+
+  /* And on a danger fill. #c1272d takes white comfortably; the dark
+     theme's #ff7a7a is a TEXT colour and white on it is 2.2:1, so a
+     filled danger chip needs a dark label there. */
+  --color-brand-on-danger: #ffffff;
+
   /* An informational tier below warning, used by the greenhouse
      band readout. */
   --color-state-info-bg: #dbeafe;
@@ -289,6 +306,11 @@
      like part of the button rather than a sticker on it. 12.1:1 on
      #3ddc84. */
   --color-brand-on-primary: #06140c;
+
+  /* The page background, so a filled pill reads as a hole punched in
+     the card rather than a sticker on it. */
+  --color-brand-on-fg: #0c1310;
+  --color-brand-on-danger: #2b0a0b;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -305,5 +327,7 @@
     --color-brand-danger-deep: #ff9c9c;
     --color-brand-primary-darker: #2bb86b;
     --color-brand-on-primary: #06140c;
+    --color-brand-on-fg: #0c1310;
+    --color-brand-on-danger: #2b0a0b;
   }
 }

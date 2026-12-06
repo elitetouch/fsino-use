@@ -117,7 +117,7 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
             <Link
               href="/cycles"
               aria-label="All cycles"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[var(--color-brand-surface)]/10 hover:bg-[var(--color-brand-surface)]/15"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-white/10 hover:bg-white/15"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
@@ -191,7 +191,7 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
       {cycle && !cycle.archivedAt && cycle.writeWindow?.state !== 'locked' && (
         <Gate perm="flocks.records.create">
           <div
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]/95 px-4 py-3 backdrop-blur-lg sm:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-brand-border)] bg-white/95 px-4 py-3 backdrop-blur-lg sm:hidden"
             style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
           >
             <Button asChild size="block" className="h-12">

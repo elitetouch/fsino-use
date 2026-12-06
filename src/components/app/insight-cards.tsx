@@ -54,7 +54,7 @@ export function HarvestForecastCard({ data }: { data?: HarvestForecastCardDto | 
   const toneClass =
     when.tone === 'good' ? 'bg-emerald-100 text-emerald-800'
       : when.tone === 'bad' ? 'bg-rose-100 text-rose-800'
-        : 'bg-[var(--color-brand-fg)] text-white';
+        : 'bg-[var(--color-brand-fg)] text-[var(--color-brand-on-fg)]';
 
   return (
     <article className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
@@ -128,7 +128,7 @@ export function PeerBenchmarkCard({ data }: { data?: PeerBenchmarkCardDto | null
             Vs your past cycles
           </p>
         </div>
-        <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-white">
+        <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-[var(--color-brand-on-fg)]">
           {s.sampleSize} peer{s.sampleSize === 1 ? '' : 's'}
         </span>
       </div>
@@ -302,8 +302,8 @@ export function CostProjectionCard({ data }: { data?: CostProjectionCardDto | nu
 
 function CostStatusPill({ status }: { status: string }) {
   const map: Record<string, { label: string; cls: string }> = {
-    projected: { label: 'On track', cls: 'bg-[var(--color-brand-fg)] text-white' },
-    burn_only: { label: 'Layer, no target', cls: 'bg-[var(--color-brand-fg)] text-white' },
+    projected: { label: 'On track', cls: 'bg-[var(--color-brand-fg)] text-[var(--color-brand-on-fg)]' },
+    burn_only: { label: 'Layer, no target', cls: 'bg-[var(--color-brand-fg)] text-[var(--color-brand-on-fg)]' },
     cycle_end: { label: 'End of cycle', cls: 'bg-emerald-100 text-emerald-800' },
     too_early: { label: 'Too early', cls: 'bg-amber-50 text-amber-800' },
     mixed_currency: { label: 'Mixed currency', cls: 'bg-amber-50 text-amber-800' },

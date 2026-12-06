@@ -107,7 +107,7 @@ function PlayStoreLink() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Get it on Google Play"
-      className="group inline-flex h-14 items-center gap-3 rounded-full bg-[var(--color-brand-fg)] px-5 text-white transition-all duration-200 hover:bg-black active:scale-[0.98] sm:h-[60px] sm:px-6"
+      className="group inline-flex h-14 items-center gap-3 rounded-full bg-[var(--color-brand-fg)] px-5 text-[var(--color-brand-on-fg)] transition-all duration-200 hover:bg-black active:scale-[0.98] sm:h-[60px] sm:px-6"
     >
       <svg width="22" height="24" viewBox="0 0 22 24" fill="none" aria-hidden className="transition-transform group-hover:scale-105">
         <path d="M0.5 1.2 L0.5 22.8 L11.3 12 Z" fill="#34A853" />

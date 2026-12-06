@@ -367,7 +367,7 @@ function TodayRecordCTA({ cycle }: { cycle: FlockDto }) {
           'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ' +
           (todayHasRecord
             ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
-            : 'bg-[var(--color-brand-surface)]/20 text-white')
+            : 'bg-white/20 text-white')
         }
       >
         {todayHasRecord
@@ -418,7 +418,7 @@ function TodayRecordCTA({ cycle }: { cycle: FlockDto }) {
             'h-10 w-full sm:w-auto ' +
             (todayHasRecord
               ? ''
-              : 'bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] hover:bg-[var(--color-brand-surface)]/95')
+              : 'bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] hover:bg-white/95')
           }
           variant={todayHasRecord ? 'outline' : undefined}
         >

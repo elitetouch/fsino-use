@@ -62,7 +62,7 @@ export function BreedSummaryCard({ flock }: { flock: FlockDto }) {
                 "2,000 birds" / "280 birds"), not brand green. Only
                 weight/water/rating badges are green. Keeps counts
                 visually distinct from production-status badges. */}
-            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-white">
+            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-[var(--color-brand-on-fg)]">
               {current.toLocaleString()} birds
             </span>
           </div>
@@ -623,7 +623,7 @@ export function WaterConsumptionCard({
             // Black pill matches the figma's "420ml" badge. Bird-count
             // and egg-collection cards already use this treatment; reusing
             // it here keeps the count-style pills visually grouped.
-            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-white">
+            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-[var(--color-brand-on-fg)]">
               {Math.round(avg)}ml
             </span>
           ) : undefined
@@ -834,7 +834,7 @@ export function MortalityCard({
             // Black pill — figma uses black for the headline % regardless
             // of rating word (the rating colour is conveyed in the
             // description sentence, not the pill).
-            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-white">
+            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-[var(--color-brand-on-fg)]">
               {rate.toFixed(1).replace('.', ',')}%
             </span>
           ) : undefined
@@ -994,7 +994,7 @@ export function BirdsSoldCard({
         title="Birds sold"
         rightSlot={
           totalSold > 0 ? (
-            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-white">
+            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-[var(--color-brand-on-fg)]">
               {totalSold.toLocaleString()} birds
             </span>
           ) : undefined
@@ -1159,7 +1159,7 @@ export function BirdWeightCard({
         title="Bird weight"
         rightSlot={
           latest != null ? (
-            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-white">
+            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-[var(--color-brand-on-fg)]">
               {formatKg(latest)} kg
             </span>
           ) : undefined
@@ -1331,7 +1331,7 @@ export function EggCollectionCard({
           avgPerDay != null ? (
             // Black "1,093 eggs" pill — same treatment as the bird-count
             // / birds-sold pills, deliberately count-style not rating-coloured.
-            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-white">
+            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-[var(--color-brand-on-fg)]">
               {Math.round(avgPerDay).toLocaleString()} eggs
             </span>
           ) : undefined
@@ -1632,7 +1632,7 @@ export function EggSizeCard({
         title="Egg size"
         rightSlot={
           dominant ? (
-            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-white">
+            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-[var(--color-brand-on-fg)]">
               {dominant}
             </span>
           ) : undefined
@@ -1739,7 +1739,7 @@ function SporadicCategoricalGrid({
             <span className={cn(
               'inline-flex h-6 w-full items-center justify-center rounded-md px-1 text-[0.65625rem] font-bold leading-none',
               isDominant
-                ? 'bg-[var(--color-brand-fg)] text-white'
+                ? 'bg-[var(--color-brand-fg)] text-[var(--color-brand-on-fg)]'
                 : 'bg-[var(--color-brand-accent)]/55 text-[var(--color-brand-fg)]',
             )}>
               <span className="truncate">{d.value ?? '—'}</span>
@@ -1799,7 +1799,7 @@ export function EggWeightCard({
         title="Egg weight"
         rightSlot={
           avgG != null ? (
-            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-white">
+            <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-[var(--color-brand-on-fg)]">
               {Math.round(avgG)} gram
             </span>
           ) : undefined
@@ -2205,7 +2205,7 @@ function SuggestionRow({ suggestion }: { suggestion: VaccinationSuggestionDto })
     });
   };
   return (
-    <li className="flex items-center gap-2 rounded-md bg-[var(--color-brand-surface)]/80 px-2 py-1.5">
+    <li className="flex items-center gap-2 rounded-md bg-white/80 px-2 py-1.5">
       <CalendarPlus className="h-3.5 w-3.5 shrink-0 text-amber-700" strokeWidth={2.2} />
       <p className="min-w-0 flex-1 truncate text-[0.75rem] font-semibold text-[var(--color-brand-fg)]">
         {suggestion.name}{' '}

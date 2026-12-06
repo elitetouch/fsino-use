@@ -1030,7 +1030,7 @@ function Chip({
                 onChange={(e) => onValue(e.target.value)}
                 aria-label={isMoney ? 'Amount spent' : `${KIND_LABEL[field.kind]} amount`}
                 className={cn(
-                  'rounded border border-transparent bg-[var(--color-brand-surface)]/70 px-0.5 text-center font-semibold tabular-nums underline decoration-dotted underline-offset-2 focus:border-[var(--color-brand-primary)] focus:outline-none',
+                  'rounded border border-transparent bg-white/70 px-0.5 text-center font-semibold tabular-nums underline decoration-dotted underline-offset-2 focus:border-[var(--color-brand-primary)] focus:outline-none',
                   isMoney ? 'w-[9ch]' : 'w-[5.5ch]',
                 )}
               />

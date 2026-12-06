@@ -445,7 +445,7 @@ function StationPicker({
                 aria-label="offline"
                 className={cn(
                   'inline-block rounded px-1 text-[0.5625rem] font-bold uppercase',
-                  on ? 'bg-[var(--color-brand-surface)]/25' : 'bg-rose-100 text-rose-700',
+                  on ? 'bg-white/25' : 'bg-rose-100 text-rose-700',
                 )}
               >
                 off
@@ -725,7 +725,7 @@ function ZoneCard({
     )}>
       <div className="flex items-start justify-between gap-2">
         <p className={cn(
-          'inline-flex items-center gap-1 rounded-full bg-[var(--color-brand-surface)]/85 px-2.5 py-0.5 text-[0.65625rem] font-bold uppercase tracking-wider',
+          'inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-0.5 text-[0.65625rem] font-bold uppercase tracking-wider',
           accentText,
         )}>
           {label}
@@ -749,7 +749,7 @@ function ZoneCard({
           <span>Min {zone.min}°</span>
           <span>Max {zone.max}°</span>
         </div>
-        <div className="relative mt-1.5 h-1.5 rounded-full bg-[var(--color-brand-surface)]/70">
+        <div className="relative mt-1.5 h-1.5 rounded-full bg-white/70">
           <div
             className={cn('absolute inset-y-0 left-0 rounded-full transition-all', fillColor)}
             style={{ width: `${pctOfRange}%` }}
@@ -762,7 +762,7 @@ function ZoneCard({
       </div>
 
       {/* Heater state */}
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-[var(--color-brand-surface)]/85 px-3 py-2">
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-white/85 px-3 py-2">
         <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-[var(--color-brand-fg)]">
           <Flame className={cn('h-3.5 w-3.5', zone.heaterOn ? 'text-rose-600' : 'text-[var(--color-brand-muted)]')} />
           Heater

@@ -87,7 +87,7 @@ export function ResultCard({
               healthy
                 ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
                 : critical
-                  ? 'bg-[var(--color-brand-danger)] text-white'
+                  ? 'bg-[var(--color-brand-danger)] text-[var(--color-brand-on-danger)]'
                   : 'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]',
             ].join(' ')}
           >

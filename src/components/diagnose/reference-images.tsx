@@ -135,7 +135,7 @@ export function ReferenceImages({ images }: { images: ReferenceImage[] }) {
             type="button"
             onClick={() => setOpen(null)}
             aria-label="Close"
-            className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-brand-surface)]/15 text-white"
+            className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white"
           >
             <X className="h-4 w-4" />
           </button>

@@ -227,7 +227,7 @@ export default function SubscriptionPage() {
           <Gate perm="billing.manage">
             <Button
               size="lg"
-              className="h-11 bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] hover:bg-[var(--color-brand-surface)]/90"
+              className="h-11 bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] hover:bg-white/90"
               onClick={() => { setBuyDefaults(undefined); setOpenBuy(true); }}
             >
               <ShoppingCart className="h-4 w-4" /> Buy tokens

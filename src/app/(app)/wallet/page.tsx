@@ -109,7 +109,7 @@ export default function WalletPage() {
             </p>
           </div>
           {balances.data?.freemium && !balances.data.freemium.used && balances.data.freemium.enabled && (
-            <span className="rounded-md bg-[var(--color-brand-surface)]/15 px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-white">
+            <span className="rounded-md bg-white/15 px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-white">
               1 freemium flock available
             </span>
           )}

@@ -185,7 +185,7 @@ export function DatePickerStep({
               } else if (isSelected && isToday) {
                 cls += ' bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]';
               } else if (isSelected) {
-                cls += ' bg-[var(--color-brand-fg)] text-white';
+                cls += ' bg-[var(--color-brand-fg)] text-[var(--color-brand-on-fg)]';
               } else if (isToday) {
                 cls += ' bg-[var(--color-brand-surface)] text-[var(--color-brand-fg)] ring-2 ring-[var(--color-brand-primary)]';
               } else if (hasRecords) {
