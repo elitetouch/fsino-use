@@ -56,7 +56,7 @@ function SkeletonGrid() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="h-48 animate-pulse rounded-2xl bg-white" />
+        <div key={i} className="h-48 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
       ))}
     </div>
   );
@@ -64,7 +64,7 @@ function SkeletonGrid() {
 
 function Empty() {
   return (
-    <div className="rounded-3xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-12 text-center">
+    <div className="rounded-3xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-12 text-center">
       <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
         <Bird className="h-5 w-5" />
       </span>

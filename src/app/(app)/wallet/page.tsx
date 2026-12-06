@@ -97,7 +97,7 @@ export default function WalletPage() {
       />
 
       {/* Total balance hero */}
-      <section className="overflow-hidden rounded-xl bg-[var(--color-brand-primary-dark)] p-5 text-white">
+      <section className="overflow-hidden rounded-xl bg-[var(--color-brand-primary-dark)] p-5 text-[var(--color-brand-on-primary)]">
         <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
           <div>
             <p className="text-[0.625rem] font-bold uppercase tracking-[0.18em] text-white/70">Total tokens</p>
@@ -109,7 +109,7 @@ export default function WalletPage() {
             </p>
           </div>
           {balances.data?.freemium && !balances.data.freemium.used && balances.data.freemium.enabled && (
-            <span className="rounded-md bg-white/15 px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-white">
+            <span className="rounded-md bg-[var(--color-brand-surface)]/15 px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-white">
               1 freemium flock available
             </span>
           )}
@@ -127,7 +127,7 @@ export default function WalletPage() {
         {balances.isLoading ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-32 animate-pulse rounded-xl bg-white" />
+              <div key={i} className="h-32 animate-pulse rounded-xl bg-[var(--color-brand-surface)]" />
             ))}
           </div>
         ) : (
@@ -143,16 +143,16 @@ export default function WalletPage() {
       <section>
         <h2 className="mb-2 text-[0.8125rem] font-semibold tracking-tight text-[var(--color-brand-primary-deep)]">Recent purchases</h2>
         {purchases.isLoading ? (
-          <div className="h-24 animate-pulse rounded-xl bg-white" />
+          <div className="h-24 animate-pulse rounded-xl bg-[var(--color-brand-surface)]" />
         ) : (purchases.data?.purchases ?? []).length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-8 text-center">
+          <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-8 text-center">
             <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">No purchases yet</p>
             <p className="mt-1 text-[0.75rem] text-[var(--color-brand-muted)]">
               Your first purchase will show here.
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+          <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
             {(purchases.data?.purchases ?? []).map((p, i) => (
               <PurchaseRow key={p.reference} purchase={p} divider={i < (purchases.data?.purchases.length ?? 0) - 1} />
             ))}
@@ -168,7 +168,7 @@ export default function WalletPage() {
 function BalanceCard({ balance, onTopUp }: { balance: TokenBalanceDto; onTopUp: () => void }) {
   const low = balance.balance < 100;
   return (
-    <div className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+    <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
       <div className="flex items-start justify-between gap-2">
         <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
           <Bird className="h-4 w-4" strokeWidth={2.2} />

@@ -77,7 +77,7 @@ export default function UsersPage() {
         ) : (members.data?.members ?? []).filter((m) => m.status !== 'removed').length === 0 ? (
           <EmptyState title="No team members yet" body="Invite your first staff member to get started." />
         ) : (
-          <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+          <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
             {members.data!.members
               .filter((m) => m.status !== 'removed')
               .map((m, i, arr) => (
@@ -94,13 +94,13 @@ export default function UsersPage() {
         {invites.isLoading ? (
           <SkeletonRows count={2} />
         ) : (invites.data?.invites ?? []).filter((i) => i.status === 'invited').length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-6 text-center">
+          <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-6 text-center">
             <p className="text-[0.78125rem] text-[var(--color-brand-muted)]">
               No pending invites. New invitations show up here until they&rsquo;re accepted.
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+          <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
             {invites.data!.invites
               .filter((i) => i.status === 'invited')
               .map((inv, i, arr) => (
@@ -195,7 +195,7 @@ function MemberRow({ member, divider }: { member: FarmMemberDto; divider: boolea
             {menuOpen && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
-                <div className="absolute right-0 top-9 z-50 w-52 overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-white shadow-lg">
+                <div className="absolute right-0 top-9 z-50 w-52 overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] shadow-lg">
                   {member.role === 'staff' && (
                     <button
                       type="button"
@@ -285,7 +285,7 @@ function EditPermissionsDialog({ member, onClose }: { member: FarmMemberDto; onC
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
       <div aria-hidden className="animate-fade-in absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[640px] sm:rounded-2xl">
+      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col sheet-clip rounded-t-2xl bg-[var(--color-brand-surface)] shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[640px] sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-5 py-4">
           <div>
             <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Edit permissions</p>
@@ -304,7 +304,7 @@ function EditPermissionsDialog({ member, onClose }: { member: FarmMemberDto; onC
           <PermissionsPicker value={permissions} onChange={setPermissions} />
           <FieldError message={error ?? undefined} />
         </div>
-        <div className="flex items-center justify-end gap-2 border-t border-[var(--color-brand-border)] bg-white px-5 py-4">
+        <div className="flex items-center justify-end gap-2 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-5 py-4">
           <Button variant="outline" size="sm" className="h-10" onClick={onClose} disabled={save.isPending}>
             Cancel
           </Button>
@@ -329,7 +329,7 @@ function ConfirmRemoveDialog({
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
       <div aria-hidden className="animate-fade-in absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="animate-fade-up relative z-10 flex w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(180,30,40,0.20)] sm:max-w-[440px] sm:rounded-2xl">
+      <div className="animate-fade-up relative z-10 flex w-full flex-col sheet-clip rounded-t-2xl bg-[var(--color-brand-surface)] shadow-[0_30px_80px_-30px_rgba(180,30,40,0.20)] sm:max-w-[440px] sm:rounded-2xl">
         <div className="px-5 py-5">
           <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Remove {member.name}?</p>
           <p className="mt-1 text-[0.78125rem] leading-relaxed text-[var(--color-brand-muted)]">
@@ -337,13 +337,13 @@ function ConfirmRemoveDialog({
             under their name. You can re-invite them later.
           </p>
         </div>
-        <div className="flex items-center justify-end gap-2 border-t border-[var(--color-brand-border)] bg-white px-5 py-4">
+        <div className="flex items-center justify-end gap-2 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-5 py-4">
           <Button variant="outline" size="sm" className="h-10" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
           <Button
             size="sm"
-            className="h-10 bg-[var(--color-brand-danger)] hover:bg-[#a72027]"
+            className="h-10 bg-[var(--color-brand-danger)] hover:bg-[var(--color-brand-danger-deep)]"
             onClick={onConfirm}
             disabled={submitting}
           >
@@ -410,7 +410,7 @@ function InviteRow({ invite, divider }: { invite: StaffInviteDto; divider: boole
 
 function SkeletonRows({ count = 3 }: { count?: number }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+    <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className={cn('h-14 animate-pulse bg-[var(--color-brand-surface-soft)]', i < count - 1 && 'border-b border-[var(--color-brand-border)]')} />
       ))}
@@ -420,7 +420,7 @@ function SkeletonRows({ count = 3 }: { count?: number }) {
 
 function EmptyState({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-8 text-center">
+    <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-8 text-center">
       <span className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
         <Users2 className="h-4 w-4" />
       </span>
@@ -465,7 +465,7 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
       <div aria-hidden className="animate-fade-in absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[640px] sm:rounded-2xl">
+      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col sheet-clip rounded-t-2xl bg-[var(--color-brand-surface)] shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[640px] sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-5 py-4">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
@@ -515,7 +515,7 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
                     'rounded-xl border-2 p-3 text-left transition-all',
                     role === r
                       ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-accent)]/40'
-                      : 'border-[var(--color-brand-input-border)] bg-white hover:border-[var(--color-brand-primary)]/40',
+                      : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] hover:border-[var(--color-brand-primary)]/40',
                   )}
                 >
                   <p className="text-[0.8125rem] font-bold capitalize text-[var(--color-brand-fg)]">{r}</p>
@@ -572,7 +572,7 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
           <FieldError message={error ?? undefined} />
         </form>
 
-        <div className="border-t border-[var(--color-brand-border)] bg-white px-5 py-4">
+        <div className="border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-5 py-4">
           <Button
             type="button"
             size="block"

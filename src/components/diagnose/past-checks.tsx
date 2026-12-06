@@ -55,7 +55,7 @@ export function PastChecks({ highlightId }: { highlightId?: string | null }) {
         Past checks
       </h2>
 
-      <div className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+      <div className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
         {checks.map((check) => {
           const open = expanded === check.id;
           const hasReply = check.vet_reply !== null;
@@ -91,7 +91,7 @@ export function PastChecks({ highlightId }: { highlightId?: string | null }) {
                 {/* A reply waiting to be read is the only thing on this
                     row worth interrupting for, so it is the only badge. */}
                 {hasReply && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-primary)] px-2 py-0.5 text-[0.65625rem] font-bold text-white">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-primary)] px-2 py-0.5 text-[0.65625rem] font-bold text-[var(--color-brand-on-primary)]">
                     <UserRound className="h-3 w-3" />
                     Vet replied
                   </span>

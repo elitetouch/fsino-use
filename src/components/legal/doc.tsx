@@ -36,7 +36,7 @@ export function DocTitle({
           but almost nobody reads these top to bottom, and the people
           who skim deserve to leave with the right idea rather than
           none. */}
-      <p className="mt-4 rounded-xl border border-[var(--color-brand-border)] bg-white p-4 text-[0.875rem] leading-relaxed text-[var(--color-brand-fg)]">
+      <p className="mt-4 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 text-[0.875rem] leading-relaxed text-[var(--color-brand-fg)]">
         {summary}
       </p>
     </header>
@@ -94,7 +94,7 @@ export function Bullets({ items }: { items: React.ReactNode[] }) {
 /** Two-column term/detail list — used for the data inventory. */
 export function Defs({ rows }: { rows: Array<[React.ReactNode, React.ReactNode]> }) {
   return (
-    <dl className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+    <dl className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       {rows.map(([term, detail], i) => (
         <div key={i} className="grid gap-1 p-3.5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-4">
           <dt className="text-[0.8125rem] font-semibold text-[var(--color-brand-fg)]">{term}</dt>

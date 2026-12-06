@@ -12,7 +12,7 @@ import { PhoneMockup } from './phone-mockup';
  */
 export function Platforms() {
   return (
-    <section id="platforms" className="relative overflow-hidden bg-white">
+    <section id="platforms" className="relative overflow-hidden bg-[var(--color-brand-surface)]">
       {/* Subtle mint blob */}
       <div
         aria-hidden
@@ -62,7 +62,7 @@ export function Platforms() {
                 key={f.title}
                 className="flex items-start gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)] p-3.5"
               >
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[var(--color-brand-primary-deep)] shadow-sm">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] shadow-sm">
                   <f.icon className="h-4 w-4" strokeWidth={2.2} />
                 </span>
                 <div>

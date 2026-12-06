@@ -614,7 +614,7 @@ export function QuickRecord({
   };
 
   return (
-    <section className="rounded-2xl border-2 border-[var(--color-brand-input-border)] bg-white p-4">
+    <section className="rounded-2xl border-2 border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-4">
       <label
         htmlFor={inputId}
         className="flex items-center gap-2 text-sm font-semibold text-[var(--color-brand-fg)]"
@@ -643,7 +643,7 @@ export function QuickRecord({
           className={cn(
             // Right padding clears the mic button so long text never
             // runs underneath it.
-            'w-full resize-none rounded-xl border-2 bg-white p-3 pr-14 text-base leading-snug outline-none',
+            'w-full resize-none rounded-xl border-2 bg-[var(--color-brand-surface)] p-3 pr-14 text-base leading-snug outline-none',
             listening
               ? 'border-red-500'
               : 'border-[var(--color-brand-input-border)] focus:border-[var(--color-brand-primary)]',
@@ -660,7 +660,7 @@ export function QuickRecord({
               'absolute bottom-2.5 right-2.5 grid h-10 w-10 place-items-center rounded-full transition',
               listening
                 ? 'bg-red-600 text-white'
-                : 'bg-[var(--color-brand-primary)] text-white hover:bg-[var(--color-brand-primary-deep)]',
+                : 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)] hover:bg-[var(--color-brand-primary-deep)]',
             )}
           >
             {listening ? (
@@ -722,7 +722,7 @@ export function QuickRecord({
               ? speech.stop()
               : speech.speak(readBack(kept, detectTongue(text)))
           }
-          className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-brand-input-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]"
         >
           <Volume2 className="h-3.5 w-3.5 text-[var(--color-brand-primary)]" aria-hidden />
           {speech.speaking ? 'Stop' : 'Read it back'}
@@ -745,8 +745,8 @@ export function QuickRecord({
               className={cn(
                 'rounded-full border px-2.5 py-1 text-xs font-semibold transition',
                 moment === m.value
-                  ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)] text-white'
-                  : 'border-[var(--color-brand-input-border)] bg-white text-[var(--color-brand-muted)]',
+                  ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
+                  : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] text-[var(--color-brand-muted)]',
               )}
             >
               {m.label}
@@ -897,7 +897,7 @@ export function QuickRecord({
                   onClick={() =>
                     setText((prev) => `${prev.trim()} ${item.name}`.slice(0, MAX_INPUT))
                   }
-                  className="rounded-full border border-[var(--color-brand-input-border)] bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]"
+                  className="rounded-full border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]"
                 >
                   {item.name}
                 </button>
@@ -1030,7 +1030,7 @@ function Chip({
                 onChange={(e) => onValue(e.target.value)}
                 aria-label={isMoney ? 'Amount spent' : `${KIND_LABEL[field.kind]} amount`}
                 className={cn(
-                  'rounded border border-transparent bg-white/70 px-0.5 text-center font-semibold tabular-nums underline decoration-dotted underline-offset-2 focus:border-[var(--color-brand-primary)] focus:outline-none',
+                  'rounded border border-transparent bg-[var(--color-brand-surface)]/70 px-0.5 text-center font-semibold tabular-nums underline decoration-dotted underline-offset-2 focus:border-[var(--color-brand-primary)] focus:outline-none',
                   isMoney ? 'w-[9ch]' : 'w-[5.5ch]',
                 )}
               />
@@ -1132,7 +1132,7 @@ function HealthPicker({
           reason: reasonForTarget(row?.diseaseTarget),
         });
       }}
-      className="mt-1 max-w-[18rem] rounded border border-[var(--color-brand-input-border)] bg-white px-1.5 py-1 text-[11px] font-medium focus:border-[var(--color-brand-primary)] focus:outline-none"
+      className="mt-1 max-w-[18rem] rounded border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-1.5 py-1 text-[11px] font-medium focus:border-[var(--color-brand-primary)] focus:outline-none"
     >
       {current === undefined && <option value="">Pick the {label.toLowerCase()}</option>}
       {choices.length > 0 && (

@@ -76,7 +76,7 @@ export function PenClimateWithHistory({
   return (
     <div className="w-full max-w-full space-y-4 overflow-x-hidden">
       {flockId && (
-        <div className="inline-flex rounded-xl border border-[var(--color-brand-border)] bg-white p-1">
+        <div className="inline-flex rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-1">
           {(['live', 'history'] as const).map((v) => (
             <button
               key={v}
@@ -85,7 +85,7 @@ export function PenClimateWithHistory({
               className={cn(
                 'rounded-lg px-3 py-1.5 text-[0.75rem] font-semibold transition-colors',
                 view === v
-                  ? 'bg-[var(--color-brand-primary)] text-white'
+                  ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
                   : 'text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-surface-soft)]',
               )}
             >
@@ -289,7 +289,7 @@ function Live({
       ) : (
         /* Station paired but never sent a reading yet — probably a
            freshly-plugged unit that hasn't finished its first cycle. */
-        <section className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-8 text-center">
+        <section className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-8 text-center">
           <span className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
             <CloudOff className="h-4.5 w-4.5" />
           </span>
@@ -408,7 +408,7 @@ function StationPicker({
     <div
       role="tablist"
       aria-label="Station picker"
-      className="inline-flex max-w-full snap-x flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-[var(--color-brand-border)] bg-white p-1"
+      className="inline-flex max-w-full snap-x flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-1"
     >
       {stations.map((s, i) => {
         const on = i === activeIdx;
@@ -422,7 +422,7 @@ function StationPicker({
             className={cn(
               'flex snap-start items-center gap-2 rounded-lg px-3 py-1.5 text-[0.75rem] font-semibold transition-colors',
               on
-                ? 'bg-[var(--color-brand-primary)] text-white'
+                ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
                 : 'bg-transparent text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-surface-soft)]',
             )}
           >
@@ -445,7 +445,7 @@ function StationPicker({
                 aria-label="offline"
                 className={cn(
                   'inline-block rounded px-1 text-[0.5625rem] font-bold uppercase',
-                  on ? 'bg-white/25' : 'bg-rose-100 text-rose-700',
+                  on ? 'bg-[var(--color-brand-surface)]/25' : 'bg-rose-100 text-rose-700',
                 )}
               >
                 off
@@ -484,7 +484,7 @@ function PenOverviewStrip({
   const total = stations.length;
 
   return (
-    <section className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 sm:p-5">
+    <section className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
@@ -609,7 +609,7 @@ function DeviceStatusStrip({
   const offline = deviceStatus === 'offline';
 
   return (
-    <section className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 sm:p-5">
+    <section className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
@@ -725,7 +725,7 @@ function ZoneCard({
     )}>
       <div className="flex items-start justify-between gap-2">
         <p className={cn(
-          'inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-0.5 text-[0.65625rem] font-bold uppercase tracking-wider',
+          'inline-flex items-center gap-1 rounded-full bg-[var(--color-brand-surface)]/85 px-2.5 py-0.5 text-[0.65625rem] font-bold uppercase tracking-wider',
           accentText,
         )}>
           {label}
@@ -749,20 +749,20 @@ function ZoneCard({
           <span>Min {zone.min}°</span>
           <span>Max {zone.max}°</span>
         </div>
-        <div className="relative mt-1.5 h-1.5 rounded-full bg-white/70">
+        <div className="relative mt-1.5 h-1.5 rounded-full bg-[var(--color-brand-surface)]/70">
           <div
             className={cn('absolute inset-y-0 left-0 rounded-full transition-all', fillColor)}
             style={{ width: `${pctOfRange}%` }}
           />
           <span
-            className="absolute -top-1 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-white bg-[var(--color-brand-fg)] shadow"
+            className="absolute -top-1 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-[var(--color-brand-surface)] bg-[var(--color-brand-fg)] shadow"
             style={{ left: `${pctOfRange}%` }}
           />
         </div>
       </div>
 
       {/* Heater state */}
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-white/85 px-3 py-2">
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-[var(--color-brand-surface)]/85 px-3 py-2">
         <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-[var(--color-brand-fg)]">
           <Flame className={cn('h-3.5 w-3.5', zone.heaterOn ? 'text-rose-600' : 'text-[var(--color-brand-muted)]')} />
           Heater
@@ -810,7 +810,7 @@ function EnvChip({
       toneClass,
     )}>
       <div className="flex items-start gap-3">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[var(--color-brand-primary-deep)]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)]">
           <Icon className="h-4 w-4" strokeWidth={2.2} />
         </span>
         <div className="min-w-0 flex-1">
@@ -935,14 +935,14 @@ function RelayToggle({
         'group flex w-full min-w-0 items-center justify-between gap-3 overflow-hidden rounded-2xl border p-4 text-left transition-colors',
         isOn
           ? 'border-[var(--color-brand-primary)]/40 bg-[var(--color-brand-accent)]/30 hover:bg-[var(--color-brand-accent)]/50'
-          : 'border-[var(--color-brand-border)] bg-white hover:border-[var(--color-brand-primary)]/40',
+          : 'border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] hover:border-[var(--color-brand-primary)]/40',
         set.isPending && 'opacity-70',
       )}
     >
       <div className="flex min-w-0 items-center gap-3">
         <span className={cn(
           'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
-          isOn ? 'bg-[var(--color-brand-primary)] text-white' : 'bg-[var(--color-brand-bg)] text-[var(--color-brand-muted)]',
+          isOn ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]' : 'bg-[var(--color-brand-bg)] text-[var(--color-brand-muted)]',
         )}>
           <Icon className="h-4 w-4" strokeWidth={2.2} />
         </span>
@@ -962,7 +962,7 @@ function RelayToggle({
       )}>
         <span
           className={cn(
-            'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform',
+            'inline-block h-5 w-5 transform rounded-full bg-[var(--color-brand-surface)] shadow transition-transform',
             isOn ? 'translate-x-[18px]' : 'translate-x-[2px]',
           )}
         />
@@ -981,7 +981,7 @@ function InfoCard({
   children: React.ReactNode;
 }) {
   return (
-    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4">
+    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
       <div className="flex items-start gap-3">
         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
           <Icon className="h-4 w-4" strokeWidth={2.2} />
@@ -1003,7 +1003,7 @@ function InfoCard({
 
 function SetupEmptyState({ penId, penName }: { penId: string; penName?: string }) {
   return (
-    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-6 sm:p-10">
+    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-6 sm:p-10">
       <div className="mx-auto max-w-[520px] text-center">
         <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
           <CloudOff className="h-6 w-6" />
@@ -1051,7 +1051,7 @@ function SetupEmptyState({ penId, penName }: { penId: string; penName?: string }
 function SetupStep({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-3 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)]/40 p-3">
-      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-[0.75rem] font-bold text-white">
+      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-primary)] text-[0.75rem] font-bold text-[var(--color-brand-on-primary)]">
         {n}
       </span>
       <div className="min-w-0">
@@ -1067,15 +1067,15 @@ function SetupStep({ n, title, children }: { n: number; title: string; children:
 function Skeleton() {
   return (
     <div className="space-y-4">
-      <div className="h-24 animate-pulse rounded-2xl bg-white" />
+      <div className="h-24 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
       <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="h-56 animate-pulse rounded-2xl bg-white" />
+          <div key={i} className="h-56 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
         ))}
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-24 animate-pulse rounded-2xl bg-white" />
+          <div key={i} className="h-24 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
         ))}
       </div>
     </div>

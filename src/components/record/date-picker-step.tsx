@@ -118,7 +118,7 @@ export function DatePickerStep({
         continueLabel={hasRecordsOnSelectedDate ? 'Edit record' : 'Add record'}
       >
         {/* Date header strip */}
-        <div className="mb-4 rounded-xl border border-[var(--color-brand-border)] bg-white px-4 py-3 text-center">
+        <div className="mb-4 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 py-3 text-center">
           <p className="text-[0.84375rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
             {headerText}
           </p>
@@ -127,7 +127,7 @@ export function DatePickerStep({
         {slot && <div className="mb-4">{slot}</div>}
 
         {/* Calendar card */}
-        <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white px-3 py-4">
+        <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-3 py-4">
           {/* Month nav */}
           <div className="mb-3 flex items-center justify-between px-1">
             <button
@@ -183,15 +183,15 @@ export function DatePickerStep({
               } else if (!inMonth) {
                 cls += ' text-[var(--color-brand-muted-soft)] hover:bg-[var(--color-brand-surface-soft)]';
               } else if (isSelected && isToday) {
-                cls += ' bg-[var(--color-brand-primary)] text-white';
+                cls += ' bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]';
               } else if (isSelected) {
                 cls += ' bg-[var(--color-brand-fg)] text-white';
               } else if (isToday) {
-                cls += ' bg-white text-[var(--color-brand-fg)] ring-2 ring-[var(--color-brand-primary)]';
+                cls += ' bg-[var(--color-brand-surface)] text-[var(--color-brand-fg)] ring-2 ring-[var(--color-brand-primary)]';
               } else if (hasRecords) {
                 cls += ' bg-[var(--color-brand-accent)]/55 text-[var(--color-brand-fg)] hover:bg-[var(--color-brand-accent)]';
               } else {
-                cls += ' bg-white text-[var(--color-brand-fg)] hover:bg-[var(--color-brand-surface-soft)]';
+                cls += ' bg-[var(--color-brand-surface)] text-[var(--color-brand-fg)] hover:bg-[var(--color-brand-surface-soft)]';
               }
 
               return (
@@ -221,7 +221,7 @@ export function DatePickerStep({
               Has records
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="inline-block h-3 w-3 rounded-sm bg-white ring-1 ring-[var(--color-brand-border)]" />
+              <span className="inline-block h-3 w-3 rounded-sm bg-[var(--color-brand-surface)] ring-1 ring-[var(--color-brand-border)]" />
               Empty
             </span>
           </div>

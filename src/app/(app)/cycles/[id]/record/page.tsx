@@ -596,7 +596,7 @@ function StepPlaceholder({
       onSkip={onSkip}
       onContinue={onContinue}
     >
-      <div className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-8 text-center">
+      <div className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-8 text-center">
         <h2 className="text-[0.9375rem] font-extrabold tracking-tight text-[var(--color-brand-fg)]">
           {label}
         </h2>
@@ -614,7 +614,7 @@ function StepPlaceholder({
 
 function FullPageSpinner() {
   return (
-    <div className="flex min-h-svh items-center justify-center bg-white">
+    <div className="flex min-h-svh items-center justify-center bg-[var(--color-brand-surface)]">
       <Loader2 className="h-6 w-6 animate-spin text-[var(--color-brand-primary)]" />
     </div>
   );
@@ -643,7 +643,7 @@ function ExpiredCycleNotice({
   const router = useRouter();
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-white p-6">
+    <div className="flex min-h-svh items-center justify-center bg-[var(--color-brand-surface)] p-6">
       <div className="w-full max-w-[460px]">
         <CycleWindowBanner
           flockId={flockId}
@@ -674,8 +674,8 @@ function ClosedCycleNotice({
 }) {
   void flockId;
   return (
-    <div className="flex min-h-svh items-center justify-center bg-white p-6">
-      <div className="max-w-[420px] rounded-2xl border border-[var(--color-brand-border)] bg-white p-6 text-center">
+    <div className="flex min-h-svh items-center justify-center bg-[var(--color-brand-surface)] p-6">
+      <div className="max-w-[420px] rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-6 text-center">
         <span className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
           <Lock className="h-4 w-4" strokeWidth={2.2} />
         </span>
@@ -692,7 +692,7 @@ function ClosedCycleNotice({
           <button
             type="button"
             onClick={onViewReport}
-            className="inline-flex h-9 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] px-4 text-[0.78125rem] font-bold text-white hover:bg-[var(--color-brand-primary-deep)]"
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] px-4 text-[0.78125rem] font-bold text-[var(--color-brand-on-primary)] hover:bg-[var(--color-brand-primary-deep)]"
           >
             View full report
           </button>
@@ -713,14 +713,14 @@ function FullPageError({
   title, message, onBack,
 }: { title: string; message: string; onBack: () => void }) {
   return (
-    <div className="flex min-h-svh items-center justify-center bg-white p-6">
-      <div className="max-w-[420px] rounded-2xl border border-[var(--color-brand-border)] bg-white p-6 text-center">
+    <div className="flex min-h-svh items-center justify-center bg-[var(--color-brand-surface)] p-6">
+      <div className="max-w-[420px] rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-6 text-center">
         <h1 className="text-[1rem] font-extrabold text-[var(--color-brand-fg)]">{title}</h1>
         <p className="mt-1.5 text-[0.78125rem] text-[var(--color-brand-muted)]">{message}</p>
         <button
           type="button"
           onClick={onBack}
-          className="mt-4 inline-flex h-9 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] px-4 text-[0.78125rem] font-bold text-white hover:bg-[var(--color-brand-primary-deep)]"
+          className="mt-4 inline-flex h-9 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] px-4 text-[0.78125rem] font-bold text-[var(--color-brand-on-primary)] hover:bg-[var(--color-brand-primary-deep)]"
         >
           Back to cycle
         </button>

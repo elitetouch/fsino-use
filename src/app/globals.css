@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 
+/* The dark theme's token values and how a theme is resolved. Kept in
+   its own file because it is a palette, not a rule, and reading it
+   beside the light values above is the only way to check the two
+   stay in step. */
+@import '../styles/dark.css';
+
 /*
   Farm Support Innovation — farmer-facing web app.
 

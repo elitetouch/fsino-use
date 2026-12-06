@@ -67,8 +67,8 @@ export function PillTiles<T extends string>({
             className={cn(
               'h-11 rounded-lg border text-[0.8125rem] font-bold tracking-tight transition-colors',
               active
-                ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)] text-white hover:bg-[var(--color-brand-primary-deep)]'
-                : 'border-[var(--color-brand-input-border)] bg-white text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]/40',
+                ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)] hover:bg-[var(--color-brand-primary-deep)]'
+                : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]/40',
               disabled && 'cursor-not-allowed opacity-60',
             )}
           >
@@ -127,7 +127,7 @@ export function Dropdown<T extends string>({
           disabled={disabled}
           onChange={(e) => onChange(e.target.value as T)}
           className={cn(
-            'h-11 w-full appearance-none rounded-lg border border-[var(--color-brand-input-border)] bg-white pl-3.5 pr-9 text-[0.8125rem] font-semibold text-[var(--color-brand-fg)]',
+            'h-11 w-full appearance-none rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] pl-3.5 pr-9 text-[0.8125rem] font-semibold text-[var(--color-brand-fg)]',
             FOCUS_INPUT,
             value === '' && 'text-[var(--color-brand-muted-soft)] font-normal',
             disabled && 'cursor-not-allowed opacity-60',

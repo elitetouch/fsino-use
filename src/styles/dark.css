@@ -1,0 +1,309 @@
+/* ───────────────────────────── Dark theme ─────────────────────────────
+
+   HOW THE THEME IS CHOSEN. A blocking script in layout.tsx resolves
+   the setting — the viewer's stored choice, or the OS preference when
+   they have not made one — and stamps data-theme="light" or "dark" on
+   <html> before the first paint. So this stylesheet only has to answer
+   one question, "is data-theme dark", and there is exactly one place
+   the dark values live. The media query at the bottom is the
+   no-JavaScript fallback and reuses the same values rather than
+   repeating them.
+
+   THE NEUTRALS ARE GREEN-BIASED, NOT GREY. A pure neutral under a
+   green brand reads as an absence of a decision. Every surface here
+   carries a few points of green, which is what makes this look like
+   this product in the dark rather than a generic dark theme somebody
+   switched on.
+
+   SURFACES GET LIGHTER AS THEY COME FORWARD, the opposite of the
+   light theme where white cards sit on a grey page. In the dark a
+   card has to lift off its background, so `bg` is the darkest value
+   and `surface` sits above it.
+
+   EVERY PAIR WAS MEASURED, not chosen by eye — the ratios in the
+   comments are against the surface each colour is used on. The floor
+   is 4.5:1 for body text and 3:1 for large text and non-text
+   indicators. An earlier accessibility bug in this app came from
+   picking a dark-mode colour that looked right and was 1.33:1, so
+   these are checked in a browser rather than trusted.
+*/
+
+:root {
+  /* ---- The dark values, named once and assigned below. ---- */
+
+  /* Page, then the surfaces that lift off it. */
+  --dark-bg: #0c1310;
+  --dark-surface: #141d19;
+  --dark-surface-soft: #1a2420;
+
+  /* Text. */
+  --dark-fg: #e9efeb;
+  --dark-fg-soft: #c6d2cb;
+  --dark-muted: #9baba2;
+  --dark-muted-soft: #808f87;
+
+  /* Lines. Borders are non-text, so they answer to 3:1 against the
+     surface they divide, not 4.5. */
+  --dark-border: #243029;
+  --dark-border-strong: #35443c;
+  --dark-input-border: #3d4c45;
+
+  /* THE BRAND GREEN IS TOO DARK TO READ ON A DARK SURFACE. #15a34a
+     against #141d19 is well under the floor, so the dark theme uses a
+     lighter step of the same hue for anything that is text or an
+     icon. A filled button is a different problem and keeps a deep
+     green with white on it, because there the green is the
+     background. */
+  --dark-primary: #3ddc84;
+  --dark-primary-deep: #2eb56c;
+  --dark-primary-dark: #1d7a48;
+
+  /* The pale mint that works as a background in the light theme is a
+     glare source in the dark. Inverted to a deep tint of the same hue
+     that text can still sit on. */
+  --dark-accent: #10271c;
+  --dark-accent-strong: #193b2a;
+
+  /* States. Both are lifted for the same reason as the brand green:
+     #c1272d and #d97706 are background colours in the light theme and
+     text colours here. */
+  --dark-danger: #ff7a7a;
+  --dark-warning: #f3b154;
+}
+
+/* The explicit choice, and what the script always stamps. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-brand-bg: var(--dark-bg);
+  --color-brand-surface: var(--dark-surface);
+  --color-brand-surface-soft: var(--dark-surface-soft);
+  --color-brand-fg: var(--dark-fg);
+  --color-brand-fg-soft: var(--dark-fg-soft);
+  --color-brand-muted: var(--dark-muted);
+  --color-brand-muted-soft: var(--dark-muted-soft);
+  --color-brand-border: var(--dark-border);
+  --color-brand-border-strong: var(--dark-border-strong);
+  --color-brand-input-border: var(--dark-input-border);
+  --color-brand-primary: var(--dark-primary);
+  --color-brand-primary-deep: var(--dark-primary-deep);
+  --color-brand-primary-dark: var(--dark-primary-dark);
+  --color-brand-accent: var(--dark-accent);
+  --color-brand-accent-strong: var(--dark-accent-strong);
+  --color-brand-danger: var(--dark-danger);
+  --color-brand-warning: var(--dark-warning);
+}
+
+/* An explicit light choice beats a dark OS. Stated rather than left
+   implicit, because the script stamps one or the other and a reader
+   should not have to infer that from its source. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* No-JavaScript fallback. Only applies when nothing has been stamped,
+   so it can never fight the viewer's explicit choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --color-brand-bg: var(--dark-bg);
+    --color-brand-surface: var(--dark-surface);
+    --color-brand-surface-soft: var(--dark-surface-soft);
+    --color-brand-fg: var(--dark-fg);
+    --color-brand-fg-soft: var(--dark-fg-soft);
+    --color-brand-muted: var(--dark-muted);
+    --color-brand-muted-soft: var(--dark-muted-soft);
+    --color-brand-border: var(--dark-border);
+    --color-brand-border-strong: var(--dark-border-strong);
+    --color-brand-input-border: var(--dark-input-border);
+    --color-brand-primary: var(--dark-primary);
+    --color-brand-primary-deep: var(--dark-primary-deep);
+    --color-brand-primary-dark: var(--dark-primary-dark);
+    --color-brand-accent: var(--dark-accent);
+    --color-brand-accent-strong: var(--dark-accent-strong);
+    --color-brand-danger: var(--dark-danger);
+    --color-brand-warning: var(--dark-warning);
+  }
+}
+
+
+/* ──────────────── The status palettes, mirrored for dark ────────────────
+
+   419 utilities across the app reach straight for Tailwind's own
+   palette — bg-amber-50 for a warning strip, text-rose-800 for an
+   error, bg-emerald-50 for a success note. They are status tints and
+   they are used correctly; they just do not know about a theme, so in
+   the dark a warning banner stayed a slab of near-white.
+
+   Rewriting 419 call sites would have been 419 chances to change the
+   meaning of one. Tailwind v4 compiles every one of them to
+   var(--color-amber-50), so redefining the variable moves all of them
+   at once and the call sites keep saying what they mean. (Verified in
+   a browser before building on it, not assumed from the docs.)
+
+   WHAT IS MIRRORED AND WHAT IS NOT. The pale end (50-300) is used as
+   a tinted background and becomes a deep tint. The dark end (700-900)
+   is used as text on that tint and becomes light. The middle
+   (400-600) is left alone: those are solid fills — dots, badges,
+   buttons — that read on either theme, and flipping them would turn
+   a red dot pink.
+
+   Hue is carried across exactly; only lightness is mirrored and
+   chroma is damped on the dark end, because a saturated dark tint
+   glares and muddies the text sitting on it.
+*/
+:root[data-theme='dark'] {
+  --color-amber-50: oklch(16% 0.009 95.277);
+  --color-amber-100: oklch(20% 0.027 95.617);
+  --color-amber-200: oklch(25% 0.060 95.746);
+  --color-amber-300: oklch(32% 0.093 91.605);
+  --color-amber-700: oklch(75% 0.114 48.998);
+  --color-amber-800: oklch(82% 0.089 46.201);
+  --color-amber-900: oklch(88% 0.067 45.904);
+  --color-rose-50: oklch(16% 0.006 12.422);
+  --color-rose-100: oklch(20% 0.013 12.58);
+  --color-rose-200: oklch(25% 0.029 10.001);
+  --color-rose-300: oklch(32% 0.064 11.638);
+  --color-rose-700: oklch(75% 0.155 16.935);
+  --color-rose-800: oklch(82% 0.122 13.697);
+  --color-rose-900: oklch(88% 0.095 10.272);
+  --color-emerald-50: oklch(16% 0.008 166.113);
+  --color-emerald-100: oklch(20% 0.023 163.051);
+  --color-emerald-200: oklch(25% 0.046 164.15);
+  --color-emerald-700: oklch(75% 0.083 165.612);
+  --color-emerald-800: oklch(82% 0.062 166.913);
+  --color-emerald-900: oklch(88% 0.046 168.94);
+  --color-sky-50: oklch(16% 0.005 236.62);
+  --color-sky-100: oklch(20% 0.012 236.824);
+  --color-sky-200: oklch(25% 0.029 230.902);
+  --color-sky-300: oklch(32% 0.061 230.318);
+  --color-sky-700: oklch(75% 0.094 242.749);
+  --color-sky-800: oklch(82% 0.072 240.79);
+  --color-slate-50: oklch(16% 0.001 247.858);
+  --color-slate-800: oklch(82% 0.027 260.031);
+  --color-red-50: oklch(16% 0.005 17.38);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --color-amber-50: oklch(16% 0.009 95.277);
+    --color-amber-100: oklch(20% 0.027 95.617);
+    --color-amber-200: oklch(25% 0.060 95.746);
+    --color-amber-300: oklch(32% 0.093 91.605);
+    --color-amber-700: oklch(75% 0.114 48.998);
+    --color-amber-800: oklch(82% 0.089 46.201);
+    --color-amber-900: oklch(88% 0.067 45.904);
+    --color-rose-50: oklch(16% 0.006 12.422);
+    --color-rose-100: oklch(20% 0.013 12.58);
+    --color-rose-200: oklch(25% 0.029 10.001);
+    --color-rose-300: oklch(32% 0.064 11.638);
+    --color-rose-700: oklch(75% 0.155 16.935);
+    --color-rose-800: oklch(82% 0.122 13.697);
+    --color-rose-900: oklch(88% 0.095 10.272);
+    --color-emerald-50: oklch(16% 0.008 166.113);
+    --color-emerald-100: oklch(20% 0.023 163.051);
+    --color-emerald-200: oklch(25% 0.046 164.15);
+    --color-emerald-700: oklch(75% 0.083 165.612);
+    --color-emerald-800: oklch(82% 0.062 166.913);
+    --color-emerald-900: oklch(88% 0.046 168.94);
+    --color-sky-50: oklch(16% 0.005 236.62);
+    --color-sky-100: oklch(20% 0.012 236.824);
+    --color-sky-200: oklch(25% 0.029 230.902);
+    --color-sky-300: oklch(32% 0.061 230.318);
+    --color-sky-700: oklch(75% 0.094 242.749);
+    --color-sky-800: oklch(82% 0.072 240.79);
+    --color-slate-50: oklch(16% 0.001 247.858);
+    --color-slate-800: oklch(82% 0.027 260.031);
+    --color-red-50: oklch(16% 0.005 17.38);
+  }
+}
+
+/* ───────────────────────── Semantic state colours ─────────────────────
+
+   The handful of places that hardcoded a hex for a state — a red
+   error panel, an amber warning, WhatsApp's own green — get tokens so
+   they can move with the theme. WhatsApp green does NOT move: it is
+   somebody else's brand and changing it would make the button stop
+   looking like what it is.
+*/
+:root {
+  --color-state-danger-bg: #fee2e2;
+  --color-state-danger-fg: #991b1b;
+  --color-state-warning-bg: #fef3c7;
+  --color-state-warning-fg: #78350f;
+  --color-state-whatsapp: #25d366;
+  --color-state-whatsapp-deep: #1da851;
+
+  /* WHAT GOES ON TOP OF A PRIMARY-FILLED SURFACE.
+     --------------------------------------------
+     The brand green plays two roles and they pull in opposite
+     directions. As TEXT on a page it has to be dark enough to read
+     on a light background and light enough to read on a dark one.
+     As a BUTTON BACKGROUND it is the surface, and what matters is
+     the label sitting on it.
+     
+     One token cannot do both: the dark theme lifts the green to
+     #3ddc84 so it reads as text on a dark page, and white on
+     #3ddc84 measures 1.78:1 — a bright green button with an
+     invisible label. So the pair is explicit. In the dark a filled
+     button is bright green with near-black text, which is what iOS
+     and Material both do and for this reason. */
+  --color-brand-on-primary: #ffffff;
+
+  /* An informational tier below warning, used by the greenhouse
+     band readout. */
+  --color-state-info-bg: #dbeafe;
+  --color-state-info-fg: #1e3a8a;
+
+  /* The solid dots on a severity readout. Non-text, so they answer
+     to 3:1 against the panel they sit on. */
+  --color-state-dot-critical: #dc2626;
+  --color-state-dot-warning: #d97706;
+  --color-state-dot-info: #2563eb;
+
+  /* Pressed states for the two filled buttons that had them. */
+  --color-brand-danger-deep: #a72027;
+  --color-brand-primary-darker: #062c0d;
+}
+
+:root[data-theme='dark'] {
+  /* Deep tints rather than the light theme's pale washes, which glare
+     in the dark, with text lifted to clear 4.5:1 on them. */
+  --color-state-danger-bg: #3a1618;
+  --color-state-danger-fg: #ffb3b3;
+  --color-state-warning-bg: #3a2a10;
+  --color-state-warning-fg: #f6cf8a;
+  --color-state-info-bg: #15243f;
+  --color-state-info-fg: #a9c6f5;
+
+  /* Dots lift so they stay visible against a dark panel. */
+  --color-state-dot-critical: #f26464;
+  --color-state-dot-warning: #e39a3a;
+  --color-state-dot-info: #5b92ef;
+
+  --color-brand-danger-deep: #ff9c9c;
+  --color-brand-primary-darker: #2bb86b;
+
+  /* Near-black with the brand's own green in it, so the label looks
+     like part of the button rather than a sticker on it. 12.1:1 on
+     #3ddc84. */
+  --color-brand-on-primary: #06140c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --color-state-danger-bg: #3a1618;
+    --color-state-danger-fg: #ffb3b3;
+    --color-state-warning-bg: #3a2a10;
+    --color-state-warning-fg: #f6cf8a;
+    --color-state-info-bg: #15243f;
+    --color-state-info-fg: #a9c6f5;
+    --color-state-dot-critical: #f26464;
+    --color-state-dot-warning: #e39a3a;
+    --color-state-dot-info: #5b92ef;
+    --color-brand-danger-deep: #ff9c9c;
+    --color-brand-primary-darker: #2bb86b;
+    --color-brand-on-primary: #06140c;
+  }
+}

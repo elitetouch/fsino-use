@@ -49,8 +49,8 @@ export function SetupStepper({
             <div
               className={cn(
                 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors',
-                status === 'done' && 'bg-[var(--color-brand-primary)] text-white',
-                status === 'current' && 'bg-[var(--color-brand-primary)] text-white ring-4 ring-[var(--color-brand-primary)]/15',
+                status === 'done' && 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]',
+                status === 'current' && 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)] ring-4 ring-[var(--color-brand-primary)]/15',
                 status === 'todo' && 'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]',
               )}
               aria-current={status === 'current' ? 'step' : undefined}

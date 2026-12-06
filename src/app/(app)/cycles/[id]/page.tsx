@@ -111,13 +111,13 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
           to an invisible sliver of white space. `rounded-xl` alone
           still clips the background fill via border-radius — we only
           lose decorative-overflow clipping, of which there is none. */}
-      <section className="rounded-xl bg-[var(--color-brand-primary-dark)] text-white shadow-[0_10px_30px_-15px_rgba(15,80,30,0.40)]">
+      <section className="rounded-xl bg-[var(--color-brand-primary-dark)] text-[var(--color-brand-on-primary)] shadow-[0_10px_30px_-15px_rgba(15,80,30,0.40)]">
         <div className="px-4 py-3 sm:px-5">
           <div className="flex items-center justify-between gap-3">
             <Link
               href="/cycles"
               aria-label="All cycles"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-white/10 hover:bg-white/15"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[var(--color-brand-surface)]/10 hover:bg-[var(--color-brand-surface)]/15"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
@@ -145,7 +145,7 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
                   className={cn(
                     'rounded-[5px] px-3 py-1.5 text-[0.71875rem] font-semibold transition-colors',
                     tab === t.key
-                      ? 'bg-white text-[var(--color-brand-primary-dark)]'
+                      ? 'bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-dark)]'
                       : 'text-white/85 hover:text-white',
                   )}
                 >
@@ -191,7 +191,7 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
       {cycle && !cycle.archivedAt && cycle.writeWindow?.state !== 'locked' && (
         <Gate perm="flocks.records.create">
           <div
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-brand-border)] bg-white/95 px-4 py-3 backdrop-blur-lg sm:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]/95 px-4 py-3 backdrop-blur-lg sm:hidden"
             style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
           >
             <Button asChild size="block" className="h-12">
@@ -248,7 +248,7 @@ function ResultsTab({
   return (
     <>
       {/* Cycle meta row */}
-      <article className="flex flex-col gap-3 rounded-xl border border-[var(--color-brand-border)] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <article className="flex flex-col gap-3 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3 min-w-0">
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
             <Calendar className="h-4 w-4" strokeWidth={2.2} />
@@ -354,7 +354,7 @@ function ResultsTab({
           whole point: a refusal with no way out just stops the farm
           logging instead of paying. */}
       {!isArchived && !isLocked && (
-      <section className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-4">
+      <section className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-4">
         <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">Add today&rsquo;s record</p>
@@ -379,7 +379,7 @@ function ResultsTab({
 
 function PlaceholderTab({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-10 text-center">
+    <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-10 text-center">
       <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">{title}: coming soon</p>
       <p className="mx-auto mt-1 max-w-md text-[0.75rem] text-[var(--color-brand-muted)]">{body}</p>
     </div>
@@ -390,7 +390,7 @@ function CardSkeleton() {
   return (
     <div className="grid gap-3 lg:grid-cols-2">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="h-40 animate-pulse rounded-xl bg-white" />
+        <div key={i} className="h-40 animate-pulse rounded-xl bg-[var(--color-brand-surface)]" />
       ))}
     </div>
   );
@@ -456,7 +456,7 @@ function CloseOutSheet({
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
       <div aria-hidden className="animate-fade-in absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col sheet-clip rounded-t-2xl bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[560px] sm:rounded-2xl">
+      <div className="animate-fade-up relative z-10 flex max-h-[92vh] w-full flex-col sheet-clip rounded-t-2xl bg-[var(--color-brand-surface)] shadow-[0_30px_80px_-30px_rgba(15,80,30,0.30)] sm:max-w-[560px] sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-5 py-4">
           <div className="flex items-center gap-2">
             <span className={cn(
@@ -525,7 +525,7 @@ function CloseOutSheet({
                       'rounded-xl border-2 px-3 py-2.5 text-left text-[0.78125rem] font-semibold transition-all',
                       reason === r.value
                         ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-accent)]/40 text-[var(--color-brand-primary-deep)]'
-                        : 'border-[var(--color-brand-input-border)] bg-white text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]/40',
+                        : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]/40',
                     )}
                   >
                     {r.label}
@@ -547,12 +547,12 @@ function CloseOutSheet({
               placeholder={isComplete
                 ? 'Anything worth remembering about this cycle?'
                 : 'Add the specifics: dates, symptoms, decisions.'}
-              className="w-full rounded-xl border border-[var(--color-brand-input-border)] bg-white px-3 py-2 text-[0.8125rem] text-[var(--color-brand-fg)] outline-none placeholder:text-[var(--color-brand-muted-soft)] focus:border-[var(--color-brand-primary)]"
+              className="w-full rounded-xl border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 py-2 text-[0.8125rem] text-[var(--color-brand-fg)] outline-none placeholder:text-[var(--color-brand-muted-soft)] focus:border-[var(--color-brand-primary)]"
             />
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-[var(--color-brand-border)] bg-white px-5 py-4">
+        <div className="flex items-center justify-end gap-2 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-5 py-4">
           <Button variant="outline" size="sm" className="h-10" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
@@ -560,7 +560,7 @@ function CloseOutSheet({
             size="sm"
             className={cn(
               'h-10',
-              !isComplete && 'bg-[var(--color-brand-danger)] hover:bg-[#a72027]',
+              !isComplete && 'bg-[var(--color-brand-danger)] hover:bg-[var(--color-brand-danger-deep)]',
             )}
             disabled={!canSubmit}
             onClick={submit}
@@ -580,7 +580,7 @@ function CloseOutSheet({
 
 function NotFound() {
   return (
-    <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-10 text-center">
+    <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-10 text-center">
       <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">Cycle not found</p>
       <p className="mt-1 text-[0.75rem] text-[var(--color-brand-muted)]">
         It may have been archived. Pick another cycle.

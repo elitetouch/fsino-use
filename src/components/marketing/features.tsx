@@ -35,7 +35,7 @@ const FEATURES = [
 
 export function Features() {
   return (
-    <section id="features" className="relative overflow-hidden bg-white">
+    <section id="features" className="relative overflow-hidden bg-[var(--color-brand-surface)]">
       <div
         className="mx-auto px-6 py-20 sm:px-8 md:py-28 lg:px-12 lg:py-32"
         style={{ maxWidth: 'var(--container-page)' }}

@@ -38,7 +38,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        'group relative overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white p-4 transition-all duration-200 hover:border-[var(--color-brand-primary)]/40 hover:shadow-[0_8px_24px_-12px_rgba(15,80,30,0.12)]',
+        'group relative overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 transition-all duration-200 hover:border-[var(--color-brand-primary)]/40 hover:shadow-[0_8px_24px_-12px_rgba(15,80,30,0.12)]',
         className,
       )}
     >

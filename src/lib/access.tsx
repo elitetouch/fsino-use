@@ -356,7 +356,7 @@ export function AccessGuard({ perm, anyOf, ownerOnly, rule, children }: AccessGu
   if (p.unknown) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center p-6">
-        <div className="max-w-sm rounded-2xl bg-white p-6 text-center shadow-sm">
+        <div className="max-w-sm rounded-2xl bg-[var(--color-brand-surface)] p-6 text-center shadow-sm">
           <p className="text-base font-bold text-[var(--color-brand-fg)]">
             Can&rsquo;t load this page offline yet
           </p>
@@ -368,7 +368,7 @@ export function AccessGuard({ perm, anyOf, ownerOnly, rule, children }: AccessGu
           <button
             type="button"
             onClick={() => router.refresh()}
-            className="mt-4 rounded-full bg-[var(--color-brand-primary)] px-4 py-2 text-sm font-semibold text-white"
+            className="mt-4 rounded-full bg-[var(--color-brand-primary)] px-4 py-2 text-sm font-semibold text-[var(--color-brand-on-primary)]"
           >
             Try again
           </button>
@@ -416,7 +416,7 @@ export function AccessGuard({ perm, anyOf, ownerOnly, rule, children }: AccessGu
 function NotAuthorisedPanel({ role }: { role: FarmRole | null }) {
   return (
     <div className="mx-auto max-w-[520px] py-10">
-      <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-8 text-center shadow-[0_8px_30px_-12px_rgba(15,80,30,0.10)]">
+      <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-8 text-center shadow-[0_8px_30px_-12px_rgba(15,80,30,0.10)]">
         <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
           <ShieldOff className="h-5 w-5" />
         </span>

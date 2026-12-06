@@ -158,7 +158,7 @@ export default function BatchesPage() {
       {batches.isLoading ? (
         <div className="h-40 animate-pulse rounded-2xl bg-[var(--color-brand-surface-soft)]" />
       ) : list.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-white p-10 text-center">
+        <div className="rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-10 text-center">
           <Package className="mx-auto h-8 w-8 text-[var(--color-brand-muted)]" />
           <p className="mt-3 text-[15px] font-bold">Nothing recorded yet</p>
           <p className="mx-auto mt-1 max-w-sm text-[13px] text-[var(--color-brand-muted)]">
@@ -188,7 +188,7 @@ function Shell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-[15px] font-bold">{title}</h2>
         <button
@@ -218,7 +218,7 @@ function Stat({
   return (
     <div
       className={cn(
-        'rounded-2xl border bg-white p-4',
+        'rounded-2xl border bg-[var(--color-brand-surface)] p-4',
         tone === 'warn' ? 'border-amber-300' : 'border-[var(--color-brand-border)]',
       )}
     >
@@ -248,7 +248,7 @@ function BatchRow({ batch, onChanged }: { batch: ColdChainBatchDto; onChanged: (
   const expiringSoon = batch.days_to_expiry !== null && batch.days_to_expiry <= 14;
 
   return (
-    <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-4">
+    <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[14.5px] font-bold text-[var(--color-brand-fg)]">{batch.label}</p>
@@ -459,7 +459,7 @@ function AddBatch({
   }
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-[15px] font-bold">Add stock</h2>
         <button onClick={onClose} aria-label="Close" className="rounded p-1 hover:bg-[var(--color-brand-surface-soft)]">
@@ -478,7 +478,7 @@ function AddBatch({
           <select
             value={penId}
             onChange={(e) => setPenId(e.target.value)}
-            className="h-11 w-full rounded-xl border border-[var(--color-brand-input-border)] bg-white px-3 text-[14px]"
+            className="h-11 w-full rounded-xl border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 text-[14px]"
           >
             {penId === '' && <option value="">Choose a room…</option>}
             {rooms.map((r) => (
@@ -519,7 +519,7 @@ function AddBatch({
             <select
               value={unitChoice}
               onChange={(e) => setUnitChoice(e.target.value)}
-              className="h-11 w-full rounded-xl border border-[var(--color-brand-input-border)] bg-white px-3 text-[14px]"
+              className="h-11 w-full rounded-xl border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 text-[14px]"
             >
               <option value="">Choose…</option>
               {unitOptions.map((u) => (
@@ -598,7 +598,7 @@ function AddBatch({
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
-                className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-white px-2 text-[0.8125rem] sm:w-[9.5rem]"
+                className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.8125rem] sm:w-[9.5rem]"
               >
                 {CURRENCIES.map((c) => (
                   <option key={c.code} value={c.code}>

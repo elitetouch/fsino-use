@@ -40,7 +40,7 @@ export function FlockCard({ flock, className }: { flock: FlockDto; className?: s
       // /flocks opened a 404.
       href={`/cycles/${flock.id}`}
       className={cn(
-        'group block overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--color-brand-primary)]/40 hover:shadow-[0_20px_50px_-25px_rgba(15,80,30,0.20)]',
+        'group block overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--color-brand-primary)]/40 hover:shadow-[0_20px_50px_-25px_rgba(15,80,30,0.20)]',
         className,
       )}
     >

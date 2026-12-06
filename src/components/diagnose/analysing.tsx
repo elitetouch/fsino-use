@@ -41,7 +41,7 @@ export function Analysing({ preview }: { preview: string }) {
   }, []);
 
   return (
-    <div className="rounded-xl border border-[var(--color-brand-border)] bg-white p-5">
+    <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
       <div className="flex flex-col items-center text-center">
         {/* The farmer's own photo, so it is obvious WHICH image is being
             examined — and it gives the eye something to rest on that is
@@ -71,7 +71,7 @@ export function Analysing({ preview }: { preview: string }) {
                 className={[
                   'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full',
                   done
-                    ? 'bg-[var(--color-brand-primary)] text-white'
+                    ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
                     : active
                       ? 'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]'
                       : 'bg-[var(--color-brand-surface-soft)] text-[var(--color-brand-muted-soft)]',

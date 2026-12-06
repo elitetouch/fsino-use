@@ -139,7 +139,7 @@ function Current({ room }: { room: ColdRoomDto }) {
 
   return (
     <div className="grid gap-4 sm:grid-cols-3">
-      <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5">
+      <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-brand-muted)]">
           Now
         </p>
@@ -158,7 +158,7 @@ function Current({ room }: { room: ColdRoomDto }) {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5">
+      <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-brand-muted)]">
           Band
         </p>
@@ -184,7 +184,7 @@ function Current({ room }: { room: ColdRoomDto }) {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5">
+      <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-brand-muted)]">
           Inside
         </p>
@@ -244,7 +244,7 @@ function BandEditor({
   const chosen = presets.find((p) => p.key === preset);
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
       <h2 className="text-[15px] font-bold">What is stored in this room?</h2>
       <p className="mt-1 text-[12.5px] text-[var(--color-brand-muted)]">
         Pick what is inside and the right temperature band is applied. Getting this wrong is how

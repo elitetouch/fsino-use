@@ -156,7 +156,7 @@ function IdentityBlock({ user, farms }: { user: AppUserDto; farms: FarmDto[] }) 
   // class of bug — the avatar takes one row, every text element takes
   // a row of its own with full breakpoint width.
   return (
-    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 sm:p-6">
+    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-6">
       <div className="flex flex-col items-center gap-3 text-center">
         <div className="relative shrink-0">
           <Avatar src={user.photoUrl ?? null} name={user.name} size={88} sizeSm={104} />
@@ -165,7 +165,7 @@ function IdentityBlock({ user, farms }: { user: AppUserDto; farms: FarmDto[] }) 
             onClick={onPick}
             disabled={upload.isPending}
             className={cn(
-              'absolute -bottom-1 -right-1 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[var(--color-brand-primary)] text-white shadow-md transition hover:bg-[var(--color-brand-primary-deep)]',
+              'absolute -bottom-1 -right-1 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-[var(--color-brand-surface)] bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)] shadow-md transition hover:bg-[var(--color-brand-primary-deep)]',
               upload.isPending && 'opacity-60',
             )}
             aria-label="Upload photo"
@@ -271,7 +271,7 @@ function Avatar({
     .join('') || 'F';
   return (
     <div
-      className="flex h-[var(--avatar-size)] w-[var(--avatar-size)] items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[var(--color-brand-primary)] to-[var(--color-brand-primary-deep)] text-white shadow-[0_8px_24px_-12px_rgba(15,80,30,0.30)] sm:h-[var(--avatar-size-sm)] sm:w-[var(--avatar-size-sm)]"
+      className="flex h-[var(--avatar-size)] w-[var(--avatar-size)] items-center justify-center rounded-full border-2 border-[var(--color-brand-surface)] bg-gradient-to-br from-[var(--color-brand-primary)] to-[var(--color-brand-primary-deep)] text-white shadow-[0_8px_24px_-12px_rgba(15,80,30,0.30)] sm:h-[var(--avatar-size-sm)] sm:w-[var(--avatar-size-sm)]"
       style={fontStyle}
     >
       <span className="font-bold tracking-tight">{initials}</span>
@@ -336,7 +336,7 @@ function ContactBlock({ user }: { user: AppUserDto }) {
 
   if (editing) {
     return (
-      <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 sm:p-5">
+      <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Personal details</h2>
         </div>
@@ -426,7 +426,7 @@ function ContactBlock({ user }: { user: AppUserDto }) {
   }
 
   return (
-    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 sm:p-5">
+    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="mb-4 flex items-center justify-between gap-2">
         <h2 className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Personal details</h2>
         <Button variant="outline" size="sm" className="h-8 shrink-0 text-[0.71875rem]" onClick={() => setEditing(true)}>
@@ -468,7 +468,7 @@ function DetailRow({
   return (
     <div className="w-full min-w-0 overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)]/40 px-3 py-2.5">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[var(--color-brand-primary-deep)]">
+        <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)]">
           <Icon className="h-4 w-4" strokeWidth={2.2} />
         </span>
         <div className="min-w-0 flex-1">
@@ -500,7 +500,7 @@ function DetailRow({
 
 function FarmsBlock({ farms, loading }: { farms: FarmDto[]; loading: boolean }) {
   return (
-    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 sm:p-5">
+    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Your farms</h2>
         <Link
@@ -527,9 +527,9 @@ function FarmsBlock({ farms, loading }: { farms: FarmDto[]; loading: boolean }) 
             <li key={f.id}>
               <Link
                 href={`/farms/${f.id}`}
-                className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)]/40 px-3 py-2.5 hover:border-[var(--color-brand-primary)]/40 hover:bg-white"
+                className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)]/40 px-3 py-2.5 hover:border-[var(--color-brand-primary)]/40 hover:bg-[var(--color-brand-surface)]"
               >
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white text-[var(--color-brand-primary-deep)]">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)]">
                   {f.logoUrl ? (
                     <img src={f.logoUrl} alt="" className="h-9 w-9 rounded-lg object-cover" />
                   ) : (
@@ -571,10 +571,10 @@ function FarmsBlock({ farms, loading }: { farms: FarmDto[]; loading: boolean }) 
 function SkeletonStack() {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="h-72 animate-pulse rounded-2xl bg-white" />
+      <div className="h-72 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
       <div className="space-y-4">
-        <div className="h-56 animate-pulse rounded-2xl bg-white" />
-        <div className="h-40 animate-pulse rounded-2xl bg-white" />
+        <div className="h-56 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
+        <div className="h-40 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
       </div>
     </div>
   );
@@ -582,7 +582,7 @@ function SkeletonStack() {
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-10 text-center">
+    <div className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-10 text-center">
       <ImageIcon className="mx-auto h-6 w-6 text-[var(--color-brand-muted)]" />
       <p className="mt-3 text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
         Could not load your profile

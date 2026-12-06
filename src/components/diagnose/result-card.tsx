@@ -77,7 +77,7 @@ export function ResultCard({
             ? 'border-[var(--color-brand-primary)]/30 bg-[var(--color-brand-accent)]/40'
             : critical
               ? 'border-[var(--color-brand-danger)]/40 bg-[var(--color-brand-danger)]/[0.06]'
-              : 'border-[var(--color-brand-border)] bg-white',
+              : 'border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]',
         ].join(' ')}
       >
         <div className="flex items-start gap-3">
@@ -85,7 +85,7 @@ export function ResultCard({
             className={[
               'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl',
               healthy
-                ? 'bg-[var(--color-brand-primary)] text-white'
+                ? 'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]'
                 : critical
                   ? 'bg-[var(--color-brand-danger)] text-white'
                   : 'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]',
@@ -130,7 +130,7 @@ export function ResultCard({
       <div className="space-y-4">
         {/* ---- What to do ---- */}
         {!healthy && (info.treatment || info.next_action || info.dosage) && (
-        <section className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+        <section className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
           <h3 className="text-[0.6875rem] font-bold uppercase tracking-wide text-[var(--color-brand-muted)]">
             {framing.headline}
           </h3>
@@ -156,7 +156,7 @@ export function ResultCard({
            available. Gating the whole thing on `symptoms` would hide a
            full reference gallery because one CSV cell was blank. */}
       {(info.symptoms || (result.referenceImages ?? []).length > 0) && (
-        <section className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+        <section className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
           <h3 className="text-[0.6875rem] font-bold uppercase tracking-wide text-[var(--color-brand-muted)]">
             Does this match what you are seeing?
           </h3>
@@ -231,7 +231,7 @@ function WhatItLookedAt({ image }: { image: string }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="rounded-xl border border-[var(--color-brand-border)] bg-white">
+    <section className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -361,7 +361,7 @@ function AddToReport({ diagnosisId, initial }: { diagnosisId: string; initial: b
   });
 
   return (
-    <section className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+    <section className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
       <div className="flex items-start gap-2.5">
         <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-brand-muted)]" />
         <div className="min-w-0 flex-1">
@@ -407,7 +407,7 @@ function RefusalCard({ result, onRetake }: { result: DiagnosisDto; onRetake: () 
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-[var(--color-brand-border)] bg-white p-5">
+      <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
         <div className="flex items-start gap-3">
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-surface-soft)] text-[var(--color-brand-muted)]">
             <Camera className="h-5 w-5" />

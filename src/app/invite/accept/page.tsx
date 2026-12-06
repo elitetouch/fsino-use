@@ -116,7 +116,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <Link href="/" className="inline-flex items-center justify-center">
           <Logo size={180} />
         </Link>
-        <div className="mt-6 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white shadow-[0_30px_80px_-30px_rgba(15,80,30,0.18)]">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] shadow-[0_30px_80px_-30px_rgba(15,80,30,0.18)]">
           {children}
         </div>
         <p className="mt-4 text-center text-[0.6875rem] text-[var(--color-brand-muted)]">

@@ -33,7 +33,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <Link
           href="/"
           aria-label="Back to home"
-          className="-ml-1 inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-[var(--color-brand-fg-soft)] transition-colors hover:bg-white"
+          className="-ml-1 inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-[var(--color-brand-fg-soft)] transition-colors hover:bg-[var(--color-brand-surface)]"
         >
           <ArrowLeft className="h-4 w-4" />
           <span className="hidden sm:inline">Back</span>
@@ -55,7 +55,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <Logo height={128} className="hidden lg:block" />
           </Link>
 
-          <div className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5 shadow-[0_24px_60px_-30px_rgba(15,80,30,0.15)] sm:p-7">
+          <div className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5 shadow-[0_24px_60px_-30px_rgba(15,80,30,0.15)] sm:p-7">
             {children}
           </div>
         </div>

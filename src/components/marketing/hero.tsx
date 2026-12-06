@@ -106,13 +106,13 @@ function FlockPreviewCard() {
       {/* Floating chip behind the card */}
       <div
         aria-hidden
-        className="animate-float absolute -left-6 -top-6 hidden rounded-2xl border border-[var(--color-brand-border)] bg-white px-4 py-3 shadow-[0_10px_30px_-15px_rgba(15,80,30,0.25)] md:block"
+        className="animate-float absolute -left-6 -top-6 hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 py-3 shadow-[0_10px_30px_-15px_rgba(15,80,30,0.25)] md:block"
       >
         <p className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">Today</p>
         <p className="mt-1 text-base font-bold text-[var(--color-brand-fg)]">2 vaccines due</p>
       </div>
 
-      <div className="relative rounded-[28px] border border-[var(--color-brand-border)] bg-white p-6 shadow-[0_30px_80px_-30px_rgba(15,80,30,0.25)] sm:p-7">
+      <div className="relative rounded-[28px] border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-6 shadow-[0_30px_80px_-30px_rgba(15,80,30,0.25)] sm:p-7">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -162,14 +162,14 @@ function FlockPreviewCard() {
         </div>
 
         {/* Cost line */}
-        <div className="mt-5 flex items-center justify-between rounded-2xl bg-[var(--color-brand-primary-dark)] px-4 py-3 text-white">
+        <div className="mt-5 flex items-center justify-between rounded-2xl bg-[var(--color-brand-primary-dark)] px-4 py-3 text-[var(--color-brand-on-primary)]">
           <div>
             <p className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-white/60">
               Cost / bird so far
             </p>
             <p className="mt-0.5 text-lg font-bold">₦ 1,840</p>
           </div>
-          <span className="rounded-full bg-white/15 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-wider text-white">
+          <span className="rounded-full bg-[var(--color-brand-surface)]/15 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-wider text-white">
             ↓ 6% vs last
           </span>
         </div>
@@ -178,7 +178,7 @@ function FlockPreviewCard() {
       {/* Floating chip in front */}
       <div
         aria-hidden
-        className="animate-float [animation-delay:1.5s] absolute -bottom-5 -right-3 hidden rounded-2xl border border-[var(--color-brand-border)] bg-white px-4 py-3 shadow-[0_10px_30px_-15px_rgba(15,80,30,0.25)] md:block"
+        className="animate-float [animation-delay:1.5s] absolute -bottom-5 -right-3 hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 py-3 shadow-[0_10px_30px_-15px_rgba(15,80,30,0.25)] md:block"
       >
         <p className="text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">FCR</p>
         <p className="mt-1 text-base font-bold text-[var(--color-brand-fg)]">1.68</p>

@@ -29,7 +29,7 @@ export function MenuList({ groups }: { groups: MenuGroup[] }) {
           <p className="mb-1.5 px-1 text-[0.8125rem] font-semibold tracking-tight text-[var(--color-brand-primary-deep)]">
             {g.heading}
           </p>
-          <ul className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+          <ul className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
             {g.items.map((item, i) => (
               <li key={item.href} className={cn(i > 0 && 'border-t border-[var(--color-brand-border)]')}>
                 <Link

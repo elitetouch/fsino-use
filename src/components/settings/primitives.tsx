@@ -69,7 +69,7 @@ export function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white">
+    <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <header className="border-b border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)] px-4 py-3">
         <h2 className="text-[0.8125rem] font-bold tracking-tight text-[var(--color-brand-fg)]">{title}</h2>
         {hint && (
@@ -170,7 +170,7 @@ export function Switch({
     >
       <span
         className={cn(
-          'inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform',
+          'inline-block h-5 w-5 transform rounded-full bg-[var(--color-brand-surface)] shadow-sm transition-transform',
           checked ? 'translate-x-[22px]' : 'translate-x-0.5',
         )}
       />
@@ -218,7 +218,7 @@ export function PresetTiles({
               'flex items-center gap-2 rounded-xl border-2 px-3 py-3 text-left transition-all',
               active
                 ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-accent)]/45'
-                : 'border-[var(--color-brand-input-border)] bg-white hover:border-[var(--color-brand-primary)]/40',
+                : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] hover:border-[var(--color-brand-primary)]/40',
               !clickable && 'cursor-not-allowed opacity-60 hover:border-[var(--color-brand-input-border)]',
             )}
           >
@@ -289,7 +289,7 @@ export function MenuRow({
 
 export function SectionSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white">
+    <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <header className="border-b border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)] px-4 py-3">
         <div className="h-3 w-32 animate-pulse rounded bg-[var(--color-brand-border)]" />
       </header>

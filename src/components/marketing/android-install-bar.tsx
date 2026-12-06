@@ -74,7 +74,7 @@ export function AndroidInstallBar() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-[60] border-t border-black/10 bg-white/95 backdrop-blur-lg"
+      className="fixed inset-x-0 bottom-0 z-[60] border-t border-black/10 bg-[var(--color-brand-surface)]/95 backdrop-blur-lg"
       // Clears the phone's home indicator / gesture bar.
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       role="region"
@@ -97,7 +97,7 @@ export function AndroidInstallBar() {
           href={PLAY_STORE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 rounded-full bg-[var(--color-brand-primary-deep)] px-5 py-2.5 text-[13.5px] font-bold text-white active:scale-[0.98]"
+          className="shrink-0 rounded-full bg-[var(--color-brand-primary-deep)] px-5 py-2.5 text-[13.5px] font-bold text-[var(--color-brand-on-primary)] active:scale-[0.98]"
         >
           Install
         </a>

@@ -455,7 +455,7 @@ function SoldAmountField({
         </span>
       </div>
       <div className={cn(
-        'flex h-11 items-center gap-2 rounded-lg border border-[var(--color-brand-input-border)] bg-white px-3',
+        'flex h-11 items-center gap-2 rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3',
         FOCUS_WRAPPER,
       )}>
         <span className="shrink-0 text-[0.8125rem] font-semibold text-[var(--color-brand-muted)]">₦</span>
@@ -500,7 +500,7 @@ function CountField({
         <span className="text-[0.6875rem] text-[var(--color-brand-muted)]">{desc}</span>
       </div>
       <div className={cn(
-        'flex h-11 items-center gap-2 rounded-lg border border-[var(--color-brand-input-border)] bg-white px-3',
+        'flex h-11 items-center gap-2 rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3',
         FOCUS_WRAPPER,
       )}>
         <input
@@ -643,7 +643,7 @@ function BirdCountEditView({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl border border-[var(--color-brand-border)] bg-white">
+      <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
         <div className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-4 py-2.5">
           <p className="text-[0.75rem] font-bold uppercase tracking-wider text-[var(--color-brand-muted-soft)]">
             Logged for this day
@@ -777,7 +777,7 @@ function CountInput({
         value={value}
         onChange={(e) => onChange(e.target.value.replace(/[^\d]/g, ''))}
         inputMode="numeric"
-        className="w-24 rounded-md border border-[var(--color-brand-input-border)] bg-white px-3 py-1.5 text-right text-[0.84375rem] font-semibold tabular-nums focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+        className="w-24 rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 py-1.5 text-right text-[0.84375rem] font-semibold tabular-nums focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
       />
     </div>
   );
@@ -828,7 +828,7 @@ function AmountInput({
           onChange={(e) => onChange(e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'))}
           inputMode="decimal"
           placeholder="0"
-          className="w-32 rounded-md border border-[var(--color-brand-input-border)] bg-white px-3 py-1.5 text-right text-[0.84375rem] font-semibold tabular-nums focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+          className="w-32 rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 py-1.5 text-right text-[0.84375rem] font-semibold tabular-nums focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
         />
       </div>
       {perBird !== null && (

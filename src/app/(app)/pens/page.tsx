@@ -54,7 +54,7 @@ function PenCard({ pen }: { pen: PenDto }) {
   return (
     <Link
       href={`/pens/${pen.id}`}
-      className="group block overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--color-brand-primary)]/40 hover:shadow-[0_20px_50px_-25px_rgba(15,80,30,0.20)]"
+      className="group block overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--color-brand-primary)]/40 hover:shadow-[0_20px_50px_-25px_rgba(15,80,30,0.20)]"
     >
       <div className="flex items-start justify-between gap-3">
         <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
@@ -96,7 +96,7 @@ function Skeleton() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="h-40 animate-pulse rounded-2xl bg-white" />
+        <div key={i} className="h-40 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
       ))}
     </div>
   );
@@ -104,7 +104,7 @@ function Skeleton() {
 
 function Empty() {
   return (
-    <div className="rounded-3xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-12 text-center">
+    <div className="rounded-3xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-12 text-center">
       <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
         <Warehouse className="h-5 w-5" />
       </span>

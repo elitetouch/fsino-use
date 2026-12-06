@@ -57,7 +57,7 @@ export function HarvestForecastCard({ data }: { data?: HarvestForecastCardDto | 
         : 'bg-[var(--color-brand-fg)] text-white';
 
   return (
-    <article className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+    <article className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
@@ -118,7 +118,7 @@ export function PeerBenchmarkCard({ data }: { data?: PeerBenchmarkCardDto | null
   const s = data.summary;
 
   return (
-    <article className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+    <article className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
@@ -214,7 +214,7 @@ function ComparisonRow({
         )}
       </div>
       {!empty && comparison && (
-        <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-md bg-white px-2 py-1 text-[0.6875rem] font-bold', iconClass)}>
+        <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--color-brand-surface)] px-2 py-1 text-[0.6875rem] font-bold', iconClass)}>
           <Icon className="h-3 w-3" strokeWidth={2.5} />
           {comparison.deltaPct > 0 ? '+' : ''}{comparison.deltaPct.toFixed(1)}%
         </span>
@@ -236,7 +236,7 @@ export function CostProjectionCard({ data }: { data?: CostProjectionCardDto | nu
   const s = data.summary;
 
   return (
-    <article className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+    <article className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">

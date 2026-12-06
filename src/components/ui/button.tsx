@@ -16,11 +16,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          'bg-[var(--color-brand-primary)] text-white shadow-[0_8px_16px_-8px_rgba(21,163,74,0.5)] hover:bg-[var(--color-brand-primary-deep)]',
+          'bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)] shadow-[0_8px_16px_-8px_rgba(21,163,74,0.5)] hover:bg-[var(--color-brand-primary-deep)]',
         secondary:
           'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-dark)] hover:brightness-95',
         outline:
-          'border-2 border-[var(--color-brand-input-border)] bg-white text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)] hover:text-[var(--color-brand-primary)]',
+          'border-2 border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)] hover:text-[var(--color-brand-primary)]',
         ghost:
           'bg-transparent text-[var(--color-brand-primary)] hover:bg-[var(--color-brand-accent)]/40',
         link:

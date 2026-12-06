@@ -20,7 +20,7 @@ const AUDIENCES = [
 
 export function Audience() {
   return (
-    <section id="audience" className="bg-white">
+    <section id="audience" className="bg-[var(--color-brand-surface)]">
       <div
         className="mx-auto px-6 py-20 sm:px-8 md:py-24 lg:px-12"
         style={{ maxWidth: 'var(--container-page)' }}
@@ -43,7 +43,7 @@ export function Audience() {
               key={a.title}
               className="reveal flex items-start gap-4 rounded-3xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)] p-6 transition-all duration-300 hover:border-[var(--color-brand-primary)]/40"
             >
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-[var(--color-brand-primary-deep)] shadow-sm">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] shadow-sm">
                 <a.icon className="h-5 w-5" strokeWidth={2.2} />
               </span>
               <div>

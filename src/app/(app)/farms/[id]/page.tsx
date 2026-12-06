@@ -117,7 +117,7 @@ function LogoBlock({ farm, canEdit }: { farm: FarmDto; canEdit: boolean }) {
   // logo, a variable-width name, a role pill and a whitespace-nowrap
   // Button on the same flex row; safe at 360px+, fragile below.
   return (
-    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 sm:p-6">
+    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-6">
       <div className="flex flex-col items-center gap-3 text-center">
         <div className="relative shrink-0">
           <Logo src={farm.logoUrl ?? null} size={88} sizeSm={104} />
@@ -127,7 +127,7 @@ function LogoBlock({ farm, canEdit }: { farm: FarmDto; canEdit: boolean }) {
               onClick={() => fileRef.current?.click()}
               disabled={upload.isPending}
               className={cn(
-                'absolute -bottom-1 -right-1 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[var(--color-brand-primary)] text-white shadow-md transition hover:bg-[var(--color-brand-primary-deep)]',
+                'absolute -bottom-1 -right-1 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-[var(--color-brand-surface)] bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)] shadow-md transition hover:bg-[var(--color-brand-primary-deep)]',
                 upload.isPending && 'opacity-60',
               )}
               aria-label="Upload logo"
@@ -216,7 +216,7 @@ function Logo({
   }
   return (
     <div
-      className="flex h-[var(--logo-size)] w-[var(--logo-size)] items-center justify-center rounded-2xl border-2 border-white bg-gradient-to-br from-[var(--color-brand-primary)] to-[var(--color-brand-primary-deep)] text-white shadow-[0_8px_24px_-12px_rgba(15,80,30,0.30)] sm:h-[var(--logo-size-sm)] sm:w-[var(--logo-size-sm)]"
+      className="flex h-[var(--logo-size)] w-[var(--logo-size)] items-center justify-center rounded-2xl border-2 border-[var(--color-brand-surface)] bg-gradient-to-br from-[var(--color-brand-primary)] to-[var(--color-brand-primary-deep)] text-white shadow-[0_8px_24px_-12px_rgba(15,80,30,0.30)] sm:h-[var(--logo-size-sm)] sm:w-[var(--logo-size-sm)]"
       style={style}
     >
       <Tractor className="h-8 w-8 sm:h-10 sm:w-10" />
@@ -283,7 +283,7 @@ function DetailsBlock({ farm, canEdit }: { farm: FarmDto; canEdit: boolean }) {
 
   if (editing) {
     return (
-      <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 sm:p-5">
+      <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Farm details</h2>
         </div>
@@ -355,7 +355,7 @@ function DetailsBlock({ farm, canEdit }: { farm: FarmDto; canEdit: boolean }) {
                     'flex flex-col items-center gap-1 rounded-lg border px-3 py-3 text-[0.71875rem] font-semibold transition',
                     production === opt
                       ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-accent)]/40 text-[var(--color-brand-primary-deep)]'
-                      : 'border-[var(--color-brand-border)] bg-white text-[var(--color-brand-fg-soft)] hover:border-[var(--color-brand-primary)]/40',
+                      : 'border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] text-[var(--color-brand-fg-soft)] hover:border-[var(--color-brand-primary)]/40',
                   )}
                 >
                   {opt === 'broiler' && <Beef className="h-4 w-4" />}
@@ -402,7 +402,7 @@ function DetailsBlock({ farm, canEdit }: { farm: FarmDto; canEdit: boolean }) {
   }
 
   return (
-    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 sm:p-5">
+    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="mb-4 flex items-center justify-between gap-2">
         <h2 className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Farm details</h2>
         {canEdit && (
@@ -446,7 +446,7 @@ function DetailRow({
   return (
     <div className="w-full min-w-0 overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)]/40 px-3 py-2.5">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[var(--color-brand-primary-deep)]">
+        <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)]">
           <Icon className="h-4 w-4" strokeWidth={2.2} />
         </span>
         <div className="min-w-0 flex-1">
@@ -466,7 +466,7 @@ function DetailRow({
 
 function StatsBlock({ farm }: { farm: FarmDto }) {
   return (
-    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-white p-4 sm:p-5">
+    <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Activity</h2>
       </div>
@@ -504,7 +504,7 @@ function Stat({
     // card on a narrow phone. px tightens from 3 to 2 on mobile so the
     // grid still has 3 readable columns at 320px.
     <div className="min-w-0 overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-soft)]/40 px-2 py-3 text-center sm:px-3">
-      <span className="mx-auto mb-1 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[var(--color-brand-primary-deep)]">
+      <span className="mx-auto mb-1 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)]">
         <Icon className="h-4 w-4" strokeWidth={2.2} />
       </span>
       <p className="break-words text-[1rem] font-bold tracking-tight text-[var(--color-brand-fg)] sm:text-[1.125rem]">{value.toLocaleString()}</p>
@@ -533,10 +533,10 @@ function productionIcon(p: FarmDto['primaryProduction']): typeof Bird {
 function SkeletonStack() {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="h-72 animate-pulse rounded-2xl bg-white" />
+      <div className="h-72 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
       <div className="space-y-4">
-        <div className="h-72 animate-pulse rounded-2xl bg-white" />
-        <div className="h-40 animate-pulse rounded-2xl bg-white" />
+        <div className="h-72 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
+        <div className="h-40 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
       </div>
     </div>
   );
@@ -544,7 +544,7 @@ function SkeletonStack() {
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-10 text-center">
+    <div className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-10 text-center">
       <ImageIcon className="mx-auto h-6 w-6 text-[var(--color-brand-muted)]" />
       <p className="mt-3 text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
         Could not load this farm

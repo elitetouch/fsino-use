@@ -119,7 +119,7 @@ function CyclePicker({
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="block h-11 w-full appearance-none rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-white pl-3.5 pr-9 text-[0.875rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+          className="block h-11 w-full appearance-none rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] pl-3.5 pr-9 text-[0.875rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
         >
           {sorted.map((c) => (
             <option key={c.id} value={c.id}>
@@ -309,7 +309,7 @@ function KpiCard({
     : 'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]';
 
   return (
-    <article className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-4">
+    <article className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
       <div className="flex items-center gap-2">
         <span className={cn('inline-flex h-8 w-8 items-center justify-center rounded-lg', badge)}>
           <Icon className="h-4 w-4" strokeWidth={2.2} />
@@ -369,7 +369,7 @@ function FinancialsCard({
   ];
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <header className="border-b border-[var(--color-brand-border)] px-4 py-3 sm:px-5">
         <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">Financials</p>
         <h2 className="mt-0.5 text-[0.875rem] font-bold tracking-tight text-[var(--color-brand-fg)]">Cost, revenue &amp; margin</h2>
@@ -402,7 +402,7 @@ function ClimateCard({ climate }: { climate: FlockReportSummary['climate'] | und
       ? climate.reason
       : 'Climate data is loading. If this persists, the backend needs to be redeployed to include the new climate section.';
     return (
-      <section className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-5">
+      <section className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-5">
         <div className="flex items-start gap-3">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
             <Thermometer className="h-4 w-4" />
@@ -424,7 +424,7 @@ function ClimateCard({ climate }: { climate: FlockReportSummary['climate'] | und
     : 'bg-rose-50 text-rose-700';
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-brand-border)] px-4 py-3 sm:px-5">
         <div className="min-w-0">
           <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">Climate · PENKEEP</p>
@@ -685,7 +685,7 @@ function BreakdownCard({
 }: { breakdown: FlockReportSummary['breakdown']; currency: string }) {
   if (breakdown.length === 0) {
     return (
-      <section className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-5">
+      <section className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-5">
         <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">No daily records yet</p>
         <p className="mt-0.5 text-[0.75rem] text-[var(--color-brand-muted)]">
           Once you start logging feed, water, vaccines and other events for this cycle, they&rsquo;ll roll up here.
@@ -695,7 +695,7 @@ function BreakdownCard({
   }
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <header className="border-b border-[var(--color-brand-border)] px-4 py-3 sm:px-5">
         <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">Daily records</p>
         <h2 className="mt-0.5 text-[0.875rem] font-bold tracking-tight text-[var(--color-brand-fg)]">By event type</h2>
@@ -814,7 +814,7 @@ function DiseaseCheckLog({
   if (rows.length === 0) return null;
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <header className="border-b border-[var(--color-brand-border)] px-4 py-3 sm:px-5">
         <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
           Disease checks
@@ -889,7 +889,7 @@ function DetailedEntryTable({
   itemColumnLabel: string;
 }) {
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <header className="border-b border-[var(--color-brand-border)] px-4 py-3 sm:px-5">
         <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">{eyebrow}</p>
         <h2 className="mt-0.5 text-[0.875rem] font-bold tracking-tight text-[var(--color-brand-fg)]">{title}</h2>
@@ -979,7 +979,7 @@ function RecommendationsBlock({
   });
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <header className="border-b border-[var(--color-brand-border)] px-4 py-3 sm:px-5">
         <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">Recommendations</p>
         <h2 className="mt-0.5 text-[0.875rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
@@ -1070,7 +1070,7 @@ function ExportsRow({ flockId }: { flockId: string }) {
 
 function AccuracyNotes() {
   return (
-    <details className="rounded-xl border border-[var(--color-brand-border)] bg-white px-4 py-3 text-[0.71875rem] leading-relaxed text-[var(--color-brand-muted)] sm:px-5">
+    <details className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 py-3 text-[0.71875rem] leading-relaxed text-[var(--color-brand-muted)] sm:px-5">
       <summary className="cursor-pointer text-[0.75rem] font-bold text-[var(--color-brand-fg)]">
         How these numbers are computed
       </summary>
@@ -1108,7 +1108,7 @@ function AccuracyNotes() {
 
 function EmptyState() {
   return (
-    <div className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-white p-10 text-center">
+    <div className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-10 text-center">
       <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
         <Bird className="h-5 w-5" />
       </span>
@@ -1129,7 +1129,7 @@ function PageSkeleton() {
   return (
     <div className="space-y-4">
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-24 animate-pulse rounded-2xl bg-white" />
+        <div key={i} className="h-24 animate-pulse rounded-2xl bg-[var(--color-brand-surface)]" />
       ))}
     </div>
   );

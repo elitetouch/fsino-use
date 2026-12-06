@@ -313,7 +313,7 @@ function Start({
         disabled={!ready}
         className="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-[var(--color-brand-primary)]/40 bg-[var(--color-brand-accent)]/30 px-6 py-9 transition-colors hover:bg-[var(--color-brand-accent)]/50 disabled:cursor-not-allowed disabled:border-[var(--color-brand-border)] disabled:bg-[var(--color-brand-surface-soft)]/50 disabled:opacity-60 disabled:hover:bg-[var(--color-brand-surface-soft)]/50 lg:py-14"
       >
-        <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-brand-primary)] text-white">
+        <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
           <Camera className="h-6 w-6" />
         </span>
         <span className="mt-1 text-[0.9375rem] font-bold text-[var(--color-brand-fg)]">Take a photo</span>
@@ -349,7 +349,7 @@ function Start({
  */
 function PhotoGuide() {
   return (
-    <section className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4">
+    <section className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
       <h2 className="text-[0.6875rem] font-bold uppercase tracking-wide text-[var(--color-brand-muted)]">
         For the best result
       </h2>

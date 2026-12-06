@@ -34,7 +34,7 @@ export function CycleFinanceTab({ flockId }: { flockId: string }) {
 
   if (query.isLoading) {
     return (
-      <div className="flex items-center justify-center rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-white p-10 text-[0.8125rem] text-[var(--color-brand-muted)]">
+      <div className="flex items-center justify-center rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-10 text-[0.8125rem] text-[var(--color-brand-muted)]">
         <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading finance…
       </div>
     );
@@ -77,7 +77,7 @@ function PnlHeadline({ finance }: { finance: FlockFinanceDto }) {
   const incomplete = completeness?.hasUnpricedSales === true;
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5 sm:p-6">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
@@ -213,7 +213,7 @@ function ExpensesBreakdown({ finance }: { finance: FlockFinanceDto }) {
 
   if (entryCount === 0) {
     return (
-      <section className="rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-white p-6 text-center">
+      <section className="rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-6 text-center">
         <Receipt className="mx-auto h-6 w-6 text-[var(--color-brand-muted)]" />
         <p className="mt-2 text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
           No expenses logged for this cycle yet
@@ -233,7 +233,7 @@ function ExpensesBreakdown({ finance }: { finance: FlockFinanceDto }) {
   const max = Math.max(...byCategory.map((r) => r.amount), 1);
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5 sm:p-6">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5 sm:p-6">
       <div className="flex items-baseline justify-between">
         <h3 className="text-[0.875rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
           Expenses by category
@@ -287,7 +287,7 @@ function RevenueBlock({ finance }: { finance: FlockFinanceDto }) {
 
   if (r.salesCount === 0) {
     return (
-      <section className="rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-white p-5 text-center">
+      <section className="rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5 text-center">
         <DollarSign className="mx-auto h-5 w-5 text-[var(--color-brand-muted)]" />
         <p className="mt-2 text-[0.78125rem] font-bold text-[var(--color-brand-fg)]">No sales logged for this cycle yet</p>
         <p className="mt-1 text-[0.71875rem] text-[var(--color-brand-muted)]">
@@ -298,7 +298,7 @@ function RevenueBlock({ finance }: { finance: FlockFinanceDto }) {
   }
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5 sm:p-6">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5 sm:p-6">
       <div className="flex items-baseline justify-between">
         <h3 className="text-[0.875rem] font-bold tracking-tight text-[var(--color-brand-fg)]">Sales</h3>
         <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
@@ -324,7 +324,7 @@ function InlineCostsBlock({ finance }: { finance: FlockFinanceDto }) {
   if (i.byEvent.length === 0) return null;
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5 sm:p-6">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5 sm:p-6">
       <h3 className="text-[0.875rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
         Costs entered on daily records
       </h3>
@@ -353,7 +353,7 @@ function RecentExpensesList({ finance }: { finance: FlockFinanceDto }) {
   if (rows.length === 0) return null;
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-white p-5 sm:p-6">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5 sm:p-6">
       <div className="flex items-baseline justify-between">
         <h3 className="text-[0.875rem] font-bold tracking-tight text-[var(--color-brand-fg)]">Recent expenses</h3>
         <Link href="/expenses" className="text-[0.71875rem] font-semibold text-[var(--color-brand-primary-deep)] hover:underline">

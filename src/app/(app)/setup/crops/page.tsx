@@ -174,12 +174,12 @@ export default function SetupCropsPage() {
             // here means the request failed — most often because the
             // API does not have /crop-cycles yet — and a bare required
             // label with no controls under it is worse than saying so.
-            <div className="mt-2 rounded-2xl border border-[#FCA5A5] bg-[#FEE2E2] px-4 py-3">
-              <p className="flex items-center gap-2 text-xs font-bold text-[#991B1B]">
+            <div className="mt-2 rounded-2xl border border-[#FCA5A5] bg-[var(--color-state-danger-bg)] px-4 py-3">
+              <p className="flex items-center gap-2 text-xs font-bold text-[var(--color-state-danger-fg)]">
                 <AlertTriangle className="h-3.5 w-3.5" />
                 Could not load the crop list
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#991B1B]">
+              <p className="mt-1 text-xs leading-relaxed text-[var(--color-state-danger-fg)]">
                 {cycles.isError
                   ? apiErrorMessage(
                       cycles.error,
@@ -190,7 +190,7 @@ export default function SetupCropsPage() {
               <button
                 type="button"
                 onClick={() => void cycles.refetch()}
-                className="mt-2 text-xs font-bold text-[#991B1B] underline"
+                className="mt-2 text-xs font-bold text-[var(--color-state-danger-fg)] underline"
               >
                 Try again
               </button>
@@ -211,7 +211,7 @@ export default function SetupCropsPage() {
                       'rounded-2xl border px-4 py-3 text-left transition',
                       active
                         ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-accent)]/40'
-                        : 'border-[var(--color-brand-border)] bg-white hover:border-[var(--color-brand-primary)]/50',
+                        : 'border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] hover:border-[var(--color-brand-primary)]/50',
                     )}
                   >
                     <span className="flex items-center gap-2 text-sm font-bold text-[var(--color-brand-fg)]">
@@ -266,7 +266,7 @@ export default function SetupCropsPage() {
 
             {/* Separate from the comfort ceiling on purpose: over the
                 ceiling costs yield, over this loses the crop. */}
-            <p className="mt-3 rounded-xl bg-[#FEF3C7] px-3 py-2 text-xs leading-relaxed text-[#78350F]">
+            <p className="mt-3 rounded-xl bg-[var(--color-state-warning-bg)] px-3 py-2 text-xs leading-relaxed text-[var(--color-state-warning-fg)]">
               <strong className="font-bold tabular-nums">
                 Above {selected.critical_high_c}°C
               </strong>{' '}
@@ -285,7 +285,7 @@ export default function SetupCropsPage() {
           <select
             id="pen_id"
             {...form.register('pen_id')}
-            className="block h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-white px-3.5 text-[0.9375rem] text-[var(--color-brand-fg)] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+            className="block h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3.5 text-[0.9375rem] text-[var(--color-brand-fg)] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
           >
             <option value="">Pick a {unit.toLowerCase()}…</option>
             {bays.map((b) => (

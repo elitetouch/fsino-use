@@ -122,7 +122,7 @@ export default function BatchReportPage({ params }: { params: Promise<{ id: stri
                 {data.exposures.map((e) => (
                   <div
                     key={e.id}
-                    className="rounded-xl border border-[var(--color-brand-border)] bg-white p-4"
+                    className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <p className="text-[13.5px] font-bold">
