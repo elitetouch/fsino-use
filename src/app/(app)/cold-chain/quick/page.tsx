@@ -91,6 +91,12 @@ export default function ColdChainQuickRecordPage() {
           <StockQuickRecord
             rooms={roomList}
             inStore={batches.data?.batches ?? []}
+            // Computed server-side across every status, which is the
+            // point: a customer whose last delivery was dispatched
+            // weeks ago must still be offered, or the next dispatch
+            // to them gets a second spelling and neither can be
+            // totalled.
+            knownCustomers={batches.data?.known.customers ?? []}
             defaultCurrency={batches.data?.summary.currency ?? DEFAULT_CURRENCY}
             onUseForm={() => router.push('/cold-chain/batches')}
           />

@@ -226,6 +226,100 @@ describe('the sentence shown to the operator matches the call', () => {
   });
 });
 
+describe('who the stock went to', () => {
+  it('picks the name out of the sentence', () => {
+    // The parser already captured "to Musa" as the movement's
+    // destination; before this an outward movement threw it away.
+    const d = draft('sold twenty cartons of tilapia to Musa');
+    expect(d.verb).toBe('out');
+    expect(d.dispatchedTo).toBe('Musa');
+  });
+
+  it('uses the spelling this facility already uses', () => {
+    // The parser lowercases everything, which is right for matching
+    // and wrong for a name. Saving "musa traders" beside an existing
+    // "Musa Traders" creates the second spelling the suggestion list
+    // exists to prevent.
+    const r = parseStockMoves('sold twenty cartons of tilapia to musa traders');
+    const d = toStockDraft(r.movements[0]!, 0, [batch()], ROOMS, [
+      'Musa Traders',
+      'Oceanic Foods',
+    ]);
+    expect(d.dispatchedTo).toBe('Musa Traders');
+  });
+
+  it('title cases a customer it has never seen', () => {
+    const r = parseStockMoves('sold twenty cartons of tilapia to kemi stores');
+    const d = toStockDraft(r.movements[0]!, 0, [batch()], ROOMS, ['Musa Traders']);
+    expect(d.dispatchedTo).toBe('Kemi Stores');
+  });
+
+  it('sends it with a part-draw', () => {
+    const d = { ...draft('took out twenty cartons of tilapia'), batchId: 'b1', dispatchedTo: 'Musa Traders' };
+    const plan = planFor(d);
+
+    expect(plan).toEqual({
+      kind: 'split',
+      batchId: 'b1',
+      quantity: 20,
+      status: 'dispatched',
+      dispatchedTo: 'Musa Traders',
+    });
+  });
+
+  it('sends it with a whole dispatch', () => {
+    const d = { ...draft('took out 50 cartons of tilapia'), batchId: 'b1', dispatchedTo: 'Musa Traders' };
+    const plan = planFor(d);
+
+    expect(plan.kind).toBe('close');
+    expect(plan.kind === 'close' && plan.dispatchedTo).toBe('Musa Traders');
+  });
+
+  it('never attaches a customer to a write-off', () => {
+    // A buyer's name against stock that was thrown away reads very
+    // badly on a report somebody takes to an insurer.
+    const d = { ...draft('threw out 20 cartons of tilapia'), batchId: 'b1', dispatchedTo: 'Musa Traders' };
+    const plan = planFor(d);
+
+    expect(plan.kind).toBe('split');
+    expect(plan.kind === 'split' && plan.status).toBe('discarded');
+    expect(plan).not.toHaveProperty('dispatchedTo');
+  });
+
+  it('does not pre-fill a customer on a write-off', () => {
+    expect(draft('threw out 20 cartons of tilapia').dispatchedTo).toBe('');
+  });
+
+  it('omits it rather than sending an empty name', () => {
+    const d = { ...draft('took out twenty cartons of tilapia'), batchId: 'b1', dispatchedTo: '   ' };
+    expect(planFor(d)).not.toHaveProperty('dispatchedTo');
+  });
+
+  it('never blocks the dispatch', () => {
+    // A trader selling off the back of a truck does not know the
+    // buyer's name, and a field that demanded one would be filled
+    // with a full stop.
+    const d = { ...draft('took out twenty cartons of tilapia'), batchId: 'b1', dispatchedTo: '' };
+    expect(planFor(d).kind).toBe('split');
+  });
+
+  it('trims and caps the name', () => {
+    const d = { ...draft('took out twenty cartons of tilapia'), batchId: 'b1', dispatchedTo: '  ' + 'x'.repeat(400) + '  ' };
+    const plan = planFor(d);
+    expect(plan.kind === 'split' && (plan.dispatchedTo ?? '').length).toBe(255);
+  });
+
+  it('says the name in the sentence, so Save cannot surprise anyone', () => {
+    const d = { ...draft('took out twenty cartons of tilapia'), batchId: 'b1', dispatchedTo: 'Musa Traders' };
+    expect(outcomeSentence(d, planFor(d))).toMatch(/of Frozen tilapia to Musa Traders and leaves/);
+  });
+
+  it('leaves the sentence alone when no name was given', () => {
+    const d = { ...draft('took out twenty cartons of tilapia'), batchId: 'b1' };
+    expect(outcomeSentence(d, planFor(d))).not.toMatch(/ to /);
+  });
+});
+
 describe('the sentence reads like a person wrote it', () => {
   it('pluralises the unit', () => {
     // "Dispatches 20 carton" is the last thing an operator reads

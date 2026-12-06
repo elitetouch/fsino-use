@@ -72,6 +72,16 @@ interface Props {
   readonly rooms: readonly ColdRoomDto[];
   /** Everything currently in store, for the matcher to rank against. */
   readonly inStore: readonly ColdChainBatchDto[];
+  /**
+   * Customers this facility has dispatched to before.
+   *
+   * Offered as suggestions for the same reason the manual form does
+   * it: four people type "Musa Traders", "musa traders", "Musa
+   * Traders " and "Musa Trading", and afterwards nothing can be
+   * totalled by customer. Making the existing spelling the easy
+   * choice fixes that without preventing a new name.
+   */
+  readonly knownCustomers?: readonly string[];
   readonly defaultCurrency?: string;
   readonly onSaved?: () => void;
   readonly onUseForm?: () => void;
@@ -80,6 +90,7 @@ interface Props {
 export function StockQuickRecord({
   rooms,
   inStore,
+  knownCustomers,
   defaultCurrency,
   onSaved,
   onUseForm,
@@ -102,8 +113,10 @@ export function StockQuickRecord({
     const result = parseStockMoves(text);
     setLotCodeSeen(result.lotCodeSeen);
     setLeftover(result.leftover);
-    setDrafts(result.movements.map((m, i) => toStockDraft(m, i, inStore, roomChoices)));
-  }, [text, inStore, roomChoices]);
+    setDrafts(
+      result.movements.map((m, i) => toStockDraft(m, i, inStore, roomChoices, knownCustomers)),
+    );
+  }, [text, inStore, roomChoices, knownCustomers]);
 
   const update = (key: string, patch: Partial<StockDraft>) =>
     setDrafts((ds) => (ds ?? []).map((d) => (d.key === key ? { ...d, ...patch } : d)));
@@ -215,6 +228,7 @@ export function StockQuickRecord({
               key={d.key}
               draft={d}
               rooms={roomChoices}
+              knownCustomers={knownCustomers}
               defaultCurrency={defaultCurrency}
               onChange={(patch) => update(d.key, patch)}
               onRemove={() => remove(d.key)}
@@ -242,16 +256,19 @@ export function StockQuickRecord({
 function DraftCard({
   draft,
   rooms,
+  knownCustomers,
   defaultCurrency,
   onChange,
   onRemove,
 }: {
   draft: StockDraft;
   rooms: readonly RoomChoice[];
+  knownCustomers?: readonly string[];
   defaultCurrency?: string;
   onChange: (patch: Partial<StockDraft>) => void;
   onRemove: () => void;
 }) {
+  const customerListId = useId();
   const plan = planFor(draft, defaultCurrency);
   const blocked = plan.kind === 'blocked';
   const needsBatch = draft.verb === 'out' || draft.verb === 'discard' || draft.verb === 'move';
@@ -390,6 +407,33 @@ function DraftCard({
             </div>
           )}
         </div>
+      )}
+
+      {/* Only for a dispatch. A write-off has no customer, and a
+          buyer's name against stock that was thrown away reads very
+          badly on a report somebody takes to an insurer. */}
+      {draft.verb === 'out' && (
+        <Field label="Who it went to (optional)">
+          <>
+            <Input
+              value={draft.dispatchedTo}
+              onChange={(e) => onChange({ dispatchedTo: e.target.value })}
+              placeholder="Musa Traders"
+              maxLength={255}
+              list={customerListId}
+              autoComplete="off"
+            />
+            {/* A datalist rather than a select: the list is a
+                shortcut to the spelling already in use, not a closed
+                set, and a new customer must stay one keystroke
+                away. */}
+            <datalist id={customerListId}>
+              {(knownCustomers ?? []).map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+          </>
+        </Field>
       )}
 
       {draft.verb === 'move' && (
@@ -583,11 +627,15 @@ async function run(plan: StockPlan, defaultCurrency?: string): Promise<void> {
       await endpoints.splitColdChainBatch(plan.batchId, {
         quantity: plan.quantity,
         status: plan.status,
+        ...(plan.dispatchedTo !== undefined ? { dispatched_to: plan.dispatchedTo } : {}),
       });
       return;
 
     case 'close':
-      await endpoints.closeColdChainBatch(plan.batchId, { status: plan.status });
+      await endpoints.closeColdChainBatch(plan.batchId, {
+        status: plan.status,
+        ...(plan.dispatchedTo !== undefined ? { dispatched_to: plan.dispatchedTo } : {}),
+      });
       return;
   }
 }
