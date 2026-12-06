@@ -519,7 +519,14 @@ export const endpoints = {
 
   closeColdChainBatch: (
     id: string,
-    payload: { status: 'dispatched' | 'discarded'; dispatched_to?: string; notes?: string },
+    payload: {
+      status: 'dispatched' | 'discarded';
+      dispatched_to?: string;
+      notes?: string;
+      /** Optional; the server requires a currency alongside it. */
+      sale_amount?: number;
+      sale_currency?: string;
+    },
   ) => unwrap<{ batch: ColdChainBatchDto }>(api.post(`/cold-chain/batches/${id}/close`, payload)),
 
   /**
@@ -536,6 +543,8 @@ export const endpoints = {
       status: 'dispatched' | 'discarded';
       dispatched_to?: string;
       notes?: string;
+      sale_amount?: number;
+      sale_currency?: string;
     },
   ) =>
     unwrap<{
@@ -1503,6 +1512,14 @@ export type ColdChainBatchDto = {
   days_to_expiry: number | null;
   value_amount: number | null;
   currency: string | null;
+  /**
+   * What it actually sold for, which is a different fact from
+   * `value_amount` — that one is what the stock was booked in at and
+   * drives value-at-risk on the breach report. The gap between the
+   * two is the margin.
+   */
+  sale_amount?: number | null;
+  sale_currency?: string | null;
   status: 'in_store' | 'dispatched' | 'discarded';
   dispatched_at: string | null;
   dispatched_to: string | null;
@@ -1570,6 +1587,8 @@ export type CreateBatchPayload = {
   expires_at?: string | null;
   value_amount?: number | null;
   currency?: string | null;
+  sale_amount?: number | null;
+  sale_currency?: string | null;
   notes?: string | null;
 };
 

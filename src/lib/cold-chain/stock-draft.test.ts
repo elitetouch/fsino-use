@@ -330,6 +330,57 @@ describe('who the stock went to', () => {
   });
 });
 
+describe('what it sold for', () => {
+  it('sends the price with its currency', () => {
+    const d = { ...draft('took out twenty cartons of tilapia'), batchId: 'b1', saleAmount: '185000' };
+    const plan = planFor(d, 'NGN');
+
+    expect(plan.kind).toBe('split');
+    expect(plan.kind === 'split' && plan.saleAmount).toBe(185000);
+    expect(plan.kind === 'split' && plan.saleCurrency).toBe('NGN');
+  });
+
+  it('is never parsed from the sentence', () => {
+    // The parser reads no price off a dispatch, deliberately: a
+    // mis-heard figure lands in a margin, and a wrong number in a
+    // ledger is worse than a blank one.
+    expect(draft('sold twenty cartons of tilapia for 185000').saleAmount).toBe('');
+  });
+
+  it('never attaches a price to a write-off', () => {
+    const d = { ...draft('threw out 20 cartons of tilapia'), batchId: 'b1', saleAmount: '185000' };
+    const plan = planFor(d, 'NGN');
+
+    expect(plan.kind === 'split' && plan.status).toBe('discarded');
+    expect(plan).not.toHaveProperty('saleAmount');
+  });
+
+  it('drops the price when there is no currency to put it in', () => {
+    const d = { ...draft('took out twenty cartons of tilapia'), batchId: 'b1', saleAmount: '185000' };
+    expect(planFor(d, undefined)).not.toHaveProperty('saleAmount');
+  });
+
+  it('never blocks the dispatch', () => {
+    const d = { ...draft('took out twenty cartons of tilapia'), batchId: 'b1', saleAmount: '' };
+    expect(planFor(d, 'NGN').kind).toBe('split');
+  });
+
+  it('ignores a zero or negative price', () => {
+    for (const bad of ['0', '-5', 'abc']) {
+      const d = { ...draft('took out twenty cartons of tilapia'), batchId: 'b1', saleAmount: bad };
+      expect(planFor(d, 'NGN')).not.toHaveProperty('saleAmount');
+    }
+  });
+
+  it('sends it on a whole dispatch too', () => {
+    const d = { ...draft('took out 50 cartons of tilapia'), batchId: 'b1', saleAmount: '390000' };
+    const plan = planFor(d, 'NGN');
+
+    expect(plan.kind).toBe('close');
+    expect(plan.kind === 'close' && plan.saleAmount).toBe(390000);
+  });
+});
+
 describe('the sentence reads like a person wrote it', () => {
   it('pluralises the unit', () => {
     // "Dispatches 20 carton" is the last thing an operator reads
