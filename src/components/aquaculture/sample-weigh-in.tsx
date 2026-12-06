@@ -40,15 +40,27 @@ export function SampleWeighIn({ flockId }: { readonly flockId: string }) {
   const save = async () => {
     if (!read.ok) return;
 
-    await create.mutateAsync({
-      event_type: 'weight',
-      quantity: read.sample.averageGrams,
-      unit: 'g',
-      payload: {
-        sample_count: read.sample.count,
-        sample_total_kg: read.sample.totalKg,
-      },
-    });
+    // Caught, because mutateAsync rejects as well as calling the
+    // hook's onError. The toast fires either way, but an uncaught
+    // rejection in a React event handler is an error the browser
+    // reports and some setups escalate to an error boundary, which
+    // would take the whole screen down over a failed save. Found by
+    // driving this form in a browser; no test would have shown it.
+    try {
+      await create.mutateAsync({
+        event_type: 'weight',
+        quantity: read.sample.averageGrams,
+        unit: 'g',
+        payload: {
+          sample_count: read.sample.count,
+          sample_total_kg: read.sample.totalKg,
+        },
+      });
+    } catch {
+      // The hook has already told the operator. Keep what they typed
+      // so they can retry rather than re-measure the bucket.
+      return;
+    }
 
     setCount('');
     setTotal('');
@@ -108,7 +120,7 @@ export function SampleWeighIn({ flockId }: { readonly flockId: string }) {
         )
       )}
 
-      <Button onClick={save} disabled={!read.ok || create.isPending} className="h-10 w-full">
+      <Button onClick={save} disabled={!read.ok || create.isPending} className="h-11 w-full">
         {create.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Save weigh-in
       </Button>

@@ -242,7 +242,11 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
             {[...data.weigh_ins].reverse().map((w) => (
               <li key={`${w.date}-${w.average_g}`} className="flex items-baseline gap-3 py-2">
                 <span className="w-24 shrink-0 text-xs text-muted-foreground tabular-nums">
-                  {w.date}
+                  {/* Sliced, because record_date is a date column that
+                      arrives carrying a midnight time. "2026-12-06
+                      00:00:00" in a list of weigh-ins is noise that
+                      pushes the figure off a phone screen. */}
+                  {w.date.slice(0, 10)}
                 </span>
                 <span className="font-medium tabular-nums">{w.average_g.toLocaleString()} g</span>
                 {w.sample_count !== null && w.sample_total_kg !== null && (
