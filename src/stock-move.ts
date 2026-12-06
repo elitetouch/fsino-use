@@ -582,7 +582,16 @@ function readLabel(
 
   // The destination tail goes first, while its text is still attached
   // to the preposition that introduced it.
-  if (destination !== null) rest = rest.replace(DESTINATION_RE, ' ');
+  //
+  // ALWAYS, not only when the verb has somewhere to put it. An
+  // earlier cut stripped this only for a move or a dispatch, because
+  // those are the two verbs that capture a destination — so "threw
+  // out 5 cartons of tilapia to musa" kept "to musa" in the
+  // consignment's name, the matcher scored "tilapia to musa" against
+  // "Frozen tilapia fillets" at one word in three, and the operator
+  // was told nothing in store matched. The phrase is not part of
+  // what the stock is called whatever the verb is.
+  rest = rest.replace(DESTINATION_RE, ' ');
 
   for (const set of [DISCARD_VERBS, MOVE_VERBS, OUT_VERBS, IN_VERBS, AMBIGUOUS_VERBS]) {
     for (const re of set) rest = rest.replace(re, ' ');
