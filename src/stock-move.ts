@@ -117,10 +117,17 @@ export interface StockMovement {
   /** What it is. Allowlisted and capped. Absent when the clause named nothing. */
   readonly label?: string;
   /**
-   * Where a move went, as the operator's words.
+   * Where it went, as the operator's words.
    *
-   * Deliberately unresolved — the caller matches it against the rooms
-   * this farm has, which is data it already holds. See DESTINATION_RE.
+   * A ROOM OR A PERSON DEPENDING ON THE VERB. On an intake or a
+   * move the phrase names a room; on a dispatch it names whoever
+   * received the stock. One field because the grammar is identical
+   * — "to X" — and the verb is right there to disambiguate it.
+   * Never set on a write-off, which goes nowhere and to nobody.
+   *
+   * Deliberately unresolved — the caller matches it against the
+   * rooms or the customers this farm has, which is data it already
+   * holds. See DESTINATION_RE.
    */
   readonly destination?: string;
   /**
@@ -475,7 +482,16 @@ function parseClause(
 
   const unit = readUnit(source);
   const quantity = readQuantity(source, unit?.apiUnit ?? null);
-  const destination = direction === 'move' || direction === 'out' ? readDestination(source) : null;
+  // Captured for an intake too, not just a move or a dispatch.
+  // "Brought in fifty cartons of tilapia INTO COLD ROOM 2" names
+  // the room, and until now that was read, stripped from the label,
+  // and then thrown away — leaving the operator to pick from a
+  // dropdown the sentence had already answered.
+  //
+  // What it MEANS still depends on the verb, and the caller knows
+  // that: on an intake or a move it is a room, on a dispatch it is
+  // the customer. A write-off has neither, so nothing is captured.
+  const destination = direction === 'discard' ? null : readDestination(source);
   const label = readLabel(source, lotTokens, destination);
 
   // A clause with a verb but no quantity, no label and no destination

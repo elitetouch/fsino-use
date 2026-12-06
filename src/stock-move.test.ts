@@ -224,6 +224,20 @@ describe('labels', () => {
     expect(one('received 10 cartons of fish from oceanic').label).toBe('fish from oceanic');
   });
 
+  it('names the room on an intake, not just on a move', () => {
+    // The sentence already answered "which room"; making the
+    // operator pick it from a dropdown afterwards is the kind of
+    // thing that gets a fast door abandoned.
+    const m = one('brought in 50 cartons of tilapia into cold room 2');
+    expect(m.verb).toBe('in');
+    expect(m.destination).toBe('cold room 2');
+    expect(m.label).toBe('tilapia');
+  });
+
+  it('captures nothing for a write-off, which goes nowhere', () => {
+    expect(one('threw out 5 cartons of tilapia to musa').destination).toBeUndefined();
+  });
+
   it('keeps the destination out of the label', () => {
     const m = one('moved 10 cartons of tilapia to room two');
     expect(m.label).toBe('tilapia');
