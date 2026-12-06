@@ -322,7 +322,7 @@ function DraftCard({
       </div>
 
       {draft.caution && (
-        <p className="flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-500">
+        <p className="flex items-start gap-1.5 text-xs text-amber-700">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           {draft.caution}
         </p>
@@ -454,7 +454,7 @@ function DraftCard({
         className={cn(
           'flex items-start gap-1.5 rounded-lg px-3 py-2 text-xs',
           blocked
-            ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
+            ? 'bg-amber-500/10 text-amber-700'
             : 'bg-muted text-foreground',
         )}
       >
@@ -500,7 +500,7 @@ function BatchOption({
           {b.batch_code ? ` · ${b.batch_code}` : ''}
         </span>
         {match.exceeds && (
-          <span className="mt-1 block text-xs text-amber-600 dark:text-amber-500">
+          <span className="mt-1 block text-xs text-amber-700">
             More than this consignment holds.
           </span>
         )}
@@ -510,7 +510,7 @@ function BatchOption({
           </span>
         )}
         {match.unitMismatch && (
-          <span className="mt-1 block text-xs text-amber-600 dark:text-amber-500">
+          <span className="mt-1 block text-xs text-amber-700">
             Stored in {b.unit}, not what you said.
           </span>
         )}
@@ -567,6 +567,20 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
+/**
+ * NO dark: VARIANTS HERE, DELIBERATELY. This app renders one theme:
+ * every surface it draws is light unconditionally. A `dark:` text
+ * colour therefore fires on the viewer's OS preference alone,
+ * putting a pale dark-mode colour onto a white panel — which is
+ * exactly what happened: amber-300 on the warning panel measured
+ * 1.33:1 against a required 4.5:1, and a farmer with ordinary
+ * middle-aged eyes could not read it at all.
+ *
+ * The colours below are measured, not chosen by eye: amber-800 on
+ * the amber panel is 6.51:1 and sky-800 on the sky panel is 6.77:1.
+ * If this app ever grows a real dark theme, the surfaces and the
+ * text have to move together.
+ */
 function Notice({
   tone,
   icon,
@@ -581,8 +595,8 @@ function Notice({
       className={cn(
         'flex items-start gap-2 rounded-lg border px-3 py-2 text-xs',
         tone === 'info'
-          ? 'border-sky-500/40 bg-sky-500/5 text-sky-800 dark:text-sky-300'
-          : 'border-amber-500/40 bg-amber-500/5 text-amber-800 dark:text-amber-300',
+          ? 'border-sky-500/40 bg-sky-500/5 text-sky-800'
+          : 'border-amber-500/40 bg-amber-500/5 text-amber-800',
       )}
     >
       {icon}
