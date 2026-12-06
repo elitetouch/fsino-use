@@ -65,6 +65,16 @@ describe('nothing is pre-selected that would decide for the operator', () => {
     expect(d.roomId).toBe('r1');
   });
 
+  it('suggests the room an intake named, without choosing it', () => {
+    // A room decides which temperature log the stock is judged
+    // against for its whole time in store, so the sentence moves
+    // the right one to the top and the operator still taps.
+    const d = draft('brought in 50 cartons of prawns into cold room 2', [], ROOMS);
+    expect(d.verb).toBe('in');
+    expect(d.roomOptions.map((r) => r.id)).toContain('r2');
+    expect(d.roomId).toBe('');
+  });
+
   it('suggests a room for a move without choosing it', () => {
     const d = draft('moved the tilapia to cold room 2');
     expect(d.roomOptions.map((r) => r.id)).toContain('r2');

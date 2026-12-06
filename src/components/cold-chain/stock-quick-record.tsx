@@ -370,6 +370,12 @@ function DraftCard({
               rooms={rooms}
               value={draft.roomId}
               onChange={(roomId) => onChange({ roomId })}
+              // The sentence may already have named it. Moved to the
+              // top and marked, not selected: a room decides which
+              // temperature log this stock is judged against for the
+              // whole time it is in store, and the parser is a
+              // convenience rather than an authority.
+              suggest={draft.roomOptions}
             />
           </Field>
           <Field label={`Value (optional${defaultCurrency ? `, ${defaultCurrency}` : ''})`}>
