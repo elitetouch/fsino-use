@@ -2050,6 +2050,22 @@ export type PondBiomassDto = {
         reading: string;
         caveat: string;
       };
+  /**
+   * The harvest count against what the records predicted.
+   *
+   * Present only on a closed batch. The one moment a pond tells the
+   * truth about how many fish were in it.
+   */
+  reconciliation: PondReconciliationDto | null;
+  /**
+   * The same figures for the last closed batch in this pond.
+   *
+   * The reason the reconciliation is worth computing: the closed
+   * cycle cannot be changed, and the live one can.
+   */
+  previous_batch:
+    | (PondReconciliationDto & { id: string; name: string | null; closed_at: string | null })
+    | null;
   weigh_ins: {
     date: string;
     average_g: number;
@@ -2060,6 +2076,25 @@ export type PondBiomassDto = {
   }[];
   feed_kg: number;
   window_days: number;
+};
+
+export type PondReconciliationDto = {
+  placed: number;
+  /** What the records believed was left. */
+  estimated: number;
+  /** What was actually counted out. */
+  counted: number;
+  /** counted - estimated. Negative means the estimate ran high. */
+  drift: number;
+  drift_pct: number;
+  survival_pct: number;
+  /** Fish that died without ever being recorded. */
+  unrecorded_losses: number;
+  direction: 'tracked' | 'over_estimated' | 'under_estimated';
+  tracked_closely: boolean;
+  severe: boolean;
+  /** One paragraph saying what to do about it. Shown verbatim. */
+  reading: string;
 };
 
 export type CreateDailyRecordPayload = {

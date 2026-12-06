@@ -3,10 +3,15 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Droplets, Fish, Info, Loader2, Scale } from 'lucide-react';
+import { AlertTriangle, ClipboardCheck, Droplets, Fish, Info, Loader2, Scale } from 'lucide-react';
 import { PageHeader } from '@/components/app/page-header';
 import { Gate } from '@/lib/access';
-import { endpoints, type FlockDto, type PondBiomassDto } from '@/lib/api';
+import {
+  endpoints,
+  type FlockDto,
+  type PondBiomassDto,
+  type PondReconciliationDto,
+} from '@/lib/api';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
 import { SampleWeighIn } from '@/components/aquaculture/sample-weigh-in';
@@ -103,7 +108,7 @@ export default function PondsPage() {
 }
 
 function PondFigures({ data }: { data: PondBiomassDto }) {
-  const { biomass, conversion, pond, batch } = data;
+  const { biomass, conversion, pond, batch, reconciliation, previous_batch: previous } = data;
 
   return (
     <div className="space-y-5">
@@ -127,6 +132,22 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
           <Pair label="Fed so far" value={`${data.feed_kg.toLocaleString()} kg`} />
         </dl>
       </div>
+
+      {/* What the last harvest taught, ABOVE the figures it casts
+          doubt on. If the count ran ten percent high last cycle, the
+          farmer should read that before they read a standing biomass
+          built the same way and a ration derived from it. Only shown
+          when the records did NOT track — a pond that reconciled
+          cleanly needs no warning, and a card that appears every
+          cycle regardless stops being read. */}
+      {previous && !previous.tracked_closely && (
+        <Reconciliation
+          title={`What ${previous.name ?? 'the last batch'} taught`}
+          subtitle={previous.closed_at ? `Harvested ${previous.closed_at.slice(0, 10)}` : undefined}
+          r={previous}
+          forward
+        />
+      )}
 
       {/* Standing biomass and the ration it implies. */}
       {biomass.available ? (
@@ -229,6 +250,13 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
         )}
       </div>
 
+      {/* This batch's own harvest, once it has one. A post-mortem
+          rather than a warning: the cycle is over and nothing on
+          this screen can change it. */}
+      {reconciliation && (
+        <Reconciliation title="Counted at harvest" r={reconciliation} forward={false} />
+      )}
+
       {/* Weigh-ins, and the way to add one. */}
       <div className="rounded-xl border border-border bg-card p-4">
         <h3 className="text-sm font-semibold">Weigh-ins</h3>
@@ -282,6 +310,61 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
           See the batch
         </Link>
       </p>
+    </div>
+  );
+}
+
+/**
+ * The harvest count against the estimate.
+ *
+ * `forward` distinguishes the two uses. On a closed batch this is a
+ * post-mortem and reads as one. On a live batch it is the lesson
+ * from the pond's last cycle, and the only thing that matters is
+ * what the farmer does differently with the fish in the water now —
+ * so it is coloured as a warning and sits above the figures it casts
+ * doubt on.
+ */
+function Reconciliation({
+  title,
+  subtitle,
+  r,
+  forward,
+}: {
+  title: string;
+  subtitle?: string;
+  r: PondReconciliationDto;
+  forward: boolean;
+}) {
+  const high = r.direction === 'over_estimated';
+
+  return (
+    <div
+      className={cn(
+        'rounded-xl border bg-card p-4',
+        forward ? 'border-amber-500/60' : 'border-border',
+      )}
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <ClipboardCheck className="h-4 w-4 text-muted-foreground" />
+          {title}
+        </h3>
+        {subtitle && <span className="text-xs text-muted-foreground">{subtitle}</span>}
+      </div>
+
+      <div className="mt-3 grid gap-4 sm:grid-cols-3">
+        <Big label="Records said" value={r.estimated.toLocaleString()} note="fish" />
+        <Big label="Actually counted" value={r.counted.toLocaleString()} note="fish" />
+        <Big
+          label={high ? 'Died uncounted' : 'Difference'}
+          value={high ? r.unrecorded_losses.toLocaleString() : `${r.drift > 0 ? '+' : ''}${r.drift.toLocaleString()}`}
+          note={`${r.drift_pct > 0 ? '+' : ''}${r.drift_pct}% · ${r.survival_pct}% survived`}
+        />
+      </div>
+
+      {/* The server's sentence, verbatim. It is written to say what
+          to do rather than what happened. */}
+      <Note tone={r.tracked_closely ? 'plain' : 'warn'}>{r.reading}</Note>
     </div>
   );
 }
