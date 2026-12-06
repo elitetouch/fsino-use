@@ -230,6 +230,15 @@ describe('labels', () => {
     expect(m.destination).toBe('room two');
   });
 
+  it('keeps a trailing phrase out of the label on every verb', () => {
+    // Not just the two verbs that capture a destination. A write-off
+    // that kept "to musa" in the name scored one word in three
+    // against the real consignment and the operator was told nothing
+    // matched.
+    expect(one('threw out 5 cartons of tilapia to musa').label).toBe('tilapia');
+    expect(one('brought in 20 cartons of ice into room 2').label).toBe('ice');
+  });
+
   it('keeps the money figure out of the label', () => {
     expect(one('brought in 20 cartons of tilapia worth 400000').label).toBe('tilapia');
   });
