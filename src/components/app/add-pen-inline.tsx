@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useVertical } from '@/lib/vertical';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Plus, X, Loader2, Warehouse } from 'lucide-react';
@@ -25,6 +26,10 @@ export function AddPenInline({
   onCreated?: (pen: PenDto) => void;
 }) {
   const qc = useQueryClient();
+  // A pen to a poultry farm, a pond to a fish farm, a bay to a
+  // grower. This creator is shared by all of them.
+  const { unit, unitNamePlaceholder } = useVertical();
+  const unitWord = unit.toLowerCase();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [capacity, setCapacity] = useState<number | ''>('');
@@ -75,7 +80,7 @@ export function AddPenInline({
         className="mt-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[0.75rem] font-semibold text-[var(--color-brand-primary-deep)] hover:bg-[var(--color-brand-accent)]/40"
       >
         <Plus className="h-3.5 w-3.5" />
-        Create a new pen
+        Create a new {unitWord}
       </button>
     );
   }
@@ -99,11 +104,11 @@ export function AddPenInline({
 
       <div className="space-y-2.5">
         <div>
-          <Label className="text-[0.6875rem]">Pen name / number *</Label>
+          <Label className="text-[0.6875rem]">{unit} name / number *</Label>
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Pen 1, House A…"
+            placeholder={unitNamePlaceholder}
             className="h-9 text-[0.8125rem]"
             autoFocus
           />

@@ -1,7 +1,5 @@
 import {
-  BarChart3, Bird, CreditCard, FileText, Info, LayoutDashboard, MessageCircle,
-  Package, Phone, Receipt, Settings, Snowflake, Stethoscope, Tractor,
-  TrendingUp, User, Users2, Wallet, Warehouse,
+  BarChart3, Bird, CreditCard, FileText, Fish, Info, LayoutDashboard, MessageCircle, Package, Phone, Receipt, Settings, Snowflake, Stethoscope, Tractor, TrendingUp, User, Users2, Wallet, Warehouse,
 } from 'lucide-react';
 import { DEFAULT_VERTICAL, type Vertical } from '@/lib/vertical';
 
@@ -171,8 +169,66 @@ const GREENHOUSE_GROUPS: NavGroup[] = [
  * their screens are not built yet and a menu of links that go nowhere
  * is worse than the one the farmer already knows.
  */
+/**
+ * Aquaculture's navigation.
+ *
+ * It was falling through to the poultry list, which is how a fish
+ * farmer ended up with "Pens and flocks" in their sidebar and a
+ * disease checker trained on chickens. Cold chain and greenhouse each
+ * got their own list when they were built; this one was missed, and
+ * the vertical shipped without it.
+ *
+ * Not the poultry list relabelled. Two items are gone rather than
+ * renamed:
+ *
+ * Disease check is a model trained on poultry photographs. Pointing
+ * a fish farmer at it would not give them a wrong answer about fish,
+ * it would give them a confident answer about a chicken disease,
+ * which is worse.
+ *
+ * Wallet goes because aquaculture is usesTokens: false — billing is
+ * on device subscription, so there is no per-bird token balance to
+ * show. Same call as cold chain.
+ *
+ * Sales stays: a pond is harvested and sold, which is the whole
+ * point of stocking it.
+ */
+const AQUACULTURE_GROUPS: NavGroup[] = [
+  {
+    items: [
+      { href: '/ponds', label: 'Dashboard', icon: LayoutDashboard },
+      { href: '/reports', label: 'Reports', icon: BarChart3 },
+    ],
+  },
+  {
+    heading: 'Account',
+    items: [
+      { href: '/farms', label: 'Farms', icon: Tractor },
+      { href: '/profile', label: 'Profile', icon: User },
+      // Same route as poultry's "Pens and flocks": one screen that
+      // lists the units and the cycles in them. Only the words differ,
+      // and the page reads them from the vertical config.
+      { href: '/pens-flocks', label: 'Ponds and stock batches', icon: Fish },
+      { href: '/users', label: 'Users', icon: Users2 },
+      { href: '/settings', label: 'Settings', icon: Settings },
+      { href: '/expenses', label: 'Expenses', icon: Receipt },
+      { href: '/sales', label: 'Sales', icon: TrendingUp },
+      { href: '/subscription', label: 'Subscription', icon: CreditCard },
+    ],
+  },
+  {
+    heading: 'Customer support',
+    items: [
+      { href: '/about', label: 'About this app', icon: Info },
+      { href: '/contact', label: 'Contact us', icon: Phone },
+      { href: '/community', label: 'WhatsApp community', icon: MessageCircle },
+    ],
+  },
+];
+
 export function navGroupsFor(vertical: Vertical = DEFAULT_VERTICAL): NavGroup[] {
   if (vertical === 'cold_chain') return COLD_CHAIN_GROUPS;
   if (vertical === 'greenhouse') return GREENHOUSE_GROUPS;
+  if (vertical === 'aquaculture') return AQUACULTURE_GROUPS;
   return NAV_GROUPS;
 }

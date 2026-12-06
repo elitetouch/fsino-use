@@ -41,6 +41,20 @@ export type VerticalConfig = {
    */
   cyclePlural: string | null;
   hasCycles: boolean;
+  /**
+   * What is actually inside the unit: a bird, a fish, a plant.
+   *
+   * The config already named the unit and the cycle and stopped
+   * there, so every screen that had to count the things themselves
+   * fell back to "birds". That is how a fish farmer was asked for
+   * the "Number of birds placed" on their own setup step.
+   *
+   * Plural is spelled out rather than noun + "s", because fish does
+   * not take one and "fishs" is the kind of detail that tells a
+   * customer the product was not built for them.
+   */
+  stock: string;
+  stockPlural: string;
   /** Poultry bills per bird; everything else on device subscription. */
   usesTokens: boolean;
   /** Where the unit list lives. Cold chain has its own screen. */
@@ -93,6 +107,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     cycle: 'Flock',
     cyclePlural: 'Flocks',
     hasCycles: true,
+    stock: 'bird',
+    stockPlural: 'birds',
     usesTokens: true,
     unitsHref: '/pens',
     dashboardHref: '/home',
@@ -115,6 +131,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     cycle: 'Crop',
     cyclePlural: 'Crops',
     hasCycles: true,
+    stock: 'plant',
+    stockPlural: 'plants',
     usesTokens: false,
     unitsHref: '/pens',
     dashboardHref: '/greenhouse',
@@ -137,6 +155,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     cycle: 'Crop',
     cyclePlural: 'Crops',
     hasCycles: true,
+    stock: 'plant',
+    stockPlural: 'plants',
     usesTokens: false,
     unitsHref: '/pens',
     // No dashboard of its own yet, so it keeps the poultry one.
@@ -163,6 +183,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     cycle: null,
     cyclePlural: null,
     hasCycles: false,
+    stock: 'item',
+    stockPlural: 'items',
     usesTokens: false,
     unitsHref: '/cold-rooms',
     // The room list IS the cold chain dashboard.
@@ -193,6 +215,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     cycle: 'Stock batch',
     cyclePlural: 'Stock batches',
     hasCycles: true,
+    stock: 'fish',
+    stockPlural: 'fish',
     usesTokens: false,
     unitsHref: '/pens',
     // /ponds, not /home. The poultry dashboard shows flock age,
