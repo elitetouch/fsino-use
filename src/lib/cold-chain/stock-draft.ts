@@ -41,6 +41,18 @@ export interface StockDraft {
   roomId: string;
   batchId: string;
   amount: string;
+  /**
+   * Who the stock went to, for an outward movement.
+   *
+   * Free text and optional: a trader selling off the back of a truck
+   * at Mile 12 does not know the buyer's name, and a field that
+   * blocked the dispatch until they invented one would simply be
+   * filled with a full stop. It matters to the operator who does
+   * know, because "where did the other thirty cartons go" is the
+   * question a stocktake asks and a dispatch with no customer cannot
+   * answer.
+   */
+  dispatchedTo: string;
   readonly caution?: string;
   readonly sourceText: string;
   readonly batchOptions: readonly BatchMatch<ColdChainBatchDto>[];
@@ -63,11 +75,13 @@ export type StockPlan =
       readonly batchId: string;
       readonly quantity: number;
       readonly status: 'dispatched' | 'discarded';
+      readonly dispatchedTo?: string;
     }
   | {
       readonly kind: 'close';
       readonly batchId: string;
       readonly status: 'dispatched' | 'discarded';
+      readonly dispatchedTo?: string;
     };
 
 /**
@@ -91,6 +105,7 @@ export function toStockDraft(
   index: number,
   inStore: readonly ColdChainBatchDto[],
   rooms: readonly RoomChoice[],
+  knownCustomers: readonly string[] = [],
 ): StockDraft {
   const matches = matchStoredBatch(m.label, inStore, m.quantity, m.unit);
   const roomMatches = matchRoom(m.destination, rooms);
@@ -103,12 +118,52 @@ export function toStockDraft(
     label: m.label ?? '',
     roomId: m.verb === 'in' && rooms.length === 1 ? rooms[0]!.id : '',
     batchId: '',
+    // "sold twenty cartons of tilapia TO MUSA" already gave us the
+    // name — the parser captures it as the movement's destination,
+    // and until now an outward movement threw it away because only a
+    // move had anywhere to put it.
+    //
+    // Pre-filled rather than applied: the same phrase can name a
+    // truck rather than a buyer, so it lands in a field the operator
+    // reads before saving. Not pre-filled for a write-off, which has
+    // no customer by definition.
+    dispatchedTo: m.verb === 'out' ? customerName(m.destination, knownCustomers) : '',
     amount: m.amount !== undefined ? String(m.amount) : '',
     caution: m.caution,
     sourceText: m.sourceText,
     batchOptions: matches.matches,
     roomOptions: roomMatches.matches.map((r) => ({ id: r.batch.id, name: r.batch.label })),
   };
+}
+
+/**
+ * The buyer's name, spelled the way this facility already spells it.
+ *
+ * THE PARSER LOWERCASES EVERYTHING, which is right for matching and
+ * wrong for a name. "sold twenty cartons to Musa Traders" comes back
+ * as "musa traders", and saving that creates a second customer
+ * beside the existing "Musa Traders" — the exact duplication the
+ * suggestion list exists to prevent, introduced by the feature meant
+ * to prevent it.
+ *
+ * So an existing customer wins on a case-insensitive match, and its
+ * stored spelling is used verbatim. With no match the name is title
+ * cased, because "musa traders" sitting in a column of properly
+ * cased names looks like a mistake and invites someone to "fix" it
+ * into a third spelling.
+ *
+ * Still only a pre-fill: it lands in a field the operator reads.
+ */
+function customerName(spoken: string | undefined, known: readonly string[]): string {
+  if (typeof spoken !== 'string' || spoken.trim() === '') return '';
+  const name = spoken.trim();
+
+  const existing = known.find(
+    (c) => typeof c === 'string' && c.toLowerCase() === name.toLowerCase(),
+  );
+  if (existing !== undefined) return existing;
+
+  return name.replace(/\b\p{L}/gu, (ch) => ch.toUpperCase());
 }
 
 /** A positive, finite number, or null. The gate every figure passes. */
@@ -207,7 +262,7 @@ export function planFor(d: StockDraft, defaultCurrency?: string): StockPlan {
       };
     }
     if (qty < held) {
-      return { kind: 'split', batchId: d.batchId, quantity: qty, status };
+      return { kind: 'split', batchId: d.batchId, quantity: qty, status, ...sentTo(d) };
     }
   }
 
@@ -215,7 +270,26 @@ export function planFor(d: StockDraft, defaultCurrency?: string): StockPlan {
   // with no recorded quantity to compare against: the whole thing
   // leaves. The consignment with no quantity is the honest case for a
   // close — there is no basis on which to divide it.
-  return { kind: 'close', batchId: d.batchId, status };
+  return { kind: 'close', batchId: d.batchId, status, ...sentTo(d) };
+}
+
+/**
+ * The customer, when there is one worth sending.
+ *
+ * Only on a dispatch. A write-off has no customer, and sending one
+ * would put a buyer's name against stock that was thrown away, which
+ * is the kind of thing that reads very badly on a report somebody
+ * takes to an insurer.
+ *
+ * Trimmed and capped at the column's own length rather than left to
+ * the server to reject: an operator who typed a long note into the
+ * wrong field should be told by the field, not by a toast after the
+ * stock has already failed to move.
+ */
+function sentTo(d: StockDraft): { dispatchedTo?: string } {
+  if (d.verb !== 'out') return {};
+  const name = d.dispatchedTo.trim().slice(0, 255);
+  return name === '' ? {} : { dispatchedTo: name };
 }
 
 /**
@@ -231,6 +305,13 @@ export function planFor(d: StockDraft, defaultCurrency?: string): StockPlan {
  * correct for every unit in STOCK_UNITS.
  */
 const UNCOUNTABLE: ReadonlySet<string> = new Set(['kg', 'g', 'ml']);
+
+/** " to Musa", or nothing. */
+function to(plan: StockPlan): string {
+  return 'dispatchedTo' in plan && plan.dispatchedTo !== undefined
+    ? ` to ${plan.dispatchedTo}`
+    : '';
+}
 
 function unitPhrase(unit: string, quantity: number): string {
   if (unit === '') return '';
@@ -269,7 +350,7 @@ export function outcomeSentence(d: StockDraft, plan: StockPlan): string {
       const held = chosen?.batch.quantity ?? 0;
       const left = Math.round((held - plan.quantity) * 1000) / 1000;
       const verb = plan.status === 'discarded' ? 'Writes off' : 'Dispatches';
-      return `${verb} ${plan.quantity}${unitPhrase(d.unit, plan.quantity)} of ${name} and leaves ${left}${unitPhrase(d.unit, left)} in store.`;
+      return `${verb} ${plan.quantity}${unitPhrase(d.unit, plan.quantity)} of ${name}${to(plan)} and leaves ${left}${unitPhrase(d.unit, left)} in store.`;
     }
 
     case 'close': {
@@ -277,7 +358,7 @@ export function outcomeSentence(d: StockDraft, plan: StockPlan): string {
       const verb = plan.status === 'discarded' ? 'Writes off' : 'Dispatches';
       return `${verb} the whole consignment of ${name}${
         typeof held === 'number' ? ` (${held}${unitPhrase(d.unit, held)})` : ''
-      }.`;
+      }${to(plan)}.`;
     }
   }
 }
