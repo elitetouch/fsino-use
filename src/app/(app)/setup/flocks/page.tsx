@@ -96,7 +96,36 @@ type FormValues = z.infer<typeof schema>;
 export default function SetupFlocksPage() {
   const router = useRouter();
   const qc = useQueryClient();
-  const { vertical, isLoading: verticalLoading } = useVertical();
+  const {
+    vertical,
+    isLoading: verticalLoading,
+    unit,
+    cycle,
+    cyclePlural,
+    stock,
+    stockPlural,
+  } = useVertical();
+
+  // THIS WIZARD IS SHARED AND ITS WORDS WERE NOT.
+  //
+  // Greenhouse escaped the problem by getting its own page; cold
+  // chain has no cycles at all. Aquaculture runs through here, and
+  // every label said flock, pen and bird, so a fish farmer reached
+  // step 3 of their own setup and was asked to place a flock in a
+  // pen. The vertical config has carried the right words since it
+  // was written; this screen simply never read them.
+  const cycleWord = (cycle ?? 'flock').toLowerCase();
+  const cyclePluralWord = (cyclePlural ?? 'flocks').toLowerCase();
+  const unitWord = unit.toLowerCase();
+  const stockWord = stock.toLowerCase();
+  const stockPluralWord = stockPlural.toLowerCase();
+
+  // Production type is a poultry question. Broiler, cockerel, layer
+  // and dual-purpose mean nothing in a pond, and what a fish farmer
+  // would answer instead — the species — belongs on the pond, where
+  // it sets the oxygen floor, not on the batch. So the selector is
+  // hidden off poultry and the field carries the schema's default.
+  const asksProductionType = vertical === 'poultry';
 
   // A greenhouse belongs on /setup/crops. Step 2 sends it there, so
   // reaching this page means a back button, a stale bookmark, or a farm
@@ -280,13 +309,13 @@ export default function SetupFlocksPage() {
         className="mt-2 font-extrabold tracking-tight text-[var(--color-brand-fg)]"
         style={{ fontSize: 'var(--text-h1)' }}
       >
-        Place your first flock
+        Place your first {cycleWord}
       </h1>
       <p
         className="mt-2 text-[var(--color-brand-muted)]"
         style={{ fontSize: 'var(--text-lead)' }}
       >
-        Three quick questions. You can add more flocks later from the dashboard.
+        Three quick questions. You can add more {cyclePluralWord} later from the dashboard.
       </p>
 
       {/* Existing flocks */}
@@ -309,7 +338,7 @@ export default function SetupFlocksPage() {
                     {f.breed} · {capitalise(f.productionType)}
                   </p>
                   <p className="text-xs text-[var(--color-brand-muted)]">
-                    {f.placedBirds.toLocaleString()} birds · placed {fmtDate(f.startDate)}
+                    {f.placedBirds.toLocaleString()} {stockPluralWord} · placed {fmtDate(f.startDate)}
                   </p>
                 </div>
               </li>
@@ -322,7 +351,7 @@ export default function SetupFlocksPage() {
       <div className="mt-7 rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface-soft)]/60 p-5">
         <div className="mb-4 flex items-center justify-between">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
-            Add flock · part {stepNumber} of {STEPS.length}
+            Add {cycleWord} · part {stepNumber} of {STEPS.length}
           </p>
           <SubStepDots current={step} />
         </div>
@@ -337,6 +366,7 @@ export default function SetupFlocksPage() {
         >
           {step === 'basics' && (
             <>
+              {asksProductionType && (
               <div>
                 <Label>Production type *</Label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -365,15 +395,16 @@ export default function SetupFlocksPage() {
                 </div>
                 <FieldError message={form.formState.errors.production_type?.message} />
               </div>
+              )}
 
               <div>
-                <Label htmlFor="pen_id">Place in pen *</Label>
+                <Label htmlFor="pen_id">Place in {unitWord} *</Label>
                 <select
                   id="pen_id"
                   {...form.register('pen_id')}
                   className="block h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3.5 text-[0.9375rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
                 >
-                  <option value="">{freePens.length === 0 ? 'No free pens yet. Create one below' : 'Pick a pen…'}</option>
+                  <option value="">{freePens.length === 0 ? `No free ${unitWord}s yet. Create one below` : `Pick a ${unitWord}…`}</option>
                   {freePens.map((p: PenDto) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
@@ -384,7 +415,8 @@ export default function SetupFlocksPage() {
                 <FieldError message={form.formState.errors.pen_id?.message} />
                 {freePens.length === 0 && (
                   <p className="mt-1.5 text-xs text-[var(--color-brand-muted)]">
-                    A pen keeps your birds&rsquo; records clean from day one. Create one below.
+                    A {unitWord} keeps your {stockPluralWord}&rsquo; records clean from day one.
+                    Create one below.
                   </p>
                 )}
                 {/* Inline pen creator — keeps the user in flow without
@@ -458,7 +490,7 @@ export default function SetupFlocksPage() {
                 <FieldError message={form.formState.errors.breed?.message} />
               </div>
               <div>
-                <Label htmlFor="placed_birds">Number of birds placed *</Label>
+                <Label htmlFor="placed_birds">Number of {stockPluralWord} placed *</Label>
                 <Input
                   id="placed_birds"
                   type="number"

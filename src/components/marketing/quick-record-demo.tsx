@@ -225,7 +225,7 @@ export function QuickRecordDemo() {
             </span>
           ))}
           {expenses.length > 0 && (
-            <span className="animate-fade-in inline-flex items-center rounded-full bg-[var(--color-brand-fg)] px-2.5 py-1 text-[0.71875rem] font-bold text-white">
+            <span className="animate-fade-in inline-flex items-center rounded-full bg-[var(--color-brand-fg)] px-2.5 py-1 text-[0.71875rem] font-bold text-[var(--color-brand-on-fg)]">
               Goes to your expenses
             </span>
           )}

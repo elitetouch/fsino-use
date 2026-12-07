@@ -169,7 +169,7 @@ function FlockPreviewCard() {
             </p>
             <p className="mt-0.5 text-lg font-bold">₦ 1,840</p>
           </div>
-          <span className="rounded-full bg-[var(--color-brand-surface)]/15 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-wider text-white">
+          <span className="rounded-full bg-white/15 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-wider text-white">
             ↓ 6% vs last
           </span>
         </div>

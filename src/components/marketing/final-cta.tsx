@@ -39,7 +39,7 @@ export function FinalCTA() {
           />
           <div
             aria-hidden
-            className="animate-blob pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[var(--color-brand-surface)]/10 blur-3xl"
+            className="animate-blob pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10 blur-3xl"
           />
 
           <p className="relative text-xs font-semibold uppercase tracking-[0.18em] text-white/75">

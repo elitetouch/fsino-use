@@ -48,7 +48,7 @@ export function PhoneMockup() {
               <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white/75">
                 Today
               </p>
-              <span className="rounded-full bg-[var(--color-brand-surface)]/20 px-2 py-0.5 text-[0.5625rem] font-semibold uppercase tracking-wider">
+              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[0.5625rem] font-semibold uppercase tracking-wider">
                 4 tasks
               </span>
             </div>

@@ -37,8 +37,8 @@ export function PlayStoreButton({
         'group inline-flex items-center rounded-full transition-all duration-200 active:scale-[0.98]',
         sm ? 'h-11 gap-2.5 px-4' : 'h-14 gap-3 px-5 sm:h-[60px] sm:px-6',
         isDark
-          ? 'bg-[var(--color-brand-fg)] text-white hover:bg-black'
-          : 'border-2 border-[var(--color-brand-surface)]/30 bg-[var(--color-brand-surface)]/10 text-white backdrop-blur hover:bg-[var(--color-brand-surface)]/15',
+          ? 'bg-[var(--color-brand-fg)] text-[var(--color-brand-on-fg)] hover:bg-black'
+          : 'border-2 border-white/30 bg-white/10 text-white backdrop-blur hover:bg-white/15',
         className,
       )}
     >
