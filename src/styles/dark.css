@@ -39,8 +39,21 @@
   /* Text. */
   --dark-fg: #e9efeb;
   --dark-fg-soft: #c6d2cb;
-  --dark-muted: #9baba2;
-  --dark-muted-soft: #808f87;
+  /* LIFTED TO CLEAR AAA, NOT JUST AA.
+     ---------------------------------
+     These were #9baba2 and #808f87, which measure 6.64:1 and 4.70:1
+     on surface-soft. Both pass the AA minimum of 4.5 and both were
+     reported as hard to read, which is the gap between a standard
+     and a person: 4.5:1 is the floor for someone with ordinary
+     sight, and body copy that a farmer reads in a shed at 5am wants
+     the 7:1 AAA bar.
+
+     Measured against surface-soft, the lightest dark surface and so
+     the hardest case; they are more comfortable still on the card
+     and the page. muted stays brighter than muted-soft, so the
+     hierarchy holds; the whole range just moved up. */
+  --dark-muted: #b2c2b8;        /* 8.58:1 on surface-soft */
+  --dark-muted-soft: #a8b8ae;   /* 7.69:1 on surface-soft */
 
   /* Lines. Borders are non-text, so they answer to 3:1 against the
      surface they divide, not 4.5. */
@@ -54,8 +67,14 @@
      icon. A filled button is a different problem and keeps a deep
      green with white on it, because there the green is the
      background. */
-  --dark-primary: #3ddc84;
-  --dark-primary-deep: #2eb56c;
+  --dark-primary: #3ddc84;      /* 8.94:1 on surface-soft */
+  /* LIGHTER THAN primary IN THE DARK THEME, which looks like a typo
+     and is not. "Deep" is a light-theme idea: there, hover darkens.
+     On a dark surface hover has to LIGHTEN or the control looks
+     disabled when you touch it. The same token is also used as a
+     small label colour, where the old #2eb56c measured 6.03:1, and
+     lifting it fixes the button and the label in one move. */
+  --dark-primary-deep: #4ee391; /* 9.66:1 on surface-soft */
   --dark-primary-dark: #1d7a48;
 
   /* The pale mint that works as a background in the light theme is a
@@ -311,6 +330,9 @@
      the card rather than a sticker on it. */
   --color-brand-on-fg: #0c1310;
   --color-brand-on-danger: #2b0a0b;
+  /* In the dark the fill IS the bright green, because the label on
+     it is near-black. */
+  --color-brand-primary-fill: var(--dark-primary);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -329,5 +351,6 @@
     --color-brand-on-primary: #06140c;
     --color-brand-on-fg: #0c1310;
     --color-brand-on-danger: #2b0a0b;
+    --color-brand-primary-fill: var(--dark-primary);
   }
 }

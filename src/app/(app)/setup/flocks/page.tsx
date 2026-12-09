@@ -104,6 +104,8 @@ export default function SetupFlocksPage() {
     cyclePlural,
     stock,
     stockPlural,
+    breedLabel,
+    breedPlaceholder,
   } = useVertical();
 
   // THIS WIZARD IS SHARED AND ITS WORDS WERE NOT.
@@ -454,8 +456,14 @@ export default function SetupFlocksPage() {
 
           {step === 'breed' && (
             <>
+              {/* The breed catalogue is poultry: Cobb, Ross, Arbor
+                  Acres. For any other vertical it comes back empty,
+                  and an empty dropdown above a free-text field reads
+                  as something failing to load. Hidden there, and the
+                  text field below carries the whole job. */}
+              {asksProductionType && (
               <div>
-                <Label htmlFor="breed_id">Breed *</Label>
+                <Label htmlFor="breed_id">{breedLabel} *</Label>
                 <select
                   id="breed_id"
                   {...form.register('breed_id', {
@@ -477,14 +485,15 @@ export default function SetupFlocksPage() {
                   ))}
                 </select>
                 <p className="mt-1.5 text-xs text-[var(--color-brand-muted)]">
-                  Don’t see yours? Type the breed name below.
+                  Don’t see yours? Type the name below.
                 </p>
               </div>
+              )}
               <div>
-                <Label htmlFor="breed">Breed name *</Label>
+                <Label htmlFor="breed">{breedLabel} name *</Label>
                 <Input
                   id="breed"
-                  placeholder="Cobb 500"
+                  placeholder={breedPlaceholder}
                   {...form.register('breed')}
                 />
                 <FieldError message={form.formState.errors.breed?.message} />

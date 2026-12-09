@@ -17,7 +17,9 @@
 @theme {
   /* Primary palette */
   --color-brand-primary: #15a34a;
-  --color-brand-primary-deep: #0f7c39;
+  /* The accent green is 3.3:1 against white, so it is a BRAND colour
+     and a fill, never a label. Text uses the deep step below. */
+  --color-brand-primary-deep: #0a5b29;   /* 8.26:1 on white, 7.09 on the mint accent */
   --color-brand-primary-dark: #0a4d24;
   --color-brand-accent: #d6f5e3;        /* very pale mint for backgrounds */
   --color-brand-accent-strong: #a7f3c2; /* mint pop */
@@ -30,11 +32,24 @@
   --color-brand-surface-soft: #f6f8fa;
   --color-brand-fg: #0b1410;
   --color-brand-fg-soft: #1f2a24;
-  --color-brand-muted: #5b6b5f;
-  --color-brand-muted-soft: #8c9690;
+  /* Lifted to clear AAA on every surface it is used on, including
+     the mint accent panel, which is the hardest of the three. The
+     body copy under a heading is not decoration; it is where the
+     instruction actually lives. */
+  --color-brand-muted: #465248;          /* 8.2:1 on white, 7.04 on the mint accent */
+  /* Was #8c9690, which is 3.05:1 on white and fails AA outright. It
+     carries the smallest copy in the app, which is exactly the text
+     a farmer with tired eyes is squinting at. */
+  --color-brand-muted-soft: #55615a;     /* 6.47:1 on white, 5.56 on the mint accent */
   --color-brand-border: #e7ede3;
   --color-brand-border-strong: #d0d8cb;
   --color-brand-input-border: #d4dcce;
+
+  /* THE FILL UNDER A PRIMARY BUTTON, which is not the brand green.
+     White on #15a34a is 3.3:1 and fails AA for button text; the
+     brand colour stays what it is and the fill goes a step deeper,
+     so the button looks like the brand and the label can be read. */
+  --color-brand-primary-fill: #0d6b31;   /* 6.64:1 with white */
 
   /* States */
   --color-brand-danger: #c1272d;

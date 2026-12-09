@@ -55,6 +55,15 @@ export type VerticalConfig = {
    */
   stock: string;
   stockPlural: string;
+  /**
+   * What the thing in the unit is a KIND of.
+   *
+   * A chicken has a breed, a fish has a species, a crop has a
+   * variety. The shared setup wizard asked every one of them for a
+   * "Breed" and suggested "Cobb 500", which is a broiler.
+   */
+  breedLabel: string;
+  breedPlaceholder: string;
   /** Poultry bills per bird; everything else on device subscription. */
   usesTokens: boolean;
   /** Where the unit list lives. Cold chain has its own screen. */
@@ -109,6 +118,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasCycles: true,
     stock: 'bird',
     stockPlural: 'birds',
+    breedLabel: 'Breed',
+    breedPlaceholder: 'Cobb 500',
     usesTokens: true,
     unitsHref: '/pens',
     dashboardHref: '/home',
@@ -133,6 +144,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasCycles: true,
     stock: 'plant',
     stockPlural: 'plants',
+    breedLabel: 'Variety',
+    breedPlaceholder: 'Roma VF',
     usesTokens: false,
     unitsHref: '/pens',
     dashboardHref: '/greenhouse',
@@ -157,6 +170,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasCycles: true,
     stock: 'plant',
     stockPlural: 'plants',
+    breedLabel: 'Variety',
+    breedPlaceholder: 'Roma VF',
     usesTokens: false,
     unitsHref: '/pens',
     // No dashboard of its own yet, so it keeps the poultry one.
@@ -185,6 +200,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasCycles: false,
     stock: 'item',
     stockPlural: 'items',
+    breedLabel: 'Kind',
+    breedPlaceholder: 'Vaccine, tilapia, tomatoes',
     usesTokens: false,
     unitsHref: '/cold-rooms',
     // The room list IS the cold chain dashboard.
@@ -217,6 +234,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasCycles: true,
     stock: 'fish',
     stockPlural: 'fish',
+    breedLabel: 'Species',
+    breedPlaceholder: 'Catfish, tilapia',
     usesTokens: false,
     unitsHref: '/pens',
     // /ponds, not /home. The poultry dashboard shows flock age,
