@@ -74,6 +74,22 @@ export type VerticalConfig = {
   /** Poultry bills per bird; everything else on device subscription. */
   usesTokens: boolean;
   /**
+   * May this vertical open the disease checker?
+   *
+   * The checker is a model trained on photographs of CHICKENS. Shown
+   * a catfish it does not abstain, it returns a poultry disease with
+   * a confidence score beside it, and a farmer may dose a pond on the
+   * strength of it.
+   *
+   * This was previously inferred from hasCycles, which is not the
+   * same question: aquaculture and greenhouse both have cycles, so
+   * both reached the checker. It is a capability now, declared per
+   * vertical, so the answer cannot be deduced wrongly from an
+   * unrelated flag. A vertical turns this on when a model has been
+   * trained on ITS species, and not before.
+   */
+  hasDiseaseCheck: boolean;
+  /**
    * The lucide icon name for one batch of stock.
    *
    * A bird glyph was hard-coded beside every batch in the setup
@@ -146,6 +162,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedLabel: 'Breed',
     breedPlaceholder: 'Cobb 500',
     usesTokens: true,
+    hasDiseaseCheck: true,
     stockIcon: 'bird',
     stockPurchaseLabel: 'Birds / DOC placement',
     unitsHref: '/pens',
@@ -174,6 +191,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedLabel: 'Variety',
     breedPlaceholder: 'Roma VF',
     usesTokens: false,
+    hasDiseaseCheck: false,
     stockIcon: 'sprout',
     stockPurchaseLabel: 'Seedlings / planting',
     unitsHref: '/pens',
@@ -202,6 +220,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedLabel: 'Variety',
     breedPlaceholder: 'Roma VF',
     usesTokens: false,
+    hasDiseaseCheck: false,
     stockIcon: 'droplets',
     stockPurchaseLabel: 'Planting inputs',
     unitsHref: '/pens',
@@ -234,6 +253,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedLabel: 'Kind',
     breedPlaceholder: 'Vaccine, tilapia, tomatoes',
     usesTokens: false,
+    hasDiseaseCheck: false,
     stockIcon: 'snowflake',
     stockPurchaseLabel: 'Stock intake',
     unitsHref: '/cold-rooms',
@@ -270,6 +290,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedLabel: 'Species',
     breedPlaceholder: 'Catfish, tilapia',
     usesTokens: false,
+    hasDiseaseCheck: false,
     stockIcon: 'fish',
     stockPurchaseLabel: 'Fingerlings / stocking',
     unitsHref: '/pens',
@@ -353,7 +374,11 @@ const CYCLE_ONLY_PREFIXES = [
   '/pens',
   '/pens-flocks',
   '/reports',
-  '/diagnose',
+  // '/diagnose' is deliberately NOT here. It is gated on
+  // hasDiseaseCheck in useVerticalRouteGuard, because "does this
+  // vertical have cycles" and "has a model been trained on this
+  // vertical's species" are different questions and conflating them
+  // let two verticals through.
   '/sales',
   '/wallet',
   '/shop',
@@ -390,9 +415,21 @@ export function isCycleOnlyPath(pathname: string | null): boolean {
  */
 export function useVerticalRouteGuard(pathname: string | null): boolean {
   const router = useRouter();
-  const { hasCycles, unitsHref, dashboardHref, isLoading } = useVertical();
+  const { hasCycles, hasDiseaseCheck, unitsHref, dashboardHref, isLoading } =
+    useVertical();
 
   const blocked = !isLoading && !hasCycles && isCycleOnlyPath(pathname);
+
+  // /diagnose is NOT a cycle question. It was sitting in
+  // CYCLE_ONLY_PREFIXES, which blocks it only for a vertical with no
+  // cycles, so aquaculture and greenhouse — both of which have
+  // cycles — walked straight into a model trained on chickens and
+  // got a poultry diagnosis for a catfish. Gated on the capability
+  // itself now.
+  const blockedDiagnosis =
+    !isLoading &&
+    !hasDiseaseCheck &&
+    (pathname === '/diagnose' || (pathname?.startsWith('/diagnose/') ?? false));
 
   // A vertical WITH cycles can still have its own dashboard. Greenhouse
   // does, and /home is where login lands, so without this a grower
@@ -403,12 +440,12 @@ export function useVerticalRouteGuard(pathname: string | null): boolean {
     !isLoading && pathname === '/home' && dashboardHref !== '/home';
 
   useEffect(() => {
-    if (blocked) {
-      router.replace(unitsHref);
+    if (blocked || blockedDiagnosis) {
+      router.replace(blockedDiagnosis ? dashboardHref : unitsHref);
       return;
     }
     if (wrongDashboard) router.replace(dashboardHref);
-  }, [blocked, wrongDashboard, unitsHref, dashboardHref, router]);
+  }, [blocked, blockedDiagnosis, wrongDashboard, unitsHref, dashboardHref, router]);
 
-  return blocked || wrongDashboard;
+  return blocked || blockedDiagnosis || wrongDashboard;
 }

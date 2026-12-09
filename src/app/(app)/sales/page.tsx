@@ -1,5 +1,7 @@
 'use client';
 
+import { useVertical } from '@/lib/vertical';
+import { useStockIcon } from '@/components/app/stock-icon';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -29,7 +31,11 @@ import { useCurrentFarmId } from '@/lib/farm-context';
  * pen and nobody recorded what they went for" — which shows up as a
  * ₦0 revenue line and a fake loss on the cycle P&L.
  */
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
 export default function SalesPage() {
+  const { stock, stockPlural, unit } = useVertical();
+  const StockGlyph = useStockIcon();
   // Scopes the flocks cache to this farm — without it, switching
   // farms reused the previous farm's cached list.
   const farmId = useCurrentFarmId();
@@ -66,7 +72,7 @@ export default function SalesPage() {
       <PageHeader
         eyebrow="Sales"
         title="Money-in ledger"
-        description="Every bird sale on this farm. Sales logged without a price show at the top. Pricing them is what completes a cycle's profit figure."
+        description={`Every ${stock} sale on this farm. Sales logged without a price show at the top. Pricing them is what completes a cycle's profit figure.`}
         actions={
           <Gate perm="sales.record">
             <Button size="sm" className="h-10" onClick={() => setLogOpen(true)}>
@@ -79,10 +85,10 @@ export default function SalesPage() {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatTile icon={Coins} label="Revenue recorded" value={money(totals.revenue)} tone="bg-emerald-50 text-emerald-800" />
-        <StatTile icon={Bird} label="Birds priced" value={num(totals.birdsPriced)} tone="bg-slate-50 text-slate-800" />
+        <StatTile icon={StockGlyph} label={`${cap(stockPlural)} priced`} value={num(totals.birdsPriced)} tone="bg-slate-50 text-slate-800" />
         <StatTile
           icon={AlertTriangle}
-          label="Birds awaiting a price"
+          label={`${cap(stockPlural)} awaiting a price`}
           value={num(totals.birdsUnpriced)}
           tone={totals.birdsUnpriced > 0 ? 'bg-amber-50 text-amber-800' : 'bg-slate-50 text-slate-800'}
         />
@@ -100,7 +106,7 @@ export default function SalesPage() {
                 {num(unpriced.length)} {unpriced.length === 1 ? 'sale needs' : 'sales need'} a price
               </p>
               <p className="mt-0.5 text-[0.75rem] leading-relaxed text-amber-900">
-                These birds left the pen but no sale amount was recorded, so they count as
+                These {stockPlural} left the {unit.toLowerCase()} but no sale amount was recorded, so they count as
                 ₦0 revenue and make the cycle look like a loss. Add what they sold for to
                 complete the profit figure.
               </p>
@@ -143,7 +149,7 @@ export default function SalesPage() {
             </p>
             <p className="mt-1 text-[0.75rem] text-[var(--color-brand-muted)]">
               {priced.length === 0
-                ? 'Log a sale when birds leave the farm. Revenue here feeds straight into each cycle’s profit figure.'
+                ? `Log a sale when ${stockPlural} leave the farm. Revenue here feeds straight into each cycle’s profit figure.`
                 : 'Try a different cycle name or note.'}
             </p>
           </div>
@@ -186,6 +192,7 @@ function StatTile({ icon: Icon, label, value, tone }: {
 
 /** A sale with birds but no money — priced inline, no dialog. */
 function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) {
+  const { stock, stockPlural } = useVertical();
   const [amount, setAmount] = useState('');
   /**
    * WHICH NUMBER THE FARMER IS TYPING.
@@ -210,7 +217,7 @@ function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) 
   const price = useMutation({
     mutationFn: () => endpoints.priceSale(row.flockId, row.id, value),
     onSuccess: () => {
-      toast.success(`${money(value)} recorded for ${num(row.birds)} birds.`);
+      toast.success(`${money(value)} recorded for ${num(row.birds)} ${stockPlural}.`);
       onPriced();
     },
     onError: (e) => toast.error(apiErrorMessage(e)),
@@ -220,7 +227,7 @@ function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) 
     <li className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <p className="truncate text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
-          {num(row.birds)} {row.birds === 1 ? 'bird' : 'birds'}
+          {num(row.birds)} {row.birds === 1 ? stock : stockPlural}
           <span className="ml-2 font-normal text-[var(--color-brand-muted)]">
             {row.flockName ?? 'Unknown cycle'}
           </span>
@@ -232,7 +239,7 @@ function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) 
           {perBird !== null
             ? basis === 'each'
               ? ` · ${num(row.birds)} × ${money(typed)} = ${money(value)}`
-              : ` · ≈ ${money(perBird)} per bird`
+              : ` · ≈ ${money(perBird)} per ${stock}`
             : ''}
         </p>
       </div>
@@ -244,10 +251,10 @@ function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) 
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'))}
             inputMode="decimal"
-            placeholder={basis === 'each' ? 'Price per bird' : 'Sale amount'}
+            placeholder={basis === 'each' ? `Price per ${stock}` : 'Sale amount'}
             aria-label={basis === 'each'
-              ? `Price per bird, for ${row.birds} birds`
-              : `Total sale amount for ${row.birds} birds`}
+              ? `Price per ${stock}, for ${row.birds} ${stockPlural}`
+              : `Total sale amount for ${row.birds} ${stockPlural}`}
             className="w-32 bg-transparent text-[0.84375rem] font-bold tabular-nums outline-none placeholder:font-normal placeholder:text-[var(--color-brand-muted-soft)]"
           />
         </div>
@@ -281,18 +288,19 @@ function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) 
 }
 
 function PricedRow({ row }: { row: SaleRow }) {
+  const { stock, stockPlural } = useVertical();
   return (
     <li className="flex items-center justify-between gap-3 px-4 py-3">
       <div className="min-w-0">
         <p className="truncate text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
-          {num(row.birds)} {row.birds === 1 ? 'bird' : 'birds'}
+          {num(row.birds)} {row.birds === 1 ? stock : stockPlural}
           <span className="ml-2 font-normal text-[var(--color-brand-muted)]">
             {row.flockName ?? 'Unknown cycle'}
           </span>
         </p>
         <p className="mt-0.5 truncate text-[0.71875rem] text-[var(--color-brand-muted)]">
           {row.recordDate ? fmtDate(row.recordDate) : '—'}
-          {row.pricePerBird ? ` · ${money(row.pricePerBird)} per bird` : ''}
+          {row.pricePerBird ? ` · ${money(row.pricePerBird)} per ${stock}` : ''}
           {row.createdByName ? ` · ${row.createdByName}` : ''}
         </p>
       </div>
@@ -312,6 +320,7 @@ function PricedRow({ row }: { row: SaleRow }) {
 
 /** Log a brand-new sale against a cycle. */
 function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { stock } = useVertical();
   const qc = useQueryClient();
   const farmId = useCurrentFarmId();
   const [flockId, setFlockId] = useState('');
@@ -413,7 +422,7 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
 
           {birdsNum > 0 && amountNum > 0 && (
             <p className="text-[0.75rem] text-[var(--color-brand-muted)]">
-              That&rsquo;s <strong>{money(amountNum / birdsNum)}</strong> per bird.
+              That&rsquo;s <strong>{money(amountNum / birdsNum)}</strong> per {stock}.
             </p>
           )}
 

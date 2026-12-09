@@ -196,6 +196,7 @@ export default function DailyRecordPreferencesPage() {
             not reworded, it is not rendered: three dead toggles on a
             fish farmer's settings screen are worse than none. */}
         {usesTokens ? (
+          // poultry-copy: the whole section is gated on usesTokens
           <Section title="Egg collection" hint="Layer flocks only.">
             <SubToggleRow
               label="Include egg collection"
@@ -220,6 +221,7 @@ export default function DailyRecordPreferencesPage() {
 
         {/* Egg size and weight: poultry's too, same reason. */}
         {usesTokens ? (
+          // poultry-copy: the whole section is gated on usesTokens
           <Section title="Egg size and weight" hint="Layer flocks only.">
             <SubToggleRow
               label="Enter egg size"
