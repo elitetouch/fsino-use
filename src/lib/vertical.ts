@@ -21,6 +21,13 @@ import { useCurrentFarmId } from '@/lib/farm-context';
  * day rather than through a new concept.
  */
 
+/**
+ * Icons a stock batch can carry. Kept to a closed union rather than
+ * an open string so a typo fails the build instead of rendering a
+ * blank square.
+ */
+export type StockIconName = 'bird' | 'fish' | 'sprout' | 'droplets' | 'snowflake';
+
 export type Vertical =
   | 'poultry'
   | 'greenhouse'
@@ -66,6 +73,24 @@ export type VerticalConfig = {
   breedPlaceholder: string;
   /** Poultry bills per bird; everything else on device subscription. */
   usesTokens: boolean;
+  /**
+   * The lucide icon name for one batch of stock.
+   *
+   * A bird glyph was hard-coded beside every batch in the setup
+   * wizard, so a fish farm's catfish sat behind a chicken. The
+   * icon is small and nobody files a bug about it, which is
+   * exactly why it survives.
+   */
+  stockIcon: StockIconName;
+  /**
+   * The expense category for buying the stock itself.
+   *
+   * The ledger offered "Birds / DOC placement" to every vertical.
+   * DOC is day-old chick. A fish farmer filing the cost of their
+   * fingerlings had to post it under birds, and the cost of a cold
+   * room's intake had nowhere honest to go at all.
+   */
+  stockPurchaseLabel: string;
   /** Where the unit list lives. Cold chain has its own screen. */
   unitsHref: string;
   /**
@@ -121,6 +146,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedLabel: 'Breed',
     breedPlaceholder: 'Cobb 500',
     usesTokens: true,
+    stockIcon: 'bird',
+    stockPurchaseLabel: 'Birds / DOC placement',
     unitsHref: '/pens',
     dashboardHref: '/home',
     capacityLabel: 'Capacity (birds)',
@@ -147,6 +174,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedLabel: 'Variety',
     breedPlaceholder: 'Roma VF',
     usesTokens: false,
+    stockIcon: 'sprout',
+    stockPurchaseLabel: 'Seedlings / planting',
     unitsHref: '/pens',
     dashboardHref: '/greenhouse',
     capacityLabel: 'Growing area (m²)',
@@ -173,6 +202,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedLabel: 'Variety',
     breedPlaceholder: 'Roma VF',
     usesTokens: false,
+    stockIcon: 'droplets',
+    stockPurchaseLabel: 'Planting inputs',
     unitsHref: '/pens',
     // No dashboard of its own yet, so it keeps the poultry one.
     dashboardHref: '/home',
@@ -203,6 +234,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedLabel: 'Kind',
     breedPlaceholder: 'Vaccine, tilapia, tomatoes',
     usesTokens: false,
+    stockIcon: 'snowflake',
+    stockPurchaseLabel: 'Stock intake',
     unitsHref: '/cold-rooms',
     // The room list IS the cold chain dashboard.
     dashboardHref: '/cold-rooms',
@@ -237,6 +270,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedLabel: 'Species',
     breedPlaceholder: 'Catfish, tilapia',
     usesTokens: false,
+    stockIcon: 'fish',
+    stockPurchaseLabel: 'Fingerlings / stocking',
     unitsHref: '/pens',
     // /ponds, not /home. The poultry dashboard shows flock age,
     // mortality, feed conversion and birds sold; three of those mean

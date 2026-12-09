@@ -3,6 +3,7 @@
 import {
   SubPageHeader, Section, ToggleRow, ComingSoonRow, SectionSkeleton,
 } from '@/components/settings/primitives';
+import { useVertical } from '@/lib/vertical';
 import { PushDeviceCard } from '@/components/settings/push-device-card';
 import { useMyPreferences, useUpdateMyPreferences } from '@/lib/use-preferences';
 
@@ -33,7 +34,10 @@ import { useMyPreferences, useUpdateMyPreferences } from '@/lib/use-preferences'
  * hard farm ceiling — see PreferenceSchema::effectiveDailyRecord
  * for the asymmetry.)
  */
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
 export default function NotificationsPage() {
+  const { stock, stockPlural, unit } = useVertical();
   const prefs = useMyPreferences();
   const mutate = useUpdateMyPreferences();
 
@@ -66,10 +70,10 @@ export default function NotificationsPage() {
 
         <Section
           title="Farm alerts"
-          hint="Problems worth knowing about before they cost you birds."
+          hint={`Problems worth knowing about before they cost you ${stockPlural}.`}
         >
           <ToggleRow
-            label="Pen alerts"
+            label={`${unit} alerts`}
             desc="Sudden mortality, feed drop, heat stress, ammonia spike, stalled growth."
             checked={!!n.penkeep_alerts}
             onChange={(v) => flip('penkeep_alerts', v)}
@@ -96,7 +100,7 @@ export default function NotificationsPage() {
             onChange={(v) => flip('vaccination_reminders', v)}
           />
           <ToggleRow
-            label="Bird weighing reminders"
+            label={`${cap(stock)} weighing reminders`}
             desc="Weekly nudge to record manual weigh-ins."
             checked={!!n.bird_weighing_reminders}
             onChange={(v) => flip('bird_weighing_reminders', v)}

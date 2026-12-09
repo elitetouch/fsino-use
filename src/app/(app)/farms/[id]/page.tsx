@@ -1,5 +1,7 @@
 'use client';
 
+import { useStockIcon } from '@/components/app/stock-icon';
+import { useVertical } from '@/lib/vertical';
 import { use, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -227,6 +229,13 @@ function Logo({
 /* ─────────────────────────── Details (view + edit) ─────────────────────────── */
 
 function DetailsBlock({ farm, canEdit }: { farm: FarmDto; canEdit: boolean }) {
+  const {
+    capacityLabel,
+    capacityUnit,
+    cyclePlural,
+    stockIcon,
+    usesTokens,
+  } = useVertical();
   const qc = useQueryClient();
   const [editing, setEditing] = useState(false);
 
@@ -315,7 +324,7 @@ function DetailsBlock({ farm, canEdit }: { farm: FarmDto; canEdit: boolean }) {
               <FieldError message={errors.state} />
             </div>
             <div>
-              <Label htmlFor="farm-capacity">Capacity (birds)</Label>
+              <Label htmlFor="farm-capacity">{capacityLabel}</Label>
               <Input
                 id="farm-capacity"
                 type="number"
@@ -342,31 +351,38 @@ function DetailsBlock({ farm, canEdit }: { farm: FarmDto; canEdit: boolean }) {
             />
             <FieldError message={errors.address} />
           </div>
-          <div>
-            <Label>Primary production</Label>
-            <div className="mt-1 grid grid-cols-3 gap-2">
-              {(['broiler', 'layer', 'mixed'] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setProduction(opt)}
-                  disabled={save.isPending}
-                  className={cn(
-                    'flex flex-col items-center gap-1 rounded-lg border px-3 py-3 text-[0.71875rem] font-semibold transition',
-                    production === opt
-                      ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-accent)]/40 text-[var(--color-brand-primary-deep)]'
-                      : 'border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] text-[var(--color-brand-fg-soft)] hover:border-[var(--color-brand-primary)]/40',
-                  )}
-                >
-                  {opt === 'broiler' && <Beef className="h-4 w-4" />}
-                  {opt === 'layer' && <Egg className="h-4 w-4" />}
-                  {opt === 'mixed' && <Bird className="h-4 w-4" />}
-                  {opt.charAt(0).toUpperCase() + opt.slice(1)}
-                </button>
-              ))}
+          {/* Broiler / layer / mixed is poultry's own split. A pond
+              is not laying eggs and a cold room has no production
+              type at all, so off poultry the control is not relabelled,
+              it is not shown. usesTokens is the same flag that marks
+              poultry everywhere else. */}
+          {usesTokens ? (
+            <div>
+              <Label>Primary production</Label>
+              <div className="mt-1 grid grid-cols-3 gap-2">
+                {(['broiler', 'layer', 'mixed'] as const).map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setProduction(opt)}
+                    disabled={save.isPending}
+                    className={cn(
+                      'flex flex-col items-center gap-1 rounded-lg border px-3 py-3 text-[0.71875rem] font-semibold transition',
+                      production === opt
+                        ? 'border-[var(--color-brand-primary)] bg-[var(--color-brand-accent)]/40 text-[var(--color-brand-primary-deep)]'
+                        : 'border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] text-[var(--color-brand-fg-soft)] hover:border-[var(--color-brand-primary)]/40',
+                    )}
+                  >
+                    {opt === 'broiler' && <Beef className="h-4 w-4" />}
+                    {opt === 'layer' && <Egg className="h-4 w-4" />}
+                    {opt === 'mixed' && <Bird className="h-4 w-4" />}
+                    {opt.charAt(0).toUpperCase() + opt.slice(1)}
+                  </button>
+                ))}
+              </div>
+              <FieldError message={errors.primary_production} />
             </div>
-            <FieldError message={errors.primary_production} />
-          </div>
+          ) : null}
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               type="button"
@@ -428,7 +444,7 @@ function DetailsBlock({ farm, canEdit }: { farm: FarmDto; canEdit: boolean }) {
           icon={Wheat}
           label="Capacity"
           value={farm.estimatedCapacity
-            ? `${farm.estimatedCapacity.toLocaleString()} birds`
+            ? `${farm.estimatedCapacity.toLocaleString()} ${capacityUnit}`
             : 'Not set'}
         />
       </div>
@@ -465,6 +481,8 @@ function DetailRow({
 /* ─────────────────────────── Stats ─────────────────────────── */
 
 function StatsBlock({ farm }: { farm: FarmDto }) {
+  const { unitPlural, cyclePlural } = useVertical();
+  const StockGlyph = useStockIcon();
   return (
     <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between">
@@ -473,12 +491,12 @@ function StatsBlock({ farm }: { farm: FarmDto }) {
       <div className="grid grid-cols-3 gap-3">
         <Stat
           icon={Warehouse}
-          label="Pens"
+          label={unitPlural}
           value={farm.farmStat?.activePensCount ?? 0}
         />
         <Stat
-          icon={Bird}
-          label="Active flocks"
+          icon={StockGlyph}
+          label={`Active ${(cyclePlural ?? 'cycles').toLowerCase()}`}
           value={farm.farmStat?.activeFlocksCount ?? 0}
         />
         <Stat

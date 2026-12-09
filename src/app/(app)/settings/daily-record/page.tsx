@@ -3,6 +3,7 @@
 import {
   SubPageHeader, Section, ToggleRow, PresetTiles, SectionSkeleton,
 } from '@/components/settings/primitives';
+import { useVertical } from '@/lib/vertical';
 import { useMyPreferences, useUpdateMyPreferences } from '@/lib/use-preferences';
 import type { MyPreferencesDto } from '@/lib/api';
 
@@ -27,7 +28,10 @@ import type { MyPreferencesDto } from '@/lib/api';
  * "Disabled by the farm." — so users know why something is off
  * instead of just seeing a broken toggle.
  */
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
 export default function DailyRecordPreferencesPage() {
+  const { stock, stockPlural, cycle, usesTokens } = useVertical();
   const prefs = useMyPreferences();
   const mutate = useUpdateMyPreferences();
 
@@ -132,7 +136,7 @@ export default function DailyRecordPreferencesPage() {
         <Section title="Treatment">
           <SubToggleRow
             label="Include treatment"
-            desc="Antibiotics or other medication given to the flock."
+            desc={`Antibiotics or other medication given to the ${(cycle ?? 'cycle').toLowerCase()}.`}
             checked={dr.treatment?.include}
             farmAllowed={farmAllows('treatment')}
             onChange={(v) => patch({ treatment: { include: v } })}
@@ -140,9 +144,9 @@ export default function DailyRecordPreferencesPage() {
         </Section>
 
         {/* Bird weight */}
-        <Section title="Bird weight">
+        <Section title={`${cap(stock)} weight`}>
           <SubToggleRow
-            label="Generate average of five birds"
+            label={`Generate average of five ${stockPlural}`}
             desc="Auto-compute the average after you enter five weights."
             checked={dr.bird_weight?.auto_average}
             farmAllowed={farmAllows('weight')}
@@ -158,28 +162,28 @@ export default function DailyRecordPreferencesPage() {
         </Section>
 
         {/* Bird count */}
-        <Section title="Bird count">
+        <Section title={`${cap(stock)} count`}>
           <SubToggleRow
-            label="Enter dead birds"
+            label={`Enter dead ${stockPlural}`}
             checked={dr.bird_count?.dead}
             farmAllowed={farmAllowsBirdCount(farmDR, 'dead')}
             onChange={(v) => patch({ bird_count: { dead: v } })}
           />
           <SubToggleRow
-            label="Enter culled birds"
+            label={`Enter culled ${stockPlural}`}
             checked={dr.bird_count?.culled}
             farmAllowed={farmAllowsBirdCount(farmDR, 'culled')}
             onChange={(v) => patch({ bird_count: { culled: v } })}
           />
           <SubToggleRow
-            label="Enter sold birds"
+            label={`Enter sold ${stockPlural}`}
             checked={dr.bird_count?.sold}
             farmAllowed={farmAllowsBirdCount(farmDR, 'sold')}
             onChange={(v) => patch({ bird_count: { sold: v } })}
           />
           <SubToggleRow
-            label="Enter lost birds"
-            desc="Birds that went missing without being recorded as dead or culled."
+            label={`Enter lost ${stockPlural}`}
+            desc={`${cap(stockPlural)} that went missing without being recorded as dead or culled.`}
             checked={dr.bird_count?.lost}
             // farm side uses `missing` instead of `lost` — see PreferenceSchema.
             farmAllowed={farmAllowsBirdCount(farmDR, 'missing')}
@@ -187,45 +191,52 @@ export default function DailyRecordPreferencesPage() {
           />
         </Section>
 
-        {/* Egg collection */}
-        <Section title="Egg collection" hint="Layer flocks only.">
-          <SubToggleRow
-            label="Include egg collection"
-            checked={dr.eggs?.include}
-            farmAllowed={farmAllows('eggs')}
-            onChange={(v) => patch({ eggs: { include: v } })}
-          />
-          <SubToggleRow
-            label="Enter egg collection twice a day"
-            checked={dr.eggs?.twice_a_day}
-            farmAllowed={farmAllows('eggs')}
-            onChange={(v) => patch({ eggs: { twice_a_day: v } })}
-          />
-          <SubToggleRow
-            label="Enter damaged eggs"
-            checked={dr.eggs?.track_damaged}
-            farmAllowed={farmAllows('eggs')}
-            onChange={(v) => patch({ eggs: { track_damaged: v } })}
-          />
-        </Section>
+        {/* Egg collection is poultry's, and only a layer flock's at
+            that. A pond does not lay, so off poultry the section is
+            not reworded, it is not rendered: three dead toggles on a
+            fish farmer's settings screen are worse than none. */}
+        {usesTokens ? (
+          <Section title="Egg collection" hint="Layer flocks only.">
+            <SubToggleRow
+              label="Include egg collection"
+              checked={dr.eggs?.include}
+              farmAllowed={farmAllows('eggs')}
+              onChange={(v) => patch({ eggs: { include: v } })}
+            />
+            <SubToggleRow
+              label="Enter egg collection twice a day"
+              checked={dr.eggs?.twice_a_day}
+              farmAllowed={farmAllows('eggs')}
+              onChange={(v) => patch({ eggs: { twice_a_day: v } })}
+            />
+            <SubToggleRow
+              label="Enter damaged eggs"
+              checked={dr.eggs?.track_damaged}
+              farmAllowed={farmAllows('eggs')}
+              onChange={(v) => patch({ eggs: { track_damaged: v } })}
+            />
+          </Section>
+        ) : null}
 
-        {/* Egg size & weight */}
-        <Section title="Egg size and weight" hint="Layer flocks only.">
-          <SubToggleRow
-            label="Enter egg size"
-            desc="Small / medium / large grading per collection."
-            checked={dr.egg_metrics?.track_size}
-            farmAllowed={farmAllows('eggs')}
-            onChange={(v) => patch({ egg_metrics: { track_size: v } })}
-          />
-          <SubToggleRow
-            label="Enter egg weight"
-            desc="Average mass per egg in grams."
-            checked={dr.egg_metrics?.track_weight}
-            farmAllowed={farmAllows('eggs')}
-            onChange={(v) => patch({ egg_metrics: { track_weight: v } })}
-          />
-        </Section>
+        {/* Egg size and weight: poultry's too, same reason. */}
+        {usesTokens ? (
+          <Section title="Egg size and weight" hint="Layer flocks only.">
+            <SubToggleRow
+              label="Enter egg size"
+              desc="Small / medium / large grading per collection."
+              checked={dr.egg_metrics?.track_size}
+              farmAllowed={farmAllows('eggs')}
+              onChange={(v) => patch({ egg_metrics: { track_size: v } })}
+            />
+            <SubToggleRow
+              label="Enter egg weight"
+              desc="Average mass per egg in grams."
+              checked={dr.egg_metrics?.track_weight}
+              farmAllowed={farmAllows('eggs')}
+              onChange={(v) => patch({ egg_metrics: { track_weight: v } })}
+            />
+          </Section>
+        ) : null}
       </div>
     </div>
   );

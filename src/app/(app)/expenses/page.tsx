@@ -15,6 +15,10 @@ import { cn } from '@/lib/utils';
 import { flocksKey } from '@/lib/query-keys';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { useVertical } from '@/lib/vertical';
+import {
+  expenseCategoryLabels,
+  EXPENSE_CATEGORY_KEYS,
+} from '@/lib/expense-categories';
 import { CURRENCIES, DEFAULT_CURRENCY } from '@/lib/currencies';
 
 /**
@@ -31,24 +35,11 @@ import { CURRENCIES, DEFAULT_CURRENCY } from '@/lib/currencies';
  * daily records) and the row stays in the ledger struck through.
  */
 
-const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
-  birds: 'Birds / DOC placement',
-  feed: 'Feed',
-  vaccine: 'Vaccine',
-  treatment: 'Treatment / Drugs',
-  fuel: 'Fuel / Generator',
-  utilities: 'Utilities',
-  repairs: 'Repairs',
-  wages: 'Wages',
-  equipment: 'Equipment',
-  transport: 'Transport',
-  other: 'Other',
-};
-
-const CATEGORY_KEYS = Object.keys(CATEGORY_LABELS) as ExpenseCategory[];
+const CATEGORY_KEYS = EXPENSE_CATEGORY_KEYS;
 
 export default function ExpensesPage() {
-  const { hasCycles, cyclePlural } = useVertical();
+  const { hasCycles, cyclePlural, stockPurchaseLabel } = useVertical();
+  const CATEGORY_LABELS = expenseCategoryLabels(stockPurchaseLabel);
   // Scopes the flocks cache to this farm — without it, switching
   // farms reused the previous farm's cached list.
   const farmId = useCurrentFarmId();
@@ -214,6 +205,8 @@ function ExpenseRow({
   onVoid: () => void;
 }) {
   const voided = expense.voidedAt !== null;
+  const { cycle, stockPurchaseLabel } = useVertical();
+  const CATEGORY_LABELS = expenseCategoryLabels(stockPurchaseLabel);
 
   return (
     <li className="grid gap-2 px-4 py-3 sm:grid-cols-[auto_1fr_auto_auto] sm:items-center sm:gap-4 sm:px-5">
@@ -235,12 +228,13 @@ function ExpenseRow({
           {expense.description ?? expense.vendor ?? '—'}
         </p>
         <p className="mt-0.5 text-[0.71875rem] text-[var(--color-brand-muted)]">
-          {/* A flockless row is a farm-wide cost, not a row whose flock
-              we failed to load — saying "Unknown flock" to a cold-store
-              operator reads like a bug in their ledger. */}
+          {/* A row with no cycle is a farm-wide cost, not a row whose
+              cycle we failed to load, and the fallback is named in the
+              farm's own word: "Unknown flock" over a cold store's
+              ledger reads like a bug in their books. */}
           {expense.flockId === null
             ? 'Farm-wide'
-            : expense.flockName ?? 'Unknown flock'} · {expense.expenseDate}
+            : expense.flockName ?? `Unknown ${(cycle ?? 'cycle').toLowerCase()}`} · {expense.expenseDate}
           {expense.vendor && expense.description ? ` · ${expense.vendor}` : ''}
           {expense.createdByName ? ` · by ${expense.createdByName}` : ''}
           {voided ? ` · voided (${expense.voidReason ?? 'no reason given'})` : ''}
@@ -281,7 +275,8 @@ function AddExpenseDialog({
   /** Vendors already used on this farm, for the suggestion list. */
   knownVendors: string[];
 }) {
-  const { hasCycles, cycle } = useVertical();
+  const { hasCycles, cycle, stockPurchaseLabel } = useVertical();
+  const CATEGORY_LABELS = expenseCategoryLabels(stockPurchaseLabel);
   const qc = useQueryClient();
   const [flockId, setFlockId] = useState<string>(hasCycles ? flocks[0]?.id ?? '' : '');
   const [category, setCategory] = useState<ExpenseCategory>('feed');

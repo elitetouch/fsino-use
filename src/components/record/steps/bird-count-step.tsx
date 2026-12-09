@@ -1,5 +1,7 @@
 'use client';
 
+import { useVertical } from '@/lib/vertical';
+import { useStockIcon } from '@/components/app/stock-icon';
 import { useMemo, useState } from 'react';
 import { Bird, Loader2, Pencil } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -38,17 +40,28 @@ import { cn } from '@/lib/utils';
 
 type Field = 'sold' | 'dead' | 'culled' | 'lost';
 
-const FIELDS: Array<{
+/**
+ * The four ways a count changes, worded for the farm.
+ *
+ * Built from the vertical's own noun rather than hard-coded: these
+ * read "Enter how many birds died" to a fish farmer otherwise, on
+ * the screen they open every single day.
+ */
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
+function fieldsFor(stockPlural: string): Array<{
   key: Field;
   label: string;
   desc: string;
   prefKey: keyof NonNullable<MyPreferencesDto['effectiveDailyRecord']['bird_count']>;
-}> = [
-  { key: 'sold',   label: 'Sold',   desc: 'Enter how many birds sold',   prefKey: 'sold' },
-  { key: 'dead',   label: 'Dead',   desc: 'Enter how many birds died',   prefKey: 'dead' },
-  { key: 'culled', label: 'Culled', desc: 'Enter how many birds were culled', prefKey: 'culled' },
-  { key: 'lost',   label: 'Lost',   desc: 'Enter how many birds were lost', prefKey: 'lost' },
-];
+}> {
+  return [
+    { key: 'sold',   label: 'Sold',   desc: `Enter how many ${stockPlural} sold`, prefKey: 'sold' },
+    { key: 'dead',   label: 'Dead',   desc: `Enter how many ${stockPlural} died`, prefKey: 'dead' },
+    { key: 'culled', label: 'Culled', desc: `Enter how many ${stockPlural} were culled`, prefKey: 'culled' },
+    { key: 'lost',   label: 'Lost',   desc: `Enter how many ${stockPlural} were lost`, prefKey: 'lost' },
+  ];
+}
 
 interface BirdCountStepProps {
   flockId: string;
@@ -102,6 +115,8 @@ function BirdCountPickerView({
   pickRecord: (r: DailyRecordDto) => void;
   pickAddNew: () => void;
 }) {
+  const { stock } = useVertical();
+  const StockGlyph = useStockIcon();
   // Sum of every entry's totalOut — gives the user a sense of the
   // day's total reduction across all rows.
   const dayTotalOut = existingList.reduce((s, r) => {
@@ -111,8 +126,8 @@ function BirdCountPickerView({
   }, 0);
   return (
     <StepShell
-      sectionIcon={<Bird className="h-3.5 w-3.5" />}
-      sectionLabel="Bird count"
+      sectionIcon={<StockGlyph className="h-3.5 w-3.5" />}
+      sectionLabel={`${cap(stock)} count`}
       stepIndex={stepIndex}
       stepCount={stepCount}
       onBack={onBack}
@@ -174,6 +189,7 @@ function BirdCountForm({
   onContinue: () => void;
   onSkip: () => void;
 }) {
+  const StockGlyph = useStockIcon();
   const editing = !!existing;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const createRecord = useCreateDailyRecord(flockId);
@@ -198,9 +214,10 @@ function BirdCountForm({
   const [soldAmount, setSoldAmount] = useState('');
 
   const livingBirds = guidance.flock.current_birds;
+  const { stock, stockPlural, unit } = useVertical();
   const enabledFields = useMemo(
-    () => FIELDS.filter((f) => prefs.effectiveDailyRecord.bird_count?.[f.prefKey]),
-    [prefs.effectiveDailyRecord.bird_count],
+    () => fieldsFor(stockPlural).filter((f) => prefs.effectiveDailyRecord.bird_count?.[f.prefKey]),
+    [prefs.effectiveDailyRecord.bird_count, stockPlural],
   );
 
   const totalOut = enabledFields.reduce(
@@ -260,8 +277,8 @@ function BirdCountForm({
   return (
     <>
       <StepShell
-        sectionIcon={<Bird className="h-3.5 w-3.5" />}
-        sectionLabel="Bird count"
+        sectionIcon={<StockGlyph className="h-3.5 w-3.5" />}
+        sectionLabel={`${cap(stock)} count`}
         stepIndex={stepIndex}
         stepCount={stepCount}
         editing={editing}
@@ -311,16 +328,16 @@ function BirdCountForm({
 
           {/* "No" branch */}
           {!editing && answer === 'no' && (
-            <BeigeAlert title="Keep a correct count of birds">
+            <BeigeAlert title={`Keep a correct count of ${stockPlural}`}>
               {lastEntryDays !== null ? (
                 <>
                   According to your last entry <strong>{lastEntryDays} day{lastEntryDays === 1 ? '' : 's'} ago</strong>{' '}
-                  you currently have <strong>{livingBirds.toLocaleString()} birds</strong> in the pen.
+                  you currently have <strong>{livingBirds.toLocaleString()} {stockPlural}</strong> in the {unit.toLowerCase()}.
                   Tap Continue to keep this count, or pick Yes if anything changed today.
                 </>
               ) : (
                 <>
-                  You currently have <strong>{livingBirds.toLocaleString()} birds</strong> in this pen.
+                  You currently have <strong>{livingBirds.toLocaleString()} {stockPlural}</strong> in this {unit.toLowerCase()}.
                   Tap Continue to keep this count, or pick Yes if anything changed today.
                 </>
               )}
@@ -380,7 +397,7 @@ function BirdCountForm({
                 </div>
                 {overBudget && (
                   <p className="mt-1 text-[0.71875rem] leading-snug text-rose-700">
-                    You only have <strong>{livingBirds.toLocaleString()}</strong> birds available
+                    You only have <strong>{livingBirds.toLocaleString()}</strong> {stockPlural} available
                     but you entered <strong>{totalOut.toLocaleString()}</strong> total reductions.
                     Please give the accurate numbers.
                   </p>
@@ -396,16 +413,16 @@ function BirdCountForm({
         onClose={() => setDrawerOpen(false)}
         title="Bird count"
       >
-        <LearnMoreHeading>Keeping record of the bird count</LearnMoreHeading>
+        <LearnMoreHeading>Keeping record of the {stock} count</LearnMoreHeading>
         <p>
           Enter the number of birds you have sold, that have died, were culled
           or got lost. This way you can keep track of the number of birds left
           in your pen. You&rsquo;ll find an overview of the bird count as well as
           the mortality rate in the dashboard.
         </p>
-        <LearnMoreHeading>Birds sold</LearnMoreHeading>
-        <p>Enter how many birds were sold.</p>
-        <LearnMoreHeading>Birds dead or culled</LearnMoreHeading>
+        <LearnMoreHeading>{cap(stockPlural)} sold</LearnMoreHeading>
+        <p>Enter how many {stockPlural} were sold.</p>
+        <LearnMoreHeading>{cap(stockPlural)} dead or culled</LearnMoreHeading>
         <p>
           Enter how many birds have died. This way you can keep a clear record
           of what caused the mortality and prevent further cases. If you like,
@@ -413,8 +430,8 @@ function BirdCountForm({
           <strong>Daily record preferences</strong> so that you can also
           capture the cause of death or culling.
         </p>
-        <LearnMoreHeading>Birds lost</LearnMoreHeading>
-        <p>Enter how many birds were lost.</p>
+        <LearnMoreHeading>{cap(stockPlural)} lost</LearnMoreHeading>
+        <p>Enter how many {stockPlural} were lost.</p>
       </LearnMoreDrawer>
     </>
   );
@@ -549,6 +566,8 @@ function BirdCountEditView({
   /** Called after a successful in-place edit so the wizard can continue. */
   onSaved: () => void;
 }) {
+  const { stock, stockPlural } = useVertical();
+  const StockGlyph = useStockIcon();
   const perms = usePermissions();
   const qc = useQueryClient();
   const canEditCounts = perms.isOwner || perms.isManager;
@@ -628,7 +647,7 @@ function BirdCountEditView({
       });
     },
     onSuccess: () => {
-      toast.success('Bird count updated. Running flock count reconciled.');
+      toast.success(`${cap(stock)} count updated. Running total reconciled.`);
       // Reset every surface that reads either the records list or the
       // derived flock count so the correction shows up everywhere.
       qc.invalidateQueries({ queryKey: ['flock-report', flockId] });
@@ -638,7 +657,7 @@ function BirdCountEditView({
       qc.invalidateQueries({ queryKey: ['flocks'] });
       onSaved();
     },
-    onError: (err) => toast.error(apiErrorMessage(err, 'Could not update the bird count.')),
+    onError: (err) => toast.error(apiErrorMessage(err, `Could not update the ${stock} count.`)),
   });
 
   return (
@@ -674,7 +693,7 @@ function BirdCountEditView({
             <CountInput label="Culled" value={edited.culled} onChange={(v) => setEdited((c) => ({ ...c, culled: v }))} />
             <CountInput label="Lost"   value={edited.lost}   onChange={(v) => setEdited((c) => ({ ...c, lost:   v }))} />
             <Stat label="Total out" value={newTotal} bold />
-            <Stat label="Birds remaining" value={Math.max(0, newLivingBirds)} bold />
+            <Stat label={`${cap(stockPlural)} remaining`} value={Math.max(0, newLivingBirds)} bold />
           </div>
         ) : (
           <dl className="divide-y divide-[var(--color-brand-border)]">
@@ -701,7 +720,7 @@ function BirdCountEditView({
             <Stat label="Culled" value={originalCounts.culled} />
             <Stat label="Lost"   value={originalCounts.lost} />
             <Stat label="Total out" value={originalTotal} bold />
-            <Stat label="Birds remaining" value={livingBirds} bold />
+            <Stat label={`${cap(stockPlural)} remaining`} value={livingBirds} bold />
           </dl>
         )}
       </div>
@@ -710,7 +729,7 @@ function BirdCountEditView({
         editing ? (
           <div className="space-y-2">
             {overCap && (
-              <BeigeAlert title="Not enough birds">
+              <BeigeAlert title={`Not enough ${stockPlural}`}>
                 Your edited counts would take the running flock below zero.
                 Reduce one of the numbers before saving.
               </BeigeAlert>

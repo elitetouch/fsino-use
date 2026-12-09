@@ -54,8 +54,21 @@ import { flocksKey } from '@/lib/query-keys';
  *   hatchery_id       uuid (must be active)                (optional)
  */
 
-const STEPS = ['basics', 'breed', 'tokens'] as const;
-type SubStep = (typeof STEPS)[number];
+const ALL_STEPS = ['basics', 'breed', 'tokens'] as const;
+type SubStep = (typeof ALL_STEPS)[number];
+
+/**
+ * The token step is poultry's.
+ *
+ * It explains that one token buys one bird for one cycle and asks
+ * which of broiler / layer / cockerel / dual-purpose tier to debit.
+ * Only poultry has usesTokens: true; everything else bills on device
+ * subscription, so for a fish farm this was a full screen of someone
+ * else's pricing model standing between them and a finished setup.
+ */
+function stepsFor(usesTokens: boolean): readonly SubStep[] {
+  return usesTokens ? ALL_STEPS : (['basics', 'breed'] as const);
+}
 
 const schema = z.object({
   // Step 1
@@ -106,7 +119,10 @@ export default function SetupFlocksPage() {
     stockPlural,
     breedLabel,
     breedPlaceholder,
+    usesTokens,
   } = useVertical();
+
+  const STEPS = stepsFor(usesTokens);
 
   // THIS WIZARD IS SHARED AND ITS WORDS WERE NOT.
   //
@@ -258,6 +274,22 @@ export default function SetupFlocksPage() {
   });
 
   function submit() {
+    // THE TOKEN FIELDS ARE NEVER RENDERED OFF POULTRY, so they can
+    // never be filled, and the schema requires them. handleSubmit
+    // was failing on a field with no input on screen and no error
+    // to show, which looks exactly like a dead button.
+    //
+    // Seeded here rather than relaxed in the schema: the backend
+    // still requires both, and poultry's validation must stay
+    // exactly as strict as it was. The price is the stock count at
+    // the schema's floor, which is an honest placeholder for a
+    // vertical that does not price per head.
+    if (!usesTokens) {
+      form.setValue('tier', 'basic');
+      const placed = Number(form.getValues('placed_birds')) || 0;
+      form.setValue('flock_price', Math.max(10, placed));
+    }
+
     form.handleSubmit((v) => {
       const payload: CreateFlockPayload = {
         production_type: v.production_type,
@@ -280,6 +312,8 @@ export default function SetupFlocksPage() {
       breed: ['breed', 'placed_birds'],
       tokens: ['flock_price', 'tier'],
     };
+    // Off poultry the token fields are never shown, so they are
+    // never validated either.
     const ok = await form.trigger(fieldsByStep[step]);
     if (!ok) return;
 
@@ -355,7 +389,7 @@ export default function SetupFlocksPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
             Add {cycleWord} · part {stepNumber} of {STEPS.length}
           </p>
-          <SubStepDots current={step} />
+          <SubStepDots current={step} steps={STEPS} />
         </div>
 
         <form
@@ -750,11 +784,11 @@ export default function SetupFlocksPage() {
   );
 }
 
-function SubStepDots({ current }: { current: SubStep }) {
-  const idx = STEPS.indexOf(current);
+function SubStepDots({ current, steps }: { current: SubStep; steps: readonly SubStep[] }) {
+  const idx = steps.indexOf(current);
   return (
     <div className="flex gap-1.5">
-      {STEPS.map((s, i) => (
+      {steps.map((s: SubStep, i: number) => (
         <span
           key={s}
           aria-hidden
