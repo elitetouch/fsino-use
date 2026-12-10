@@ -221,6 +221,7 @@ export default function SubscriptionPage() {
               Buy tokens now. No subscription, no recurring fee
             </h2>
             <p className="mt-1 text-[0.8125rem] leading-relaxed text-white/80">
+              {/* poultry-copy: rendered only when usesTokens, which is poultry only */}
               Pay only for the birds you place. Tokens don&apos;t expire on the shelf. They are only spent when a cycle uses them.
             </p>
           </div>
@@ -582,6 +583,7 @@ function TokenRulesPanel() {
             <li className="flex items-start gap-2">
               <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-brand-primary-deep)]" strokeWidth={2.5} />
               <span>
+                {/* poultry-copy: rendered only when usesTokens, which is poultry only */}
                 <strong className="text-[var(--color-brand-fg)]">Type + tier must match.</strong> Broiler tokens can&apos;t cover a layer cycle, and Basic tokens can&apos;t cover a Premium placement. Each debit pulls from its exact bucket.
               </span>
             </li>
@@ -603,6 +605,7 @@ function TokenRulesPanel() {
             <li className="flex items-start gap-2">
               <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-brand-primary-deep)]" strokeWidth={2.5} />
               <span>
+                {/* poultry-copy: rendered only when usesTokens, which is poultry only */}
                 <strong className="text-[var(--color-brand-fg)]">Cycle window expires.</strong> When the production window (7 weeks broiler, 20 weeks cockerel, 18 months layer) passes, the flock auto-archives. The pen is freed for the next placement, the cycle&apos;s data stays on file for reports, and the token has done its job.
               </span>
             </li>
@@ -638,6 +641,7 @@ function TokenRulesPanel() {
             <li className="flex items-start gap-2">
               <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-brand-primary-deep)]" strokeWidth={2.5} />
               <span>
+                {/* poultry-copy: rendered only when usesTokens, which is poultry only */}
                 <strong className="text-[var(--color-brand-fg)]">Unused tokens don&apos;t expire on the shelf.</strong> Buy in bulk if you&apos;re planning multiple cycles. They wait in your wallet until you place a flock.
               </span>
             </li>

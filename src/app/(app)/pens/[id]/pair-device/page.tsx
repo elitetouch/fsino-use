@@ -526,6 +526,7 @@ function ModeTab({
 /* ─────────────────────────── Help panel ─────────────────────────── */
 
 function HelpPanel() {
+  const { unit: unitNoun } = useVertical();
   return (
     <aside className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="flex items-start gap-3">
@@ -558,7 +559,7 @@ function HelpPanel() {
         <div className="flex items-start gap-2">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
           <p className="text-[0.71875rem] leading-snug text-amber-900">
-            One device per pen. Pairing here will move the unit if it&rsquo;s currently on a different pen on your farm.
+            One device per {unitNoun}. Pairing here will move the unit if it&rsquo;s currently on a different {unitNoun} on your farm.
           </p>
         </div>
       </div>

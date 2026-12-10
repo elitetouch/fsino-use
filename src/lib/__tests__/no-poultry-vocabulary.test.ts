@@ -351,9 +351,32 @@ const JSX_TEXT = />([^<>]*)</g;
  * semicolons or assignments in it, and a text run that spans more
  * than a handful of lines is a file, not a sentence.
  */
-function isRenderedText(src: string, matchIndex: number, raw: string): boolean {
+function isRenderedText(src: string, matchIndex: number, raw: string, stripped: string): boolean {
   if (src[matchIndex - 1] === '=') return false;      // `=>`
-  if (/[;=]/.test(raw)) return false;                 // statements
+
+  /**
+   * Test the STRIPPED text for statement punctuation, never the raw
+   * match.
+   *
+   * THE HOLE THIS CLOSES, which a farmer found before the guard did.
+   * The cycle header renders:
+   *
+   *     <p ...>
+   *       {(cycle.currentBirds ?? cycle.placedBirds).toLocaleString()} birds
+   *       {cycle.ageDays != null && (
+   *
+   * so a catfish cycle read "1,500 birds · 10 days old". The scanner
+   * saw it, matched it, and then threw it away, because this check
+   * ran against the raw match and `!= null` contains an `=`.
+   *
+   * That is not a rare shape. A conditional beside rendered text is
+   * one of the most common things in this codebase, so the guard was
+   * blind to a large share of exactly the copy it exists to police,
+   * and reported 691 green while "birds" sat on a pond's header.
+   *
+   * Stripping first means the check sees only what a human reads.
+   */
+  if (/[;=]/.test(stripped)) return false;
   if (raw.split('\n').length > 8) return false;       // not a sentence
 
   return true;
@@ -397,9 +420,9 @@ function findings(file: string): Array<{ line: number; text: string }> {
   JSX_TEXT.lastIndex = 0;
   let m: RegExpExecArray | null;
   while ((m = JSX_TEXT.exec(src)) !== null) {
-    if (!isRenderedText(src, m.index, m[1])) continue;
-
     const text = stripExpressions(m[1]);
+
+    if (!isRenderedText(src, m.index, m[1], text)) continue;
 
     // Needs real words, not a stray `a > b` in ordinary TypeScript.
     if (text.length < 3 || !/[A-Za-z]{3}/.test(text)) continue;

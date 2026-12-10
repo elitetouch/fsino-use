@@ -275,6 +275,7 @@ function ExpensesBreakdown({ finance }: { finance: FlockFinanceDto }) {
 /* ─────────────────────────── REVENUE ─────────────────────────── */
 
 function RevenueBlock({ finance }: { finance: FlockFinanceDto }) {
+  const { stock, stockPlural } = useVertical();
   const r = finance.revenue;
 
   if (r.salesCount === 0) {
@@ -298,7 +299,7 @@ function RevenueBlock({ finance }: { finance: FlockFinanceDto }) {
         </p>
       </div>
       <p className="mt-1 text-[0.71875rem] text-[var(--color-brand-muted)]">
-        {r.birdsSold} bird{r.birdsSold === 1 ? '' : 's'} sold across {r.salesCount} sale{r.salesCount === 1 ? '' : 's'}.
+        {r.birdsSold} {(r.birdsSold === 1 ? stock : stockPlural).toLowerCase()} sold across {r.salesCount} sale{r.salesCount === 1 ? '' : 's'}.
       </p>
       {r.secondaryCurrencies.length > 0 && (
         <p className="mt-2 text-[0.6875rem] italic text-[var(--color-brand-muted)]">

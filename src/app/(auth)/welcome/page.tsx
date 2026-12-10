@@ -104,8 +104,14 @@ export default function WelcomePage() {
             className="mt-3 leading-relaxed text-[var(--color-brand-muted)]"
             style={{ fontSize: 'var(--text-lead)' }}
           >
-            Welcome to the farmer community. Let&rsquo;s set up your farm, pens
-            and flocks. Three quick steps and you&rsquo;re live.
+            {/* Deliberately vertical-neutral rather than relabelled.
+                This page runs before a farm exists, so there is no
+                vertical to read a noun from yet, and cold chain has
+                no cycle noun at all. "Where you keep your stock" is
+                true of a pen, a pond, a bay and a cold room alike. */}
+            Welcome to the farmer community. Let&rsquo;s set up your farm, where
+            you keep your stock, and your first batch. Three quick steps and
+            you&rsquo;re live.
           </p>
 
           <div className="mt-8 flex flex-col gap-3">

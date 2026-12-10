@@ -577,6 +577,7 @@ function TemperatureAdvisoryBlock({
     { available: true }
   >;
 }) {
+  const { unit: unitNoun, hasTemperatureCurve } = useVertical();
   const verdictClass =
     advisory.verdict === 'poor' ? 'bg-rose-50 text-rose-700'
     : advisory.verdict === 'fair' ? 'bg-amber-50 text-amber-800'
@@ -597,7 +598,7 @@ function TemperatureAdvisoryBlock({
           </h3>
           {advisory.cycleAvgC !== null && (
             <p className="mt-1 text-[0.71875rem] text-[var(--color-brand-muted)]">
-              Cycle-average pen temperature: {advisory.cycleAvgC.toFixed(1)} °C over {totalDays} day{totalDays === 1 ? '' : 's'}.
+              Cycle-average {unitNoun} temperature: {advisory.cycleAvgC.toFixed(1)} °C over {totalDays} day{totalDays === 1 ? '' : 's'}.
             </p>
           )}
         </div>
@@ -637,9 +638,20 @@ function TemperatureAdvisoryBlock({
         </div>
       )}
 
-      <p className="mt-3 text-[0.65625rem] leading-relaxed text-[var(--color-brand-muted)]">
-        Each day is rated against the physiological target for the flock&rsquo;s age <em>on that day</em>: day 3 is graded on the 32–34 °C brooding target; day 30 on the 20–23 °C growing target. The verdict shows the worst-day rating, not the average, because a single bad day of welfare-level stress matters more than an otherwise-green trend.
-      </p>
+      {/* GATED, NOT REWORDED. Every number in this paragraph is a
+          chick's: 32-34 °C is the brooding target for a three-day-old
+          bird and 20-23 °C is the broiler growing target. Swapping
+          "flock" for "batch" would leave a fish farmer reading that
+          their pond is graded against a brooding curve, which is both
+          untrue after the benchmark gating and alarming if believed.
+          Off poultry there is no rating to explain, so there is
+          nothing to say and the paragraph does not render. */}
+      {/* poultry-copy: gated on hasTemperatureCurve, poultry only */}
+      {hasTemperatureCurve && (
+        <p className="mt-3 text-[0.65625rem] leading-relaxed text-[var(--color-brand-muted)]">
+          Each day is rated against the physiological target for the flock&rsquo;s age <em>on that day</em>: day 3 is graded on the 32–34 °C brooding target; day 30 on the 20–23 °C growing target. The verdict shows the worst-day rating, not the average, because a single bad day of welfare-level stress matters more than an otherwise-green trend.
+        </p>
+      )}
     </div>
   );
 }
