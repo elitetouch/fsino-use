@@ -729,7 +729,7 @@ function ZoneCard({
     )}>
       <div className="flex items-start justify-between gap-2">
         <p className={cn(
-          'inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-0.5 text-[0.65625rem] font-bold uppercase tracking-wider',
+          'inline-flex items-center gap-1 rounded-full bg-[var(--color-brand-surface-85)] px-2.5 py-0.5 text-[0.65625rem] font-bold uppercase tracking-wider',
           accentText,
         )}>
           {label}
@@ -753,7 +753,7 @@ function ZoneCard({
           <span>Min {zone.min}°</span>
           <span>Max {zone.max}°</span>
         </div>
-        <div className="relative mt-1.5 h-1.5 rounded-full bg-white/70">
+        <div className="relative mt-1.5 h-1.5 rounded-full bg-[var(--color-brand-surface-70)]">
           <div
             className={cn('absolute inset-y-0 left-0 rounded-full transition-all', fillColor)}
             style={{ width: `${pctOfRange}%` }}
@@ -766,7 +766,7 @@ function ZoneCard({
       </div>
 
       {/* Heater state */}
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-white/85 px-3 py-2">
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-[var(--color-brand-surface-85)] px-3 py-2">
         <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-[var(--color-brand-fg)]">
           <Flame className={cn('h-3.5 w-3.5', zone.heaterOn ? 'text-rose-600' : 'text-[var(--color-brand-muted)]')} />
           Heater
@@ -1006,6 +1006,9 @@ function InfoCard({
 /* ─────────────────────────── Empty / setup state ─────────────────────────── */
 
 function SetupEmptyState({ penId, penName }: { penId: string; penName?: string }) {
+  const { unit } = useVertical();
+  const unitWord = unit.toLowerCase();
+
   return (
     <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-6 sm:p-10">
       <div className="mx-auto max-w-[520px] text-center">
@@ -1028,8 +1031,8 @@ function SetupEmptyState({ penId, penName }: { penId: string; penName?: string }
           <SetupStep n={2} title="Connect to Wi-Fi">
             Tap <strong>Reset Wi-Fi</strong> on the device, join the <code>PENKEEP-Setup</code> hotspot from your phone, and pick your home network.
           </SetupStep>
-          <SetupStep n={3} title="Pair to this pen">
-            Open <strong>Settings → Devices</strong> on the app, scan the QR code on the back of the unit, and pick this pen.
+          <SetupStep n={3} title={`Pair to this ${unitWord}`}>
+            Open <strong>Settings → Devices</strong> on the app, scan the QR code on the back of the unit, and pick this {unitWord}.
           </SetupStep>
         </ol>
 

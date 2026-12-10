@@ -74,7 +74,7 @@ export function AndroidInstallBar() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-[60] border-t border-black/10 bg-white/95 backdrop-blur-lg"
+      className="fixed inset-x-0 bottom-0 z-[60] border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface-85)] backdrop-blur-lg"
       // Clears the phone's home indicator / gesture bar.
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       role="region"

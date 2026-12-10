@@ -31,7 +31,7 @@ import type { MyPreferencesDto } from '@/lib/api';
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 export default function DailyRecordPreferencesPage() {
-  const { stock, stockPlural, cycle, hasEggs } = useVertical();
+  const { stock, stockPlural, cycle, hasEggs, stockDrinksWater } = useVertical();
   const prefs = useMyPreferences();
   const mutate = useUpdateMyPreferences();
 
@@ -100,20 +100,24 @@ export default function DailyRecordPreferencesPage() {
         </Section>
 
         {/* Water */}
-        <Section title="Water consumption">
-          <SubToggleRow
-            label="Include water consumption"
-            checked={dr.water?.include}
-            farmAllowed={farmAllows('water')}
-            onChange={(v) => patch({ water: { include: v } })}
-          />
-          <SubToggleRow
-            label="Enter water consumption twice a day"
-            checked={dr.water?.twice_a_day}
-            farmAllowed={farmAllows('water')}
-            onChange={(v) => patch({ water: { twice_a_day: v } })}
-          />
-        </Section>
+        {/* Gated, not reworded: see stockDrinksWater in vertical.ts.
+            Fish live in water, so there is no daily volume to log. */}
+        {stockDrinksWater && (
+          <Section title="Water consumption">
+            <SubToggleRow
+              label="Include water consumption"
+              checked={dr.water?.include}
+              farmAllowed={farmAllows('water')}
+              onChange={(v) => patch({ water: { include: v } })}
+            />
+            <SubToggleRow
+              label="Enter water consumption twice a day"
+              checked={dr.water?.twice_a_day}
+              farmAllowed={farmAllows('water')}
+              onChange={(v) => patch({ water: { twice_a_day: v } })}
+            />
+          </Section>
+        )}
 
         {/* Vaccination */}
         <Section title="Vaccination">

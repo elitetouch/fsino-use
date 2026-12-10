@@ -209,7 +209,7 @@ export function QuickRecord({
   onSaved,
   onUseWizard,
 }: QuickRecordProps) {
-  const { stockPlural } = useVertical();
+  const { stockPlural, stockDrinksWater } = useVertical();
   const inputId = useId();
   const [text, setText] = useState('');
   const [removed, setRemoved] = useState<ReadonlySet<number>>(new Set());
@@ -453,7 +453,14 @@ export function QuickRecord({
    * Declined here instead, with the reason and where to change it,
    * alongside the parser's own rejections.
    */
-  const allowed = enabledKinds(enabled);
+  // Quick record parses free text, so a farmer on a pond could type
+  // "20 litres of water" and have it accepted even though no water
+  // step exists for them. Dropped here for the same reason the step
+  // is hidden: the number would not mean anything.
+  const parsedAllowed = enabledKinds(enabled);
+  const allowed: ReadonlySet<FieldKind> = stockDrinksWater
+    ? parsedAllowed
+    : new Set([...parsedAllowed].filter((k) => k !== 'water'));
   const offFields = withEdits.filter((f) => !allowed.has(f.kind));
   const onFields = withEdits.filter((f) => allowed.has(f.kind));
   const notTracked = offFields.map((f) => ({
@@ -1032,7 +1039,7 @@ function Chip({
                 onChange={(e) => onValue(e.target.value)}
                 aria-label={isMoney ? 'Amount spent' : `${KIND_LABEL[field.kind]} amount`}
                 className={cn(
-                  'rounded border border-transparent bg-white/70 px-0.5 text-center font-semibold tabular-nums underline decoration-dotted underline-offset-2 focus:border-[var(--color-brand-primary)] focus:outline-none',
+                  'rounded border border-transparent bg-[var(--color-brand-surface-70)] px-0.5 text-center font-semibold tabular-nums text-[var(--color-brand-fg)] underline decoration-dotted underline-offset-2 focus:border-[var(--color-brand-primary)] focus:outline-none',
                   isMoney ? 'w-[9ch]' : 'w-[5.5ch]',
                 )}
               />

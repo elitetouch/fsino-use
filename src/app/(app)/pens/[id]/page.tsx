@@ -8,12 +8,12 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/app/page-header';
-import { endpoints, productionTypeLabel, type FlockDto, type PenDto } from '@/lib/api';
+import { endpoints, type FlockDto, type PenDto } from '@/lib/api';
 import { Gate } from '@/lib/access';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { fmtDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { useVertical } from '@/lib/vertical';
+import { productionLabelFor, useVertical } from '@/lib/vertical';
 import { useStockIcon } from '@/components/app/stock-icon';
 
 /**
@@ -200,8 +200,9 @@ function CycleRow({
   divider?: boolean;
   completed?: boolean;
 }) {
-  const { stockPlural } = useVertical();
+  const { vertical, stockPlural } = useVertical();
   const StockGlyph = useStockIcon();
+  const productionLabel = productionLabelFor(vertical, cycle.productionType);
   const completedDate = cycle.archivedAt ?? cycle.validUntil;
   const birds = cycle.currentBirds ?? cycle.placedBirds;
 
@@ -229,7 +230,7 @@ function CycleRow({
           Cycle {ordinal} · {cycle.breed}
         </p>
         <p className="truncate text-[0.71875rem] text-[var(--color-brand-muted)]">
-          {labelForProduction(cycle.productionType)} · {birds.toLocaleString()} {stockPlural}
+          {productionLabel ? `${productionLabel} · ` : ''}{birds.toLocaleString()} {stockPlural}
         </p>
       </div>
 
@@ -256,6 +257,3 @@ function CycleRow({
   );
 }
 
-function labelForProduction(t: FlockDto['productionType']): string {
-  return productionTypeLabel(t);
-}

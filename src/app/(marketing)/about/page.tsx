@@ -17,7 +17,7 @@ export default function AboutPage() {
         description="Real-time pen climate, breed-standard benchmarks, and bank-grade reporting for the farmers who feed a continent."
       />
 
-      <section className="rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)] to-white p-6 sm:p-8">
+      <section className="rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)] to-[var(--color-brand-surface)] p-6 sm:p-8">
         <p className="text-[0.9375rem] leading-relaxed text-[var(--color-brand-fg)]">
           Over 60% of Africa&apos;s protein comes from smallholder
           poultry farmers running flocks of five hundred to twenty thousand

@@ -51,8 +51,9 @@ export default function PairDevicePage({ params }: { params: Promise<{ id: strin
   // A cold room is a pen in the database and nowhere else. Every
   // word on this screen comes from the vertical so an operator
   // pairing a sensor to a vaccine fridge is never told it is a pen.
-  const { unit, unitsHref, hasCycles } = useVertical();
+  const { unit, unitPlural, unitsHref, hasCycles } = useVertical();
   const unitLower = unit.toLowerCase();
+  const unitsWord = unitPlural.toLowerCase();
 
   const [mode, setMode] = useState<'scan' | 'manual'>('manual');
   const [deviceId, setDeviceId] = useState('');
@@ -119,7 +120,7 @@ export default function PairDevicePage({ params }: { params: Promise<{ id: strin
         className="inline-flex items-center gap-1 text-[0.78125rem] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-primary-deep)]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        Back to pens
+        Back to {unitsWord}
       </Link>
 
       <PageHeader
@@ -434,7 +435,7 @@ function ScannerCard({ onDecode }: { onDecode: (text: string) => void }) {
         <div className="absolute inset-x-0 bottom-3 flex flex-col items-center gap-2 px-4">
           <span className={cn(
             'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider backdrop-blur',
-            running ? 'bg-[var(--color-brand-primary)]/85 text-[var(--color-brand-on-primary)]' : 'bg-white/70 text-[var(--color-brand-fg)]',
+            running ? 'bg-[var(--color-brand-primary)]/85 text-[var(--color-brand-on-primary)]' : 'bg-[var(--color-brand-surface-70)] text-[var(--color-brand-fg)]',
           )}>
             <Camera className="h-3.5 w-3.5" />
             {running ? 'Scanning' : 'Initialising'}
@@ -443,7 +444,7 @@ function ScannerCard({ onDecode }: { onDecode: (text: string) => void }) {
             <button
               type="button"
               onClick={toggleFlash}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-2.5 py-1 text-[0.6875rem] font-semibold text-[var(--color-brand-fg)] backdrop-blur"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-brand-surface-70)] px-2.5 py-1 text-[0.6875rem] font-semibold text-[var(--color-brand-fg)] backdrop-blur"
             >
               <Sparkles className="h-3.5 w-3.5" />
               {flashOn ? 'Flash off' : 'Flash on'}

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import type { FlockDto } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { capitaliseNoun, useVertical } from '@/lib/vertical';
+import { capitaliseNoun, productionLabelFor, useVertical } from '@/lib/vertical';
 import { useStockIcon } from '@/components/app/stock-icon';
 
 /**
@@ -29,7 +29,8 @@ const CYCLE_BASELINES: Record<FlockDto['productionType'], number> = {
 };
 
 export function FlockCard({ flock, className }: { flock: FlockDto; className?: string }) {
-  const { stockPlural, cycle, usesTokens } = useVertical();
+  const { vertical, stockPlural, cycle, usesTokens } = useVertical();
+  const productionLabel = productionLabelFor(vertical, flock.productionType);
   const StockGlyph = useStockIcon();
 
   // THE PROGRESS BAR IS A POULTRY WINDOW AND NOTHING ELSE.
@@ -74,9 +75,9 @@ export function FlockCard({ flock, className }: { flock: FlockDto; className?: s
               <p className="truncate text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
                 {flock.breed}
               </p>
-              {hasWindow && (
+              {productionLabel && (
                 <p className="text-[0.625rem] font-semibold uppercase tracking-wider text-[var(--color-brand-muted)]">
-                  {labelForProduction(flock.productionType)}
+                  {productionLabel}
                 </p>
               )}
             </div>
@@ -122,6 +123,3 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function labelForProduction(t: FlockDto['productionType']): string {
-  return t === 'broiler' ? 'Broiler' : t === 'layer' ? 'Layer' : 'Dual-purpose';
-}

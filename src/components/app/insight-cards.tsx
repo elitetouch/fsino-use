@@ -120,6 +120,7 @@ export function PeerBenchmarkCard({ data }: { data?: PeerBenchmarkCardDto | null
   // past batches and the comparison is sound. Only the words were
   // poultry's.
   const { stock } = useVertical();
+  const stockWord = stock.toLowerCase();
   if (!data || !data.summary || data.summary.sampleSize === 0) return null;
   const s = data.summary;
 
@@ -140,7 +141,7 @@ export function PeerBenchmarkCard({ data }: { data?: PeerBenchmarkCardDto | null
       </div>
 
       <p className="mt-2 text-[0.78125rem] leading-snug text-[var(--color-brand-fg-soft)]">
-        Comparing at bird age <strong className="font-bold text-[var(--color-brand-fg)]">day {s.birdAge}</strong> against the median of your last {s.sampleSize} completed cycle{s.sampleSize === 1 ? '' : 's'} of the same breed on this farm.
+        Comparing at {stockWord} age <strong className="font-bold text-[var(--color-brand-fg)]">day {s.birdAge}</strong> against the median of your last {s.sampleSize} completed cycle{s.sampleSize === 1 ? '' : 's'} of the same breed on this farm.
       </p>
 
       <div className="mt-3 space-y-2">

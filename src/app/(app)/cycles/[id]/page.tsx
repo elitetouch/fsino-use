@@ -28,7 +28,7 @@ import { writeLastCycle } from '@/lib/last-cycle';
 import { fmtDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { flocksKey } from '@/lib/query-keys';
-import { useVertical } from '@/lib/vertical';
+import { capitaliseNoun, useVertical } from '@/lib/vertical';
 
 type Tab = 'results' | 'climate' | 'finance';
 
@@ -46,6 +46,9 @@ type Tab = 'results' | 'climate' | 'finance';
  */
 export default function CycleDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const { unit: unitNoun, cycle: cycleNoun } = useVertical();
+  const unitWord = unitNoun.toLowerCase();
+  const cycleWord = (cycleNoun ?? 'cycle').toLowerCase();
   const farmId = useCurrentFarmId();
   const router = useRouter();
   // ?tab=climate|results|finance lets the dashboard link straight to
@@ -167,7 +170,10 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
         pen ? (
           <PenClimateWithHistory penId={pen.id} penName={pen.name} flockId={cycle.id} />
         ) : (
-          <PlaceholderTab title="Pen climate" body="This cycle isn't attached to a pen yet." />
+          <PlaceholderTab
+            title={`${capitaliseNoun(unitWord)} climate`}
+            body={`This ${cycleWord} isn't attached to a ${unitWord} yet.`}
+          />
         )
       ) : tab === 'finance' ? (
         <CycleFinanceTab flockId={cycle.id} />
@@ -192,7 +198,7 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
       {cycle && !cycle.archivedAt && cycle.writeWindow?.state !== 'locked' && (
         <Gate perm="flocks.records.create">
           <div
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-brand-border)] bg-white/95 px-4 py-3 backdrop-blur-lg sm:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface-85)] px-4 py-3 backdrop-blur-lg sm:hidden"
             style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
           >
             <Button asChild size="block" className="h-12">

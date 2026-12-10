@@ -227,7 +227,7 @@ export default function SubscriptionPage() {
           <Gate perm="billing.manage">
             <Button
               size="lg"
-              className="h-11 bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] hover:bg-white/90"
+              className="h-11 bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] hover:bg-[var(--color-brand-surface-85)]"
               onClick={() => { setBuyDefaults(undefined); setOpenBuy(true); }}
             >
               <ShoppingCart className="h-4 w-4" /> Buy tokens
@@ -387,6 +387,7 @@ function PriceRow({ price }: { price: TokenPriceDto }) {
       </div>
       <div className="text-right">
         <p className="text-[0.9375rem] font-bold tabular-nums text-[var(--color-brand-fg)]">{formatted}</p>
+        {/* poultry-copy: token copy, gated on usesTokens; see vertical-routes.test.ts */}
         <p className="text-[0.65625rem] text-[var(--color-brand-muted)]">per bird per cycle</p>
       </div>
     </div>
@@ -528,7 +529,7 @@ function TokenRulesPanel() {
   // broiler and layer windows. Marked rather than reworded, because
   // a pond has no equivalent to describe yet.
   return (
-    <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)] to-white">
+    <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)] to-[var(--color-brand-surface)]">
       <div className="p-6 sm:p-7">
         <div className="flex items-start gap-3">
           <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
@@ -545,6 +546,7 @@ function TokenRulesPanel() {
             <h2 className="mt-0.5 text-[1.125rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
               One token, one bird, one tracked cycle
             </h2>
+            {/* poultry-copy: token copy, gated on usesTokens; see vertical-routes.test.ts */}
             <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-[var(--color-brand-fg-soft)]">
               Tokens are how you pay for flock tracking. Each placed bird debits one token from the matching{' '}
               <strong className="text-[var(--color-brand-fg)]">token type × tier</strong> bucket, and that single debit keeps the cycle live for the full production window. No daily fees. No recurring charges per record.
@@ -572,6 +574,7 @@ function TokenRulesPanel() {
           <ul className="mt-2.5 space-y-2 text-[0.78125rem] leading-relaxed text-[var(--color-brand-fg-soft)]">
             <li className="flex items-start gap-2">
               <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-brand-primary-deep)]" strokeWidth={2.5} />
+              {/* poultry-copy: token copy, gated on usesTokens; see vertical-routes.test.ts */}
               <span>
                 <strong className="text-[var(--color-brand-fg)]">At placement.</strong> The moment you place a flock, the app debits one token per bird from the matching bucket. If the bucket runs short, placement is blocked. You top up and try again.
               </span>

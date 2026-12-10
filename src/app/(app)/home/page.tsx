@@ -427,7 +427,7 @@ function TodayRecordCTA({ cycle }: { cycle: FlockDto }) {
             'h-10 w-full sm:w-auto ' +
             (todayHasRecord
               ? ''
-              : 'bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] hover:bg-white/95')
+              : 'bg-[var(--color-brand-surface)] text-[var(--color-brand-primary-deep)] hover:bg-[var(--color-brand-surface-85)]')
           }
           variant={todayHasRecord ? 'outline' : undefined}
         >
@@ -467,6 +467,8 @@ function todayFullLabel(): string {
  */
 function EmptyCycleNudge({ completedCount = 0 }: { completedCount?: number }) {
   const StockGlyph = useStockIcon();
+  const { cycle: cycleNoun } = useVertical();
+  const cycleWord = (cycleNoun ?? 'cycle').toLowerCase();
   const hasHistory = completedCount > 0;
 
   return (
@@ -487,7 +489,7 @@ function EmptyCycleNudge({ completedCount = 0 }: { completedCount?: number }) {
           <Button asChild size="sm">
             <Link href="/setup/flocks">
               <Plus className="h-3.5 w-3.5" />
-              Place a flock
+              New {cycleWord}
             </Link>
           </Button>
         </Gate>

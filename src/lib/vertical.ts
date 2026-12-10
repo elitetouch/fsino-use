@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { endpoints } from '@/lib/api';
+import { endpoints, productionTypeLabel, type ProductionType } from '@/lib/api';
 import { useCurrentFarmId } from '@/lib/farm-context';
 
 /**
@@ -107,6 +107,60 @@ export type VerticalConfig = {
    */
   hasEggs: boolean;
   /**
+   * Does this vertical ASK what the stock is being raised for?
+   *
+   * The fourth instance of the production_type landmine, and the
+   * first one visible as plain text on screen. The column holds only
+   * poultry values (broiler, cockerel, layer, dual_purpose) and the
+   * setup wizard hides the radio off poultry, so every non-poultry
+   * batch is stored as 'broiler' because something had to go in the
+   * column. Five screens then ran that stored default through
+   * productionTypeLabel() and printed it, so a catfish batch read
+   *
+   *     Cycle 1 · Catfish
+   *     Broiler · 500 fish
+   *
+   * on its own pond page.
+   *
+   * No vocabulary guard can catch this: "Broiler" is not a word in
+   * the source, it is a value coming back from the API. The only fix
+   * is to stop printing an answer to a question the farm was never
+   * asked. False here means the label is omitted, not translated:
+   * there is no fish equivalent of "broiler" to translate it into,
+   * and inventing one would be worse than the leak.
+   */
+  hasProductionType: boolean;
+  /**
+   * Does the stock DRINK water you measure out and record?
+   *
+   * Found by a farmer reading the screen, not by the guard, and it
+   * is the clearest case yet of why vocabulary and husbandry are
+   * different problems. The water step was relabelled from config
+   * and produced, on a catfish pond:
+   *
+   *     "Enter the water you give to the fish in this pond"
+   *
+   * Every noun in that sentence is right and the sentence is
+   * nonsense. Fish live in the water. There is no daily ration of it
+   * to pour out and weigh, and a farm that tried to answer the
+   * question would be writing a number that means nothing.
+   *
+   * Relabelling made a poultry husbandry concept read as though it
+   * applied, which is worse than leaving the poultry word in: the
+   * poultry word at least signals that the screen is not for you.
+   *
+   * True where a daily volume is really given to the stock: poultry
+   * drinkers, greenhouse irrigation of a crop, an irrigation plot.
+   * False for aquaculture and cold chain.
+   *
+   * Aquaculture does care about water, intensely, but about its
+   * QUALITY: dissolved oxygen, ammonia, pH, exchange rate. That is a
+   * different measurement with different units and its own alerting,
+   * and it is not built. Hiding the wrong question is honest;
+   * answering it with reworded poultry copy is not.
+   */
+  stockDrinksWater: boolean;
+  /**
    * The lucide icon name for one batch of stock.
    *
    * A bird glyph was hard-coded beside every batch in the setup
@@ -181,6 +235,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     usesTokens: true,
     hasDiseaseCheck: true,
     hasEggs: true,
+    hasProductionType: true,
+    stockDrinksWater: true,
     stockIcon: 'bird',
     stockPurchaseLabel: 'Birds / DOC placement',
     unitsHref: '/pens',
@@ -211,6 +267,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     usesTokens: false,
     hasDiseaseCheck: false,
     hasEggs: false,
+    hasProductionType: false,
+    stockDrinksWater: true,
     stockIcon: 'sprout',
     stockPurchaseLabel: 'Seedlings / planting',
     unitsHref: '/pens',
@@ -241,6 +299,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     usesTokens: false,
     hasDiseaseCheck: false,
     hasEggs: false,
+    hasProductionType: false,
+    stockDrinksWater: true,
     stockIcon: 'droplets',
     stockPurchaseLabel: 'Planting inputs',
     unitsHref: '/pens',
@@ -275,6 +335,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     usesTokens: false,
     hasDiseaseCheck: false,
     hasEggs: false,
+    hasProductionType: false,
+    stockDrinksWater: false,
     stockIcon: 'snowflake',
     stockPurchaseLabel: 'Stock intake',
     unitsHref: '/cold-rooms',
@@ -313,6 +375,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     usesTokens: false,
     hasDiseaseCheck: false,
     hasEggs: false,
+    hasProductionType: false,
+    stockDrinksWater: false,
     stockIcon: 'fish',
     stockPurchaseLabel: 'Fingerlings / stocking',
     unitsHref: '/pens',
@@ -528,4 +592,28 @@ export function capitaliseNoun(noun: string): string {
   if (noun === '') return noun;
 
   return noun.charAt(0).toUpperCase() + noun.slice(1);
+}
+
+/**
+ * The production-type label, or null where the farm was never asked.
+ *
+ * This replaced five copy-pasted `labelForProduction` helpers, each
+ * of which printed the stored production_type unconditionally. On a
+ * pond, a greenhouse or a cold room that value is 'broiler' only
+ * because the column is NOT NULL and the wizard hides the question.
+ *
+ * Returns null rather than a substitute word. A caller that gets null
+ * must drop the label and whatever separator sat beside it, not fill
+ * the gap: "Broiler" has no aquaculture equivalent, and an invented
+ * one would be a confident wrong answer, which is the failure mode
+ * this whole exercise exists to remove.
+ */
+export function productionLabelFor(
+  vertical: Vertical,
+  productionType: ProductionType | null | undefined,
+): string | null {
+  if (!VERTICALS[vertical].hasProductionType) return null;
+  if (!productionType) return null;
+
+  return productionTypeLabel(productionType);
 }

@@ -189,7 +189,22 @@ export function DatePickerStep({
               } else if (isToday) {
                 cls += ' bg-[var(--color-brand-surface)] text-[var(--color-brand-fg)] ring-2 ring-[var(--color-brand-primary)]';
               } else if (hasRecords) {
-                cls += ' bg-[var(--color-brand-accent)]/55 text-[var(--color-brand-fg)] hover:bg-[var(--color-brand-accent)]';
+                // A TINT ALONE CANNOT CARRY THIS IN DARK MODE.
+                //
+                // The mint accent reads clearly against white, so in
+                // light mode a 55% fill was a fine signal. In dark
+                // mode --color-brand-accent is #10271c and the
+                // surface behind it is #141d19: about 1.2:1, which
+                // is to say invisible. A farmer scanning the month
+                // for the days they already filled in saw a flat
+                // grid.
+                //
+                // Fixed with a ring in the primary green plus the
+                // dot below, so the state is carried by shape and
+                // edge, not by a ground tint a theme can swallow.
+                // That also takes it off colour-as-sole-channel,
+                // which it never should have been.
+                cls += ' bg-[var(--color-brand-accent)]/55 text-[var(--color-brand-fg)] ring-1 ring-[var(--color-brand-primary)]/55 hover:bg-[var(--color-brand-accent)]';
               } else {
                 cls += ' bg-[var(--color-brand-surface)] text-[var(--color-brand-fg)] hover:bg-[var(--color-brand-surface-soft)]';
               }
@@ -204,7 +219,15 @@ export function DatePickerStep({
                   aria-label={date}
                   aria-pressed={isSelected}
                 >
-                  {selectedDay && cell.day}
+                  <span className="relative inline-flex flex-col items-center justify-center leading-none">
+                    {selectedDay && cell.day}
+                    {hasRecords && !isSelected && (
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 inline-block h-1 w-1 rounded-full bg-[var(--color-brand-primary)]"
+                      />
+                    )}
+                  </span>
                 </button>
               );
             })}
@@ -217,7 +240,7 @@ export function DatePickerStep({
               Today
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="inline-block h-3 w-3 rounded-sm bg-[var(--color-brand-accent)]/70 ring-1 ring-[var(--color-brand-border)]" />
+              <span className="inline-block h-3 w-3 rounded-sm bg-[var(--color-brand-accent)]/70 ring-1 ring-[var(--color-brand-primary)]/55" />
               Has records
             </span>
             <span className="inline-flex items-center gap-1">

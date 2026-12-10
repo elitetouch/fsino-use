@@ -216,6 +216,7 @@ function BirdCountForm({
   const livingBirds = guidance.flock.current_birds;
   const { stock, stockPlural, unit } = useVertical();
   const stockPluralWord = stockPlural.toLowerCase();
+  const stockWordForm = stock.toLowerCase();
   const enabledFields = useMemo(
     () => fieldsFor(stockPlural).filter((f) => prefs.effectiveDailyRecord.bird_count?.[f.prefKey]),
     [prefs.effectiveDailyRecord.bird_count, stockPlural],
@@ -387,7 +388,7 @@ function BirdCountForm({
               >
                 <div className="flex items-center justify-between">
                   <p className="text-[0.75rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
-                    Total bird count
+                    Total {stockWordForm} count
                   </p>
                   <p className={cn(
                     'text-[0.9375rem] font-extrabold tracking-tight',
@@ -460,6 +461,7 @@ function SoldAmountField({
   onChange: (v: string) => void;
   birds: number;
 }) {
+  const { stock } = useVertical();
   const amount = parseFloat(value || '0') || 0;
   const perBird = birds > 0 && amount > 0 ? amount / birds : null;
 
@@ -492,7 +494,7 @@ function SoldAmountField({
       <p className="mt-1 text-[0.6875rem] leading-snug text-[var(--color-brand-muted)]">
         {perBird !== null ? (
           <>
-            About <strong>₦{perBird.toLocaleString(undefined, { maximumFractionDigits: 0 })}</strong> per bird.
+            About <strong>₦{perBird.toLocaleString(undefined, { maximumFractionDigits: 0 })}</strong> per {stock.toLowerCase()}.
           </>
         ) : (
           'Leave blank if you don’t know yet. Your cycle profit will show as incomplete until you add it.'
@@ -510,6 +512,7 @@ function CountField({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const { stockPlural } = useVertical();
   return (
     <div>
       <div className="mb-1 flex items-center justify-between">
@@ -531,7 +534,7 @@ function CountField({
           className="min-w-0 flex-1 bg-transparent text-[0.9375rem] font-bold tracking-tight text-[var(--color-brand-fg)] outline-none placeholder:font-normal placeholder:text-[var(--color-brand-muted-soft)]"
         />
         <span className="shrink-0 text-[0.78125rem] font-semibold text-[var(--color-brand-muted)]">
-          birds
+          {stockPlural.toLowerCase()}
         </span>
       </div>
     </div>
@@ -835,6 +838,7 @@ function Stat({
 function AmountInput({
   label, value, onChange, birds,
 }: { label: string; value: string; onChange: (v: string) => void; birds: number }) {
+  const { stock } = useVertical();
   const amount = parseFloat(value || '') || 0;
   const perBird = birds > 0 && amount > 0 ? amount / birds : null;
 
@@ -856,7 +860,7 @@ function AmountInput({
       </div>
       {perBird !== null && (
         <p className="mt-1 text-right text-[0.6875rem] text-[var(--color-brand-muted)]">
-          ≈ ₦{perBird.toLocaleString(undefined, { maximumFractionDigits: 0 })} per bird
+          ≈ ₦{perBird.toLocaleString(undefined, { maximumFractionDigits: 0 })} per {stock.toLowerCase()}
         </p>
       )}
     </div>

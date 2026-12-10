@@ -58,7 +58,7 @@ export function AddPenInline({
     setError(null);
     const trimmed = name.trim();
     if (trimmed.length === 0) {
-      setError('Give the pen a name or number.');
+      setError(`Give the ${unitWord} a name or number.`);
       return;
     }
     const cap =
@@ -90,7 +90,7 @@ export function AddPenInline({
       <div className="mb-2 flex items-center justify-between">
         <p className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-[var(--color-brand-fg)]">
           <Warehouse className="h-3.5 w-3.5 text-[var(--color-brand-primary-deep)]" />
-          New pen
+          New {unitWord}
         </p>
         <button
           type="button"
@@ -154,7 +154,7 @@ export function AddPenInline({
         >
           {create.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           <Plus className="h-3.5 w-3.5" />
-          Save pen
+          Save {unitWord}
         </Button>
       </div>
     </div>

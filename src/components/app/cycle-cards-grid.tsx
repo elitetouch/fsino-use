@@ -50,7 +50,7 @@ export function CycleCardsGrid({
     staleTime: 30_000,
   });
 
-  const { hasEggs } = useVertical();
+  const { hasEggs, stockDrinksWater } = useVertical();
   const cards = dashboard.data?.cards;
   // FlockDto.productionType uses "dual_purpose" but the dashboard
   // payload uses "mixed"; tolerate both so the egg-collection card
@@ -99,7 +99,12 @@ export function CycleCardsGrid({
     <div className="grid gap-3 lg:grid-cols-2">
       <BreedSummaryCard flock={cycle} />
       <FeedConsumptionCard data={cards?.feed} onEdit={openRecord} />
-      <WaterConsumptionCard data={cards?.water} onEdit={openRecord} />
+      {/* No water step on a pond means no water card either: an
+          empty "Water consumption" tile that can never be filled is
+          just the same wrong question in a quieter voice. */}
+      {stockDrinksWater && (
+        <WaterConsumptionCard data={cards?.water} onEdit={openRecord} />
+      )}
       <MortalityCard data={cards?.mortality} onEdit={openRecord} />
       <BirdsSoldCard data={cards?.birdsSold} onEdit={openRecord} />
       <BirdWeightCard data={cards?.weight} onEdit={openRecord} />

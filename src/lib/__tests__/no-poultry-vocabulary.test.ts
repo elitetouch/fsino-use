@@ -46,7 +46,14 @@ import { join, relative } from 'node:path';
  * itself in review.
  */
 
-const POULTRY = /\b(bird|birds|flock|flocks|chicken|chickens|broiler|broilers|cockerel|cockerels|hatchery|hatcheries|coop|coops|poultry|brooding|day-old)\b/i;
+/**
+ * `pen` was missing from this list until a live walkthrough of the
+ * aquaculture app showed "All pens" in a filter and "paired to this
+ * pen" in an empty state. It is one of the three core nouns the
+ * vertical config exists to supply — stock, cycle, UNIT — and the
+ * guard was checking two of them.
+ */
+const POULTRY = /\b(bird|birds|flock|flocks|pen|pens|chicken|chickens|broiler|broilers|cockerel|cockerels|hatchery|hatcheries|coop|coops|poultry|brooding|day-old)\b/i;
 
 /**
  * Files allowed to say "bird".
@@ -72,6 +79,10 @@ const POULTRY_ONLY: ReadonlyArray<{ path: string; why: string }> = [
     path: 'src/components/billing/buy-tokens-dialog.tsx',
     why: 'buys tokens; opens only from screens gated on usesTokens',
   },
+  // /shop sells feeders, drinkers and brooders. It sits behind the
+  // same usesTokens gate as /wallet, and its stock really is poultry
+  // equipment, so the words are right for everyone who can reach it.
+  { path: 'src/app/(app)/shop/page.tsx', why: 'poultry equipment; gated on usesTokens' },
   // The egg steps exist only when the eggs event kind is on, and the
   // farm settings toggle that turns it on is gated on hasEggs. Nothing
   // in them is about stock generally: it is lay rate, grading and
@@ -209,7 +220,11 @@ const JSX_PROSE = /^[A-Za-z][^<>{}=]*$/;
  * Code almost always has at least one of those.
  */
 function looksLikeProse(line: string): boolean {
-  if (line.length < 12) return false;
+  // Was `< 12`, which skipped "Place flock" — a button label, eleven
+  // characters, on the screen a farmer uses to start a cycle. Button
+  // and menu labels are the shortest copy in the app and the most
+  // read; a floor tuned for paragraphs is the wrong floor for them.
+  if (line.length < 6) return false;
   if (!JSX_PROSE.test(line)) return false;
 
   // Quotes mean a string literal, so an identifier or a key, not JSX
@@ -225,7 +240,7 @@ function looksLikeProse(line: string): boolean {
   if (/[,{([]$/.test(line)) return false;
 
   // Real prose is several words. "stockPlural" is one.
-  if (line.split(/\s+/).length < 4) return false;
+  if (line.split(/\s+/).length < 2) return false;
 
   // Reserved words at the head of the line are statements.
   return !/^(?:import|export|const|let|var|return|function|type|interface|if|else|for|while|switch|case|default|break|continue|throw|new|await|async|class|extends|implements|from|as|describe|it|expect)\b/.test(
@@ -290,12 +305,81 @@ function suppressedLines(raw: string): Set<number> {
   return out;
 }
 
+/**
+ * Text between a `>` and the next `<`, anywhere in the file.
+ *
+ * This is the pass that actually models what a user reads, and it
+ * replaced two line-scoped ones that each missed a different half.
+ *
+ * The earlier version had a comment claiming interpolated copy was
+ * "already reading from the config by definition". That was an
+ * assumption, and driving the real aquaculture app disproved it in
+ * about a minute: the cycle results page read
+ *
+ *     500 birds · 2 days old
+ *     Log a bird weight to compute FCR from your feed entries.
+ *
+ * from `{cycle.placedBirds} birds · {age} days old`. Interpolating a
+ * NUMBER while hard-coding the NOUN beside it is not a corner case,
+ * it is the single most common shape of copy in this codebase, and
+ * a line-scoped scan cannot see it: the `>` is lines above and the
+ * braces break every "plain text line" heuristic.
+ *
+ * So the scan runs over the whole file, not line by line, and the
+ * braces are stripped from the captured text rather than used to
+ * reject it. What is left is approximately what renders.
+ */
+const JSX_TEXT = />([^<>]*)</g;
+
+/**
+ * Is this `>` the end of a tag, or just TypeScript?
+ *
+ * The first run of the whole-file scan reported about as many false
+ * positives as real leaks, and every one of them started at the `>`
+ * of an arrow function:
+ *
+ *     onClick={() => router.push(`/cycles/${id}`)}
+ *
+ * matched from that `>` to the next `<` several lines down, swept up
+ * whatever was in between, and reported it as copy because the word
+ * "flocks" appeared in a variable name along the way.
+ *
+ * A guard that reports a variable name as a copy leak trains the
+ * reader to skim the failures, and then the real one in the list
+ * gets skimmed too. These three rules cost nothing and remove all of
+ * it: an arrow's `>` has `=` in front of it, real JSX text has no
+ * semicolons or assignments in it, and a text run that spans more
+ * than a handful of lines is a file, not a sentence.
+ */
+function isRenderedText(src: string, matchIndex: number, raw: string): boolean {
+  if (src[matchIndex - 1] === '=') return false;      // `=>`
+  if (/[;=]/.test(raw)) return false;                 // statements
+  if (raw.split('\n').length > 8) return false;       // not a sentence
+
+  return true;
+}
+
+/** Remove `{...}` groups, so only the literal text remains. */
+function stripExpressions(text: string): string {
+  let out = '';
+  let depth = 0;
+
+  for (const ch of text) {
+    if (ch === '{') depth += 1;
+    else if (ch === '}') depth = Math.max(0, depth - 1);
+    else if (depth === 0) out += ch;
+  }
+
+  return out.replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+}
+
 function findings(file: string): Array<{ line: number; text: string }> {
   const raw = readFileSync(file, 'utf8');
   const skip = suppressedLines(raw);
   const src = stripComments(raw);
   const hits: Array<{ line: number; text: string }> = [];
 
+  // Attribute and toast copy, which is line-shaped.
   src.split('\n').forEach((line, i) => {
     if (skip.has(i + 1)) return;
 
@@ -307,20 +391,32 @@ function findings(file: string): Array<{ line: number; text: string }> {
         if (POULTRY.test(text)) hits.push({ line: i + 1, text: text.slice(0, 80) });
       }
     }
-
-    // Second pass: a wrapped paragraph's continuation lines.
-    const trimmed = line.trim();
-    if (
-      looksLikeProse(trimmed) &&
-      POULTRY.test(trimmed) &&
-      // Not already reported by a pattern above on this same line.
-      !hits.some((h) => h.line === i + 1)
-    ) {
-      hits.push({ line: i + 1, text: trimmed.slice(0, 80) });
-    }
   });
 
-  return hits;
+  // Rendered text, which is not.
+  JSX_TEXT.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = JSX_TEXT.exec(src)) !== null) {
+    if (!isRenderedText(src, m.index, m[1])) continue;
+
+    const text = stripExpressions(m[1]);
+
+    // Needs real words, not a stray `a > b` in ordinary TypeScript.
+    if (text.length < 3 || !/[A-Za-z]{3}/.test(text)) continue;
+    if (!POULTRY.test(text)) continue;
+
+    // Report at the line the poultry word is actually on, so the
+    // failure message points at the text and not at the opening tag
+    // several lines above it.
+    const offset = m.index + 1 + m[1].search(POULTRY);
+    const line = src.slice(0, Math.max(0, offset)).split('\n').length;
+    if (skip.has(line)) continue;
+    if (hits.some((h) => h.line === line)) continue;
+
+    hits.push({ line, text: text.slice(0, 80) });
+  }
+
+  return hits.sort((a, b) => a.line - b.line);
 }
 
 describe('user-visible copy does not hard-code poultry vocabulary', () => {

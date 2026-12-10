@@ -28,7 +28,8 @@ export default function FarmDailyRecordDefaultsPage() {
   const perms = usePermissions();
   const settings = useFarmSettings();
   const mutate = useUpdateFarmSettings();
-  const { stock, stockPlural, hasEggs } = useVertical();
+  const { stock, stockPlural, unit, hasEggs, stockDrinksWater } = useVertical();
+  const unitWord = unit.toLowerCase();
 
   const canEdit = perms.can('settings.update') || perms.isOwner || perms.isManager;
 
@@ -97,18 +98,24 @@ export default function FarmDailyRecordDefaultsPage() {
         <Section title="What your team can capture">
           <ToggleRow
             label="Feed consumption"
-            desc="Allow members to log daily feed weight per pen."
+            desc={`Allow members to log daily feed weight per ${unitWord}.`}
             checked={enabled('feed')}
             onChange={(v) => patchEvent('feed', 'enabled', v)}
             disabled={!canEdit}
           />
-          <ToggleRow
-            label="Water consumption"
-            desc="Allow members to log water volume per pen."
-            checked={enabled('water')}
-            onChange={(v) => patchEvent('water', 'enabled', v)}
-            disabled={!canEdit}
-          />
+          {/* Hidden, not relabelled. A pond's stock does not drink a
+              ration of water, so there is no volume for a member to
+              log, and offering the switch would invite a farm to
+              turn on a step that asks a meaningless question. */}
+          {stockDrinksWater && (
+            <ToggleRow
+              label="Water consumption"
+              desc={`Allow members to log water volume per ${unitWord}.`}
+              checked={enabled('water')}
+              onChange={(v) => patchEvent('water', 'enabled', v)}
+              disabled={!canEdit}
+            />
+          )}
           <ToggleRow
             label="Vaccination"
             desc="Vaccine name, date and dosage."

@@ -7,12 +7,13 @@ import { Bird, Search, Plus, ChevronRight, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageHeader } from '@/components/app/page-header';
-import { endpoints, productionTypeLabel, type FlockDto, type PenDto } from '@/lib/api';
+import { endpoints, type FlockDto, type PenDto } from '@/lib/api';
 import { Gate } from '@/lib/access';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
 import { fmtDate } from '@/lib/format';
 import { flocksKey } from '@/lib/query-keys';
+import { productionLabelFor, useVertical } from '@/lib/vertical';
 
 /**
  * Select cycle — the web equivalent of the mobile "Select pen → Select
@@ -21,6 +22,9 @@ import { flocksKey } from '@/lib/query-keys';
  */
 export default function CyclesPage() {
   const farmId = useCurrentFarmId();
+  const { unitPlural, cycle: cycleNoun } = useVertical();
+  const unitsWord = unitPlural.toLowerCase();
+  const cycleWord = (cycleNoun ?? 'cycle').toLowerCase();
   const [q, setQ] = useState('');
   const [penId, setPenId] = useState<string>('all');
   // Defaults to 'all' so a farm whose only cycle is finished doesn't
@@ -75,7 +79,7 @@ export default function CyclesPage() {
             <Button asChild size="sm">
               <Link href="/setup/flocks">
                 <Plus className="h-3.5 w-3.5" />
-                Place flock
+                New {cycleWord}
               </Link>
             </Button>
           </Gate>
@@ -100,7 +104,7 @@ export default function CyclesPage() {
             onChange={(e) => setPenId(e.target.value)}
             className="block h-10 w-full appearance-none rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] pl-9 pr-3 text-[0.8125rem]"
           >
-            <option value="all">All pens</option>
+            <option value="all">All {unitsWord}</option>
             {(pens.data?.pens ?? []).map((p: PenDto) => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
@@ -154,6 +158,9 @@ function CycleRow({
   pens: PenDto[];
   divider: boolean;
 }) {
+  const { vertical, stockPlural } = useVertical();
+  const stockPluralWord = stockPlural.toLowerCase();
+  const productionLabel = productionLabelFor(vertical, cycle.productionType);
   const pen = pens.find((p) => p.id === cycle.penId);
   const isArchived = cycle.archivedAt != null;
   const days = cycle.ageDays ?? 0;
@@ -189,8 +196,9 @@ function CycleRow({
               it, and the placement figure never changes however many
               birds a farmer has lost. Placement stands in only when
               the current count is absent on the wire. */}
-          {pen ? `${pen.name} · ` : ''}{labelForProduction(cycle.productionType)} ·{' '}
-          {(cycle.currentBirds ?? cycle.placedBirds).toLocaleString()} birds
+          {pen ? `${pen.name} · ` : ''}
+          {productionLabel ? <>{productionLabel} ·{' '}</> : null}
+          {(cycle.currentBirds ?? cycle.placedBirds).toLocaleString()} {stockPluralWord}
           {/* Age belongs next to the count. Together they are what a
               cycle IS at a glance — how many birds, and how far
               through. Omitted rather than shown as "0 days old" when
@@ -230,6 +238,8 @@ function SkeletonList() {
  * their records are gone when they are one dropdown away.
  */
 function Empty({ filtered = false }: { filtered?: boolean }) {
+  const { cycle: cycleNoun } = useVertical();
+  const cycleWord = (cycleNoun ?? 'cycle').toLowerCase();
   return (
     <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-10 text-center">
       <span className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
@@ -247,7 +257,7 @@ function Empty({ filtered = false }: { filtered?: boolean }) {
         <Gate perm="flocks.create">
           <Button asChild size="sm" className="mt-4">
             <Link href="/setup/flocks">
-              <Plus className="h-3.5 w-3.5" /> Place a flock
+              <Plus className="h-3.5 w-3.5" /> New {cycleWord}
             </Link>
           </Button>
         </Gate>
@@ -256,6 +266,3 @@ function Empty({ filtered = false }: { filtered?: boolean }) {
   );
 }
 
-function labelForProduction(t: FlockDto['productionType']): string {
-  return productionTypeLabel(t);
-}

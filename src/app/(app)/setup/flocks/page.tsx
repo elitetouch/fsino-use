@@ -620,6 +620,7 @@ export default function SetupFlocksPage() {
                         <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
                           {balance.toLocaleString()} {tokenType} / {selectedTier} tokens available
                         </p>
+                        {/* poultry-copy: token copy, gated on usesTokens; see vertical-routes.test.ts */}
                         <p className="mt-0.5 text-[0.71875rem] text-[var(--color-brand-muted)]">
                           Placing {placedBirds.toLocaleString()} birds will leave you with{' '}
                           {(balance - placedBirds).toLocaleString()}.
@@ -738,7 +739,7 @@ export default function SetupFlocksPage() {
               {step === 'tokens' ? (
                 <>
                   <Plus className="h-5 w-5" />
-                  Add flock
+                  Add {cycleWord}
                 </>
               ) : (
                 <>
@@ -818,15 +819,17 @@ function TokenRulesNote() {
   // reword for a pond, which is why the lines carry markers rather
   // than being turned into config lookups.
   return (
-    <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)] to-white p-4 sm:p-5">
+    <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)] to-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
           <ShieldCheck className="h-4 w-4" strokeWidth={2.2} />
         </span>
         <div className="min-w-0">
+          {/* poultry-copy: token copy, gated on usesTokens; see vertical-routes.test.ts */}
           <p className="text-sm font-bold text-[var(--color-brand-fg)]">
             How tokens work: one token, one bird, one tracked cycle
           </p>
+          {/* poultry-copy: token copy, gated on usesTokens; see vertical-routes.test.ts */}
           <p className="mt-1 text-[0.8125rem] leading-relaxed text-[var(--color-brand-muted)]">
             Tokens are how you buy access to flock tracking. Each placed bird debits one token from the matching{' '}
             <strong className="text-[var(--color-brand-fg)]">token type × tier</strong> bucket, and that single debit keeps the cycle live for the full production window, with no daily fees, no recurring charges per record.
@@ -860,9 +863,15 @@ function TokenRulesNote() {
           </ul>
 
           <ul className="mt-4 space-y-1.5 text-[0.78125rem] leading-relaxed text-[var(--color-brand-fg-soft)]">
+            {/* poultry-copy: inside TokenRulesNote, which stepsFor() drops off poultry.
+                Worth noting these two rules are NOT token rules: exclusivity and
+                auto-archive hold for every vertical, and a fish farmer currently
+                never reads them because they live in a panel only poultry sees.
+                Moving them out is a content change, not a vocabulary one. */}
             <li>
               <strong className="text-[var(--color-brand-fg)]">Pen exclusivity:</strong> a pen can only hold one active flock at a time, so new placements are blocked until the current cycle is archived.
             </li>
+            {/* poultry-copy: token copy, gated on usesTokens; see vertical-routes.test.ts */}
             <li>
               <strong className="text-[var(--color-brand-fg)]">Auto-archive on expiry:</strong> when the cycle window passes, the flock is archived automatically and its pen is freed for the next placement.
             </li>

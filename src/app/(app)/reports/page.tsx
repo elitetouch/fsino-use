@@ -18,7 +18,7 @@ import {
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
 import { flocksKey } from '@/lib/query-keys';
-import { capitaliseNoun, useVertical } from '@/lib/vertical';
+import { capitaliseNoun, productionLabelFor, useVertical } from '@/lib/vertical';
 import { useStockIcon } from '@/components/app/stock-icon';
 
 /**
@@ -178,14 +178,18 @@ function CycleHead({
   pen: PenDto | undefined;
   summary: FlockReportSummary['summary'];
 }) {
-  const { stockPlural, cycle } = useVertical();
+  const { vertical, stockPlural } = useVertical();
+  // This eyebrow goes onto the PDF a farmer hands to a bank, so it
+  // is the single worst place to print production_type unchecked.
+  // A catfish report was headed "BROILER · CYCLE REPORT".
+  const productionLabel = productionLabelFor(vertical, flock.productionType as never);
 
   return (
-    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)]/60 to-white p-4 sm:p-5">
+    <section className="rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)]/60 to-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
-            {flock.productionType || (cycle ?? 'cycle').toLowerCase()} · cycle report
+            {productionLabel ? <>{productionLabel} · </> : null}cycle report
           </p>
           <h1 className="mt-0.5 truncate text-[1.125rem] font-bold tracking-tight text-[var(--color-brand-fg)] sm:text-[1.25rem]">
             {flock.breed}

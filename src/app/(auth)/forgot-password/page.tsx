@@ -10,7 +10,7 @@ import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ArrowLeft, CheckCircle2, Loader2, MailCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FieldError, Input, Label } from '@/components/ui/input';
+import { FieldError, Input, Label, PasswordInput } from '@/components/ui/input';
 import { apiErrorMessage, endpoints } from '@/lib/api';
 
 /**
@@ -211,9 +211,8 @@ function ResetStep({
 
         <div>
           <Label htmlFor="fp-password">New password</Label>
-          <Input
+          <PasswordInput
             id="fp-password"
-            type="password"
             autoComplete="new-password"
             {...form.register('password')}
           />
@@ -229,9 +228,8 @@ function ResetStep({
 
         <div>
           <Label htmlFor="fp-confirm">Confirm new password</Label>
-          <Input
+          <PasswordInput
             id="fp-confirm"
-            type="password"
             autoComplete="new-password"
             {...form.register('password_confirmation')}
           />

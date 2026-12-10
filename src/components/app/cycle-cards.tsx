@@ -29,6 +29,7 @@ import { capitaliseNoun, useVertical } from '@/lib/vertical';
 // ────────────── BREED SUMMARY CARD ──────────────
 
 export function BreedSummaryCard({ flock }: { flock: FlockDto }) {
+  const { stockPlural } = useVertical();
   // Null age is omitted, not shown as zero. "0 days old" against a
   // flock placed in October reads as birds that arrived this morning,
   // which is worse than saying nothing.
@@ -64,7 +65,7 @@ export function BreedSummaryCard({ flock }: { flock: FlockDto }) {
                 weight/water/rating badges are green. Keeps counts
                 visually distinct from production-status badges. */}
             <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-[var(--color-brand-on-fg)]">
-              {current.toLocaleString()} birds
+              {current.toLocaleString()} {stockPlural.toLowerCase()}
             </span>
           </div>
           <p className="mt-0.5 text-[0.75rem] text-[var(--color-brand-muted)]">
@@ -143,6 +144,7 @@ export function FeedConsumptionCard({
   data?: FeedCardDto | null;
   onEdit?: () => void;
 }) {
+  const { stockPlural } = useVertical();
   const fcr = data?.summary.fcr ?? null;
   const ratingLabel = data?.summary.ratingLabel ?? null;
   // Qualifies the verdict. Null for a breeder's own published curve,
@@ -204,14 +206,14 @@ export function FeedConsumptionCard({
           fcrEmptyStateCopy(data)
         ) : ratingWord ? (
           <>
-            Your birds show {articleFor(ratingWord)}{' '}
+            Your {stockPlural.toLowerCase()} show {articleFor(ratingWord)}{' '}
             <strong className="font-bold text-[var(--color-brand-primary-deep)]">
               {ratingWord}
             </strong>{' '}
             feed conversion rate.
           </>
         ) : (
-          'Your birds show a stable feed conversion rate.'
+          `Your ${stockPlural.toLowerCase()} show a stable feed conversion rate.`
         )}
       </p>
 
@@ -629,6 +631,7 @@ export function WaterConsumptionCard({
   data?: WaterCardDto | null;
   onEdit?: () => void;
 }) {
+  const { stock, stockPlural } = useVertical();
   const avg = data?.summary.avgMlPerBirdPerDay ?? null;
   const series = data?.series;
   const isTwiceADay = series?.mode === 'expert';
@@ -661,7 +664,7 @@ export function WaterConsumptionCard({
             <strong className="font-bold text-[var(--color-brand-primary-deep)]">
               {Math.round(avg!)}ml of water
             </strong>{' '}
-            per bird.
+            per {stock.toLowerCase()}.
           </>
         )}
       </p>
@@ -900,7 +903,7 @@ export function MortalityCard({
           'No mortality logged yet.'
         ) : (
           <>
-            Your flock shows {rateWord ? articleFor(rateWord) : 'a'}{' '}
+            Your {stockPlural.toLowerCase()} show {rateWord ? articleFor(rateWord) : 'a'}{' '}
             {rateWord && (
               <strong className="font-bold text-[var(--color-brand-primary-deep)]">
                 {rateWord}
@@ -1097,7 +1100,7 @@ export function BirdsSoldCard({
       {items.length > 0 && (
         <div className="mt-4">
           <p className="mb-1.5 text-[0.78125rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
-            Birds sold
+            {capitaliseNoun(stockPlural)} sold
           </p>
           <SporadicPillGrid items={items} renderValue={(v) => Math.round(v).toLocaleString()} />
         </div>
@@ -1214,7 +1217,7 @@ export function BirdWeightCard({
   data?: WeightCardDto | null;
   onEdit?: () => void;
 }) {
-  const { stock } = useVertical();
+  const { stock, stockPlural } = useVertical();
   const latest = data?.summary.latestAvgWeightKg ?? null;
   const statusLabel = data?.summary.statusLabel ?? null;
   const items = recentDailyPoints(data?.series, 5);
@@ -1247,7 +1250,7 @@ export function BirdWeightCard({
           'No bird weight measurements yet.'
         ) : ratingWord ? (
           <>
-            Your birds show {articleFor(ratingWord)}{' '}
+            Your {stockPlural.toLowerCase()} show {articleFor(ratingWord)}{' '}
             <strong className={cn(
               'font-bold',
               ratingWord === 'good' ? 'text-[var(--color-brand-primary-deep)]'
@@ -1259,14 +1262,14 @@ export function BirdWeightCard({
             weight gain.
           </>
         ) : (
-          'Latest bird weight measurements across recent readings.'
+          `Latest ${stock.toLowerCase()} weight measurements across recent readings.`
         )}
       </p>
 
       {items.length > 0 && (
         <div className="mt-4">
           <p className="mb-1.5 text-[0.78125rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
-            Average bird weight
+            Average {stock.toLowerCase()} weight
           </p>
           <SporadicPillGrid items={items} renderValue={(v) => `${formatKg(v)} kg`} />
         </div>
@@ -1290,11 +1293,13 @@ export function BirdWeightCard({
 }
 
 function BirdWeightLearnMoreBody({ latest, ratingWord }: { latest: number | null; ratingWord: string | null }) {
+  const { stock } = useVertical();
+
   return (
     <>
       <DrawerSectionHeading>Why weight matters</DrawerSectionHeading>
       <p>
-        Average bird weight is the cleanest signal of <strong>growth and feed
+        Average {stock.toLowerCase()} weight is the cleanest signal of <strong>growth and feed
         efficiency</strong>. Weigh a representative sample weekly so the FCR
         denominator stays fresh and the trend line tells you when feed type,
         environment or health needs attention.
@@ -1721,6 +1726,7 @@ export function EggSizeCard({
           'No egg size grading yet.'
         ) : dominant ? (
           <>
+            {/* poultry-copy: egg cards gated on hasEggs in cycle-cards-grid */}
             Your birds lay mostly{' '}
             <strong className="font-bold text-[var(--color-brand-primary-deep)]">
               {dominant.toLowerCase()} sized
@@ -1955,6 +1961,7 @@ function EggWeightLearnMoreBody({ avgG, unit }: { avgG: number | null; unit: str
     <>
       <DrawerSectionHeading>Why egg weight matters</DrawerSectionHeading>
       <p>
+        {/* poultry-copy: egg cards gated on hasEggs in cycle-cards-grid */}
         Egg weight tracks <strong>shell quality and bird nutrition</strong> &mdash;
         a sudden drop usually means the flock is short on protein, calcium,
         or both. Sample 10&ndash;20 eggs and weigh them every week so the
@@ -2283,7 +2290,7 @@ function SuggestionRow({ suggestion }: { suggestion: VaccinationSuggestionDto })
     });
   };
   return (
-    <li className="flex items-center gap-2 rounded-md bg-white/80 px-2 py-1.5">
+    <li className="flex items-center gap-2 rounded-md bg-[var(--color-brand-surface-85)] px-2 py-1.5">
       <CalendarPlus className="h-3.5 w-3.5 shrink-0 text-amber-700" strokeWidth={2.2} />
       <p className="min-w-0 flex-1 truncate text-[0.75rem] font-semibold text-[var(--color-brand-fg)]">
         {suggestion.name}{' '}
@@ -2313,6 +2320,8 @@ function VaccinationLearnMoreBody({
   criticalOverdue: number;
   dueToday: number;
 }) {
+  const { unit } = useVertical();
+  const unitWord = unit.toLowerCase();
   return (
     <>
       <DrawerSectionHeading>How the schedule works</DrawerSectionHeading>
@@ -2356,7 +2365,7 @@ function VaccinationLearnMoreBody({
       </ul>
       <DrawerSectionHeading>Why this matters</DrawerSectionHeading>
       <p>
-        Missing a critical vaccine at the wrong age can wipe out a pen.
+        Missing a critical vaccine at the wrong age can wipe out a {unitWord}.
         Log vaccinations <strong>the day you give them</strong> &mdash; we&rsquo;ll
         auto-match them against the schedule so a green check appears here.
       </p>
