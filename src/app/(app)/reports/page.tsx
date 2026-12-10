@@ -18,6 +18,8 @@ import {
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
 import { flocksKey } from '@/lib/query-keys';
+import { capitaliseNoun, useVertical } from '@/lib/vertical';
+import { useStockIcon } from '@/components/app/stock-icon';
 
 /**
  * Reports page — accuracy-first cycle report a bank / co-op officer
@@ -176,12 +178,14 @@ function CycleHead({
   pen: PenDto | undefined;
   summary: FlockReportSummary['summary'];
 }) {
+  const { stockPlural, cycle } = useVertical();
+
   return (
     <section className="rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)]/60 to-white p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
-            {flock.productionType || 'flock'} · cycle report
+            {flock.productionType || (cycle ?? 'cycle').toLowerCase()} · cycle report
           </p>
           <h1 className="mt-0.5 truncate text-[1.125rem] font-bold tracking-tight text-[var(--color-brand-fg)] sm:text-[1.25rem]">
             {flock.breed}
@@ -202,8 +206,8 @@ function CycleHead({
         </div>
         <div className="grid shrink-0 grid-cols-3 gap-3 sm:gap-4">
           <MiniStat label="Days" value={formatCount(summary.daysElapsed)} sub="days old today" />
-          <MiniStat label="Placed" value={formatCount(summary.birdsPlaced)} sub="birds at start" />
-          <MiniStat label="Now" value={formatCount(summary.birdsNow)} sub="active birds" />
+          <MiniStat label="Placed" value={formatCount(summary.birdsPlaced)} sub={`${stockPlural} at start`} />
+          <MiniStat label="Now" value={formatCount(summary.birdsNow)} sub={`active ${stockPlural}`} />
         </div>
       </div>
     </section>
@@ -229,6 +233,8 @@ function MiniStat({ label, value, sub }: { label: string; value: string; sub: st
 function SummaryKpis({
   summary, currency,
 }: { summary: FlockReportSummary['summary']; currency: string }) {
+  const { stock, stockPlural } = useVertical();
+
   const cards: Array<{
     icon: typeof Bird;
     label: string;
@@ -246,7 +252,7 @@ function SummaryKpis({
       // entries vs inferred from the drop between placed birds and the
       // latest bird_count snapshot. Never leave them guessing.
       sub: summary.mortalitySource === 'bird_count_delta'
-        ? 'inferred from bird counts'
+        ? `inferred from ${stock} counts`
         : 'from mortality entries',
       tone: summary.mortalityPct > 8 ? 'rose' : summary.mortalityPct > 4 ? 'amber' : 'mint',
     },
@@ -266,7 +272,7 @@ function SummaryKpis({
       // card explains what's missing so the farmer knows what to log
       // rather than seeing "76.19" and wondering how it got there.
       sub: summary.fcr !== null
-        ? 'feed ÷ (weight gain × birds)'
+        ? `feed ÷ (weight gain × ${stockPlural})`
         : 'need feed + 2+ weight logs',
       tone: 'mint',
     },
@@ -274,12 +280,12 @@ function SummaryKpis({
       icon: Wallet,
       label: 'Margin',
       value: formatMoney(summary.margin, currency),
-      // When birds were sold without a price captured, the sub-label has
-      // to say so. A farm that sold most of its flock through the daily
-      // bird-count step otherwise reads as a total loss on the headline
+      // When stock was sold without a price captured, the sub-label has
+      // to say so. A farm that sold most of its cycle through the daily
+      // stock-count step otherwise reads as a total loss on the headline
       // KPI a farmer screenshots for a lender.
       sub: summary.revenueCompleteness?.hasUnpricedSales
-        ? `incomplete · ${summary.revenueCompleteness.birdsSoldUnpriced} sold birds unpriced`
+        ? `incomplete · ${summary.revenueCompleteness.birdsSoldUnpriced} sold ${stockPlural} unpriced`
         : 'revenue − total cost',
       tone: summary.revenueCompleteness?.hasUnpricedSales
         ? 'amber'
@@ -334,15 +340,23 @@ function FinancialsCard({
       matters. Layers and dual-purpose keep the caveat. */
   productionType: string;
 }) {
-  const revenueNote = productionType === 'broiler' || productionType === 'cockerel'
+  const { stockPlural, hasEggs } = useVertical();
+
+  // The eggs caveat is a poultry fact, not a wording choice: a pond has
+  // no eggs to price and a cold room has no production at all. Off
+  // poultry the note says what it can stand behind and stops, because
+  // naming some other by-product here would be inventing one.
+  const revenueNote = !hasEggs
     ? 'Sale records only.'
-    : 'Sale records only. Eggs not priced until you log a sale.';
+    : productionType === 'broiler' || productionType === 'cockerel'
+      ? 'Sale records only.'
+      : 'Sale records only. Eggs not priced until you log a sale.';
 
   const rows: Array<{ label: string; value: string; note: string; strong?: boolean }> = [
     {
       label: 'Placement cost',
       value: formatMoney(summary.placementCost, currency),
-      note: 'Cost of buying the birds at placement.',
+      note: `Cost of buying the ${stockPlural} at placement.`,
     },
     {
       label: 'Operating expenses',
@@ -683,6 +697,8 @@ function AqChip({
 function BreakdownCard({
   breakdown, currency,
 }: { breakdown: FlockReportSummary['breakdown']; currency: string }) {
+  const { stock } = useVertical();
+
   if (breakdown.length === 0) {
     return (
       <section className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-5">
@@ -715,7 +731,7 @@ function BreakdownCard({
             {breakdown.map((r) => (
               <tr key={r.eventType} className="border-t border-[var(--color-brand-border)]">
                 <td className="px-4 py-2 font-semibold text-[var(--color-brand-fg)] sm:px-5">
-                  {prettyEventType(r.eventType)}
+                  {prettyEventType(r.eventType, stock)}
                 </td>
                 <td className="px-4 py-2 text-right tabular-nums sm:px-5">{formatCount(r.events)}</td>
                 <td className="px-4 py-2 text-right tabular-nums sm:px-5">
@@ -754,7 +770,7 @@ function VaccinationLog({
     <DetailedEntryTable
       eyebrow="Vaccination log"
       title="Every vaccine administered"
-      description="Ordered by date. Insurance, banks and hatchery contracts routinely ask for this exact list."
+      description="Ordered by date. Insurance, banks and off-take contracts routinely ask for this exact list."
       rows={rows}
       currency={currency}
       showBirdsColumn={false}
@@ -888,6 +904,8 @@ function DetailedEntryTable({
   showBirdsColumn: boolean;
   itemColumnLabel: string;
 }) {
+  const { stockPlural } = useVertical();
+
   return (
     <section className="rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)]">
       <header className="border-b border-[var(--color-brand-border)] px-4 py-3 sm:px-5">
@@ -903,7 +921,9 @@ function DetailedEntryTable({
               <th className="px-4 py-2 sm:px-5">{itemColumnLabel}</th>
               <th className="px-4 py-2 sm:px-5">Brand</th>
               <th className="px-4 py-2 text-right sm:px-5">Dose</th>
-              {showBirdsColumn && <th className="px-4 py-2 text-right sm:px-5">Birds</th>}
+              {showBirdsColumn && (
+                <th className="px-4 py-2 text-right capitalize sm:px-5">{stockPlural}</th>
+              )}
               <th className="px-4 py-2 text-right sm:px-5">Cost</th>
               <th className="px-4 py-2 sm:px-5">Note</th>
             </tr>
@@ -1069,6 +1089,9 @@ function ExportsRow({ flockId }: { flockId: string }) {
 /* ─────────────────────────── notes / disclaimers ─────────────────────────── */
 
 function AccuracyNotes() {
+  const { stock, stockPlural, cycle, vertical } = useVertical();
+  const cycleWord = (cycle ?? 'cycle').toLowerCase();
+
   return (
     <details className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 py-3 text-[0.71875rem] leading-relaxed text-[var(--color-brand-muted)] sm:px-5">
       <summary className="cursor-pointer text-[0.75rem] font-bold text-[var(--color-brand-fg)]">
@@ -1076,23 +1099,34 @@ function AccuracyNotes() {
       </summary>
       <ul className="mt-3 space-y-1.5">
         <li>
-          <strong className="text-[var(--color-brand-fg)]">Birds now</strong> uses the latest &ldquo;bird count&rdquo; snapshot you logged. If none was logged, it falls back to placed − mortality entries − sale entries.
+          <strong className="text-[var(--color-brand-fg)] first-letter:capitalize">{stockPlural} now</strong> uses the latest &ldquo;{stock} count&rdquo; snapshot you logged. If none was logged, it falls back to placed − mortality entries − sale entries.
         </li>
         <li>
-          <strong className="text-[var(--color-brand-fg)]">Mortality</strong> prefers explicit mortality entries. If none exist, it&rsquo;s inferred from the drop between placed birds and the latest bird-count snapshot. The KPI card tells you which mode was used.
+          <strong className="text-[var(--color-brand-fg)]">Mortality</strong> prefers explicit mortality entries. If none exist, it&rsquo;s inferred from the drop between placed {stockPlural} and the latest {stock}-count snapshot. The KPI card tells you which mode was used.
         </li>
         <li>
           <strong className="text-[var(--color-brand-fg)]">Feed (kg)</strong> normalises logged units: bag → 25 kg, sack → 50 kg, tonne → 1,000 kg, gram → 0.001 kg. Unknown units are treated as kg.
         </li>
         <li>
-          <strong className="text-[var(--color-brand-fg)]">FCR</strong> uses (latest average bird weight − earliest average bird weight) × current birds, and only prints when that gain is positive AND the resulting ratio is inside a sane 0.5–10 window. Otherwise the field says &ldquo;insufficient data&rdquo;, never a misleading number driven by a unit-entry mistake.
+          <strong className="text-[var(--color-brand-fg)]">FCR</strong> uses (latest average {stock} weight − earliest average {stock} weight) × current {stockPlural}, and only prints when that gain is positive AND the resulting ratio is inside a sane 0.5–10 window. Otherwise the field says &ldquo;insufficient data&rdquo;, never a misleading number driven by a unit-entry mistake.
         </li>
         <li>
-          <strong className="text-[var(--color-brand-fg)]">Placement cost</strong> is the flock&rsquo;s original purchase price. It&rsquo;s kept separate from operating expenses so P&amp;L stays honest.
+          <strong className="text-[var(--color-brand-fg)]">Placement cost</strong> is the {cycleWord}&rsquo;s original purchase price. It&rsquo;s kept separate from operating expenses so P&amp;L stays honest.
         </li>
-        <li>
-          <strong className="text-[var(--color-brand-fg)]">Climate breach hours</strong> come from the PENKEEP&rsquo;s own status flags against the min / max you set on the device. Air-quality thresholds (NH₃ &gt; 25 ppm, CO₂ &gt; 5,000 ppm) follow broiler welfare guidance.
-        </li>
+        {/* The gas thresholds are broiler welfare figures and the note
+            names them as such. Off poultry the reader is told where the
+            breach hours come from and nothing more: citing a broiler
+            standard to a fish farmer would be claiming it applies. */}
+        {vertical === 'poultry' ? (
+          // poultry-copy: the branch below renders only on poultry
+          <li>
+            <strong className="text-[var(--color-brand-fg)]">Climate breach hours</strong> come from the PENKEEP&rsquo;s own status flags against the min / max you set on the device. Air-quality thresholds (NH₃ &gt; 25 ppm, CO₂ &gt; 5,000 ppm) follow broiler welfare guidance.
+          </li>
+        ) : (
+          <li>
+            <strong className="text-[var(--color-brand-fg)]">Climate breach hours</strong> come from the PENKEEP&rsquo;s own status flags against the min / max you set on the device.
+          </li>
+        )}
         <li>
           <strong className="text-[var(--color-brand-fg)]">Coverage %</strong> tells you how full the PENKEEP stream was. Below 90% means the device was offline for stretches. The numbers stay honest but weigh them accordingly.
         </li>
@@ -1107,18 +1141,22 @@ function AccuracyNotes() {
 /* ─────────────────────────── states ─────────────────────────── */
 
 function EmptyState() {
+  const { cycle } = useVertical();
+  const StockGlyph = useStockIcon();
+  const cycleWord = (cycle ?? 'cycle').toLowerCase();
+
   return (
     <div className="rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-10 text-center">
       <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
-        <Bird className="h-5 w-5" />
+        <StockGlyph className="h-5 w-5" />
       </span>
       <p className="mt-4 text-[0.875rem] font-bold text-[var(--color-brand-fg)]">No cycles to report on yet</p>
       <p className="mt-1 text-[0.75rem] text-[var(--color-brand-muted)]">
-        Place a flock and log some daily records. You&rsquo;ll be able to export a full cycle report once there&rsquo;s data.
+        Start a {cycleWord} and log some daily records. You&rsquo;ll be able to export a full cycle report once there&rsquo;s data.
       </p>
       <Button asChild size="sm" className="mt-5">
         <Link href="/setup/flocks">
-          Place a flock <ArrowRight className="h-3.5 w-3.5" />
+          Start a {cycleWord} <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </Button>
     </div>
@@ -1149,8 +1187,14 @@ function ErrorState({ error }: { error: unknown }) {
 /**
  * Turn a raw event_type slug into a farmer-facing label — snake_case
  * looks industrial in a report the reader is expected to trust.
+ *
+ * `stock` is the farm's own noun for what is in the unit. The slug
+ * stays bird_count because that is the wire format, but a fish farmer
+ * reading their own report should see "Fish count". An `eggs` row only
+ * ever reaches here on a farm that logs eggs, so its label can stay
+ * what it is.
  */
-function prettyEventType(slug: string): string {
+function prettyEventType(slug: string, stock: string): string {
   const map: Record<string, string> = {
     feed: 'Feed',
     water: 'Water',
@@ -1160,7 +1204,7 @@ function prettyEventType(slug: string): string {
     sale: 'Sale',
     vaccination: 'Vaccination',
     treatment: 'Treatment',
-    bird_count: 'Bird count',
+    bird_count: `${capitaliseNoun(stock)} count`,
     note: 'Note',
   };
   if (map[slug]) return map[slug];

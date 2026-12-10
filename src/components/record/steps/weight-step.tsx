@@ -13,6 +13,7 @@ import {
 import { FieldStack, FOCUS_WRAPPER } from '@/components/record/inputs';
 import { EntryPicker, useEntryChoice } from '@/components/record/entry-picker';
 import { cn } from '@/lib/utils';
+import { capitaliseNoun, useVertical } from '@/lib/vertical';
 
 /**
  * Step 6 — Bird weight.
@@ -93,10 +94,12 @@ function WeightPickerView({
   pickRecord: (r: DailyRecordDto) => void;
   pickAddNew: () => void;
 }) {
+  const { stock } = useVertical();
+
   return (
     <StepShell
       sectionIcon={<Scale className="h-3.5 w-3.5" />}
-      sectionLabel="Bird weight"
+      sectionLabel={`${capitaliseNoun(stock)} weight`}
       stepIndex={stepIndex}
       stepCount={stepCount}
       onBack={onBack}
@@ -152,6 +155,7 @@ function WeightForm({
   onContinue: () => void;
   onSkip: () => void;
 }) {
+  const { stock, stockPlural } = useVertical();
   const autoAverage = !!prefs.dailyRecord.bird_weight?.auto_average;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const createRecord = useCreateDailyRecord(flockId);
@@ -265,7 +269,7 @@ function WeightForm({
     <>
       <StepShell
         sectionIcon={<Scale className="h-3.5 w-3.5" />}
-        sectionLabel="Bird weight"
+        sectionLabel={`${capitaliseNoun(stock)} weight`}
         stepIndex={stepIndex}
         stepCount={stepCount}
         editing={editing}
@@ -294,14 +298,14 @@ function WeightForm({
 
           <div>
             <p className="mb-1.5 text-[0.78125rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
-              Do you want to record bird weight today?
+              Do you want to record {stock} weight today?
             </p>
             <YesNoPills value={answer} onChange={setAnswer} primary={schedulingNow ? 'yes' : 'no'} />
           </div>
 
           {/* Schedule banner — visible in both branches */}
           {weightSection.messages.length > 0 && (
-            <BeigeAlert title={scheduleTitle(weightSection.messages)}>
+            <BeigeAlert title={scheduleTitle(weightSection.messages, stockPlural)}>
               {firstHint(weightSection.messages)}
             </BeigeAlert>
           )}
@@ -335,14 +339,14 @@ function WeightForm({
           {answer === 'yes' && autoAverage && (
             <>
               <p className="text-[0.71875rem] text-[var(--color-brand-muted)]">
-                Select <strong>five birds at random</strong> and enter their weight. We&rsquo;ll
+                Select <strong>five {stockPlural} at random</strong> and enter their weight. We&rsquo;ll
                 calculate the average weight as you go.
               </p>
-              <BirdRow label="Bird 1" value={bird1} onChange={setBird1} />
-              <BirdRow label="Bird 2" value={bird2} onChange={setBird2} />
-              <BirdRow label="Bird 3" value={bird3} onChange={setBird3} />
-              <BirdRow label="Bird 4" value={bird4} onChange={setBird4} />
-              <BirdRow label="Bird 5" value={bird5} onChange={setBird5} />
+<BirdRow label={`${capitaliseNoun(stock)} 1`} value={bird1} onChange={setBird1} />
+              <BirdRow label={`${capitaliseNoun(stock)} 2`} value={bird2} onChange={setBird2} />
+              <BirdRow label={`${capitaliseNoun(stock)} 3`} value={bird3} onChange={setBird3} />
+              <BirdRow label={`${capitaliseNoun(stock)} 4`} value={bird4} onChange={setBird4} />
+              <BirdRow label={`${capitaliseNoun(stock)} 5`} value={bird5} onChange={setBird5} />
 
               {showHigh && (
                 <AnomalyWarning>
@@ -381,27 +385,27 @@ function WeightForm({
       <LearnMoreDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        title="Bird weight"
+        title={`${capitaliseNoun(stock)} weight`}
       >
         <LearnMoreHeading>Keeping record of weight</LearnMoreHeading>
         <p>
-          Enter the weight of your birds at a weekly interval. This way you
-          can keep track of the growth and health of your birds. The feed
-          conversion ratio (FCR) will be calculated for you. You&rsquo;ll find the
-          bird weight and FCR in the dashboard.
+          Enter the weight of your {stockPlural} at a weekly interval. This way
+          you can keep track of the growth and health of your {stockPlural}. The
+          feed conversion ratio (FCR) will be calculated for you. You&rsquo;ll
+          find the {stock} weight and FCR in the dashboard.
         </p>
         <LearnMoreHeading>Average weight</LearnMoreHeading>
         <p>
           Under <strong>Daily record preferences</strong> you can choose
           between entering your own self-calculated average or entering the
-          weight of five birds, in which case the app calculates the average
-          for you. Five-bird mode is more accurate because each entry has a
-          visible effect on the running average.
+          weight of five {stockPlural}, in which case the app calculates the
+          average for you. Five-{stock} mode is more accurate because each entry
+          has a visible effect on the running average.
         </p>
-        <LearnMoreHeading>Time to weigh your birds</LearnMoreHeading>
+        <LearnMoreHeading>Time to weigh your {stockPlural}</LearnMoreHeading>
         <p>
           The app will show you messages reminding you when it&rsquo;s time to
-          weigh your birds, based on your last weighing date.
+          weigh your {stockPlural}, based on your last weighing date.
         </p>
       </LearnMoreDrawer>
     </>
@@ -451,9 +455,9 @@ function sanitiseDecimal(raw: string): string {
   return cleaned.slice(0, firstDot + 1) + cleaned.slice(firstDot + 1).replace(/\./g, '');
 }
 
-function scheduleTitle(messages: GuidanceMessage[]): string | undefined {
+function scheduleTitle(messages: GuidanceMessage[], stockPlural: string): string | undefined {
   const code = messages[0]?.code ?? '';
-  if (code.includes('time_to_weigh')) return 'Time to weigh your birds';
+  if (code.includes('time_to_weigh')) return `Time to weigh your ${stockPlural}`;
   if (code.includes('almost_time'))   return 'Almost time to weigh';
   if (code.includes('not_yet'))       return 'Not yet time to weigh';
   return undefined;

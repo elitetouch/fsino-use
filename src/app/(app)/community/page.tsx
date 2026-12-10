@@ -38,7 +38,7 @@ export default function CommunityPage() {
 
           <div className="flex-1">
             <h2 className="text-[1.125rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
-              Join hundreds of African poultry farmers
+              Join hundreds of African farmers
             </h2>
             <p className="mt-1 text-[0.84375rem] leading-relaxed text-[var(--color-brand-fg-soft)]">
               Ask questions, share what worked, get faster answers than any

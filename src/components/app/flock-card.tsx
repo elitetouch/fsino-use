@@ -1,7 +1,11 @@
+'use client';
+
 import Link from 'next/link';
-import { ChevronRight, Bird } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import type { FlockDto } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { capitaliseNoun, useVertical } from '@/lib/vertical';
+import { useStockIcon } from '@/components/app/stock-icon';
 
 /**
  * Active flock summary card — used in the dashboard grid + flocks list.
@@ -25,6 +29,22 @@ const CYCLE_BASELINES: Record<FlockDto['productionType'], number> = {
 };
 
 export function FlockCard({ flock, className }: { flock: FlockDto; className?: string }) {
+  const { stockPlural, cycle, usesTokens } = useVertical();
+  const StockGlyph = useStockIcon();
+
+  // THE PROGRESS BAR IS A POULTRY WINDOW AND NOTHING ELSE.
+  //
+  // CYCLE_BASELINES is keyed on production_type, which is 'broiler'
+  // for every batch the setup wizard never asked about — so every
+  // pond, bay and plot. A 90-day catfish batch therefore read
+  // "Day 90/42", a full bar, and no days to go, on the card the
+  // farmer sees first.
+  //
+  // Off poultry there is no published window to count down to, so
+  // the card shows the day count and stops. An honest number with
+  // nothing beside it beats a confident bar measuring the wrong
+  // thing.
+  const hasWindow = usesTokens;
   const baseline = CYCLE_BASELINES[flock.productionType] ?? 42;
   const age = flock.ageDays ?? 0;
   const pct = Math.min(100, Math.max(0, Math.round((age / baseline) * 100)));
@@ -48,28 +68,31 @@ export function FlockCard({ flock, className }: { flock: FlockDto; className?: s
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
-              <Bird className="h-4 w-4" strokeWidth={2.2} />
+              <StockGlyph className="h-4 w-4" strokeWidth={2.2} />
             </span>
             <div className="min-w-0">
               <p className="truncate text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
                 {flock.breed}
               </p>
-              <p className="text-[0.625rem] font-semibold uppercase tracking-wider text-[var(--color-brand-muted)]">
-                {labelForProduction(flock.productionType)}
-              </p>
+              {hasWindow && (
+                <p className="text-[0.625rem] font-semibold uppercase tracking-wider text-[var(--color-brand-muted)]">
+                  {labelForProduction(flock.productionType)}
+                </p>
+              )}
             </div>
           </div>
           <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-brand-muted-soft)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--color-brand-primary-deep)]" />
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <Stat label="Birds" value={birds.toLocaleString()} />
-          <Stat label="Day" value={`${age}/${baseline}`} />
+          <Stat label={capitaliseNoun(stockPlural)} value={birds.toLocaleString()} />
+          <Stat label="Day" value={hasWindow ? `${age}/${baseline}` : String(age)} />
         </div>
 
+        {hasWindow && (
         <div className="mt-3">
           <div className="flex items-center justify-between text-[0.625rem] font-semibold text-[var(--color-brand-muted)]">
-            <span>Cycle</span>
+            <span>{cycle ?? 'Cycle'}</span>
             <span>{pct}%</span>
           </div>
           <div className="mt-1 h-1 overflow-hidden rounded-full bg-[var(--color-brand-accent)]">
@@ -84,6 +107,7 @@ export function FlockCard({ flock, className }: { flock: FlockDto; className?: s
             </p>
           )}
         </div>
+        )}
       </div>
     </Link>
   );

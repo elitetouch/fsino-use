@@ -5,6 +5,7 @@ import {
   SubPageHeader, Section, ToggleRow, ComingSoonRow, SectionSkeleton,
 } from '@/components/settings/primitives';
 import { useMyPreferences, useUpdateMyPreferences } from '@/lib/use-preferences';
+import { useVertical } from '@/lib/vertical';
 
 /**
  * Finance preferences — sub-page reached from /settings.
@@ -21,6 +22,7 @@ import { useMyPreferences, useUpdateMyPreferences } from '@/lib/use-preferences'
 export default function FinancePreferencesPage() {
   const prefs = useMyPreferences();
   const mutate = useUpdateMyPreferences();
+  const { stockPlural } = useVertical();
 
   if (prefs.isLoading || !prefs.data) {
     return (
@@ -50,7 +52,7 @@ export default function FinancePreferencesPage() {
         >
           <ToggleRow
             label="Show finance section"
-            desc="Daily cost so far, revenue from birds sold, and per-cycle margin."
+            desc={`Daily cost so far, revenue from ${stockPlural} sold, and per-cycle margin.`}
             checked={!!p.finance.enabled}
             onChange={(v) => mutate.mutate({ dashboard_config: { finance: { enabled: v } } })}
           />

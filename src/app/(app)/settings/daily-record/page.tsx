@@ -31,7 +31,7 @@ import type { MyPreferencesDto } from '@/lib/api';
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 export default function DailyRecordPreferencesPage() {
-  const { stock, stockPlural, cycle, usesTokens } = useVertical();
+  const { stock, stockPlural, cycle, hasEggs } = useVertical();
   const prefs = useMyPreferences();
   const mutate = useUpdateMyPreferences();
 
@@ -195,8 +195,8 @@ export default function DailyRecordPreferencesPage() {
             that. A pond does not lay, so off poultry the section is
             not reworded, it is not rendered: three dead toggles on a
             fish farmer's settings screen are worse than none. */}
-        {usesTokens ? (
-          // poultry-copy: the whole section is gated on usesTokens
+        {hasEggs ? (
+          // poultry-copy: the whole section is gated on hasEggs
           <Section title="Egg collection" hint="Layer flocks only.">
             <SubToggleRow
               label="Include egg collection"
@@ -220,8 +220,8 @@ export default function DailyRecordPreferencesPage() {
         ) : null}
 
         {/* Egg size and weight: poultry's too, same reason. */}
-        {usesTokens ? (
-          // poultry-copy: the whole section is gated on usesTokens
+        {hasEggs ? (
+          // poultry-copy: the whole section is gated on hasEggs
           <Section title="Egg size and weight" hint="Layer flocks only.">
             <SubToggleRow
               label="Enter egg size"

@@ -13,6 +13,7 @@ import {
   type SupportThreadDto, type SupportThreadStatus,
 } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { useVertical } from '@/lib/vertical';
 
 /**
  * Contact us — three ways to reach FS Innovation, in the order most
@@ -168,6 +169,8 @@ function ChannelCard({
 
 function SupportInbox() {
   const qc = useQueryClient();
+  const { stock, cycle } = useVertical();
+  const cycleWord = (cycle ?? 'cycle').toLowerCase();
   const [composerOpen, setComposerOpen] = useState(false);
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
@@ -229,7 +232,7 @@ function SupportInbox() {
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value.slice(0, 200))}
-                placeholder="e.g. Wrong flock count after voiding a mortality record"
+                placeholder={`e.g. Wrong ${stock} count after voiding a mortality record`}
                 className="mt-1 h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2.5 text-[0.8125rem]"
               />
             </div>
@@ -241,7 +244,7 @@ function SupportInbox() {
                 value={body}
                 onChange={(e) => setBody(e.target.value.slice(0, 5000))}
                 rows={5}
-                placeholder="Give as much detail as you can: which flock, which page, what you expected, what happened. Screenshots welcome via WhatsApp."
+                placeholder={`Give as much detail as you can: which ${cycleWord}, which page, what you expected, what happened. Screenshots welcome via WhatsApp.`}
                 className="mt-1 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 py-2 text-[0.8125rem]"
               />
               <p className="mt-1 text-[0.6875rem] text-[var(--color-brand-muted)]">

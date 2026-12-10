@@ -101,7 +101,7 @@ export default function RegisterPage() {
         className="mt-2 text-[var(--color-brand-muted)]"
         style={{ fontSize: 'var(--text-lead)' }}
       >
-        Two minutes from here, your first flock is live.
+        Two minutes from here, your farm is live.
       </p>
 
       <form className="mt-7 space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>

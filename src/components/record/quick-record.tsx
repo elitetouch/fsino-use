@@ -31,6 +31,7 @@ import { activeAliases } from '@/lib/quick-record/learning';
 import { learnFromSave } from '@/lib/quick-record/learn-from-save';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useVertical } from '@/lib/vertical';
 import { useCreateDailyRecord } from '@/lib/use-daily-record';
 import { useCreateExpense } from '@/lib/use-expense';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
@@ -208,6 +209,7 @@ export function QuickRecord({
   onSaved,
   onUseWizard,
 }: QuickRecordProps) {
+  const { stockPlural } = useVertical();
   const inputId = useId();
   const [text, setText] = useState('');
   const [removed, setRemoved] = useState<ReadonlySet<number>>(new Set());
@@ -639,7 +641,7 @@ export function QuickRecord({
           autoComplete="off"
           autoCorrect="on"
           spellCheck={false}
-          placeholder="15 birds died and I gave them 2 bags of feed"
+          placeholder={`15 ${stockPlural} died and I gave them 2 bags of feed`}
           className={cn(
             // Right padding clears the mic button so long text never
             // runs underneath it.

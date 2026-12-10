@@ -90,6 +90,23 @@ export type VerticalConfig = {
    */
   hasDiseaseCheck: boolean;
   /**
+   * Does this vertical's stock lay eggs?
+   *
+   * DECLARED, NOT INFERRED, and that is the whole point. Egg
+   * collection, egg size and egg weight were first gated on
+   * usesTokens, because poultry is the only vertical billed in tokens
+   * and it was the flag closest to hand. That is the exact shape of
+   * the /diagnose bug: one capability standing in for another because
+   * the two happen to coincide today.
+   *
+   * usesTokens is about BILLING and it is actively expected to
+   * change: the per-cycle pricing work has aquaculture billed per
+   * pond per cycle and cold chain per room per month. The day one of
+   * them flips, every egg section in the app turns on for fish, and
+   * nobody would connect the two changes.
+   */
+  hasEggs: boolean;
+  /**
    * The lucide icon name for one batch of stock.
    *
    * A bird glyph was hard-coded beside every batch in the setup
@@ -163,6 +180,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedPlaceholder: 'Cobb 500',
     usesTokens: true,
     hasDiseaseCheck: true,
+    hasEggs: true,
     stockIcon: 'bird',
     stockPurchaseLabel: 'Birds / DOC placement',
     unitsHref: '/pens',
@@ -192,6 +210,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedPlaceholder: 'Roma VF',
     usesTokens: false,
     hasDiseaseCheck: false,
+    hasEggs: false,
     stockIcon: 'sprout',
     stockPurchaseLabel: 'Seedlings / planting',
     unitsHref: '/pens',
@@ -221,6 +240,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedPlaceholder: 'Roma VF',
     usesTokens: false,
     hasDiseaseCheck: false,
+    hasEggs: false,
     stockIcon: 'droplets',
     stockPurchaseLabel: 'Planting inputs',
     unitsHref: '/pens',
@@ -254,6 +274,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedPlaceholder: 'Vaccine, tilapia, tomatoes',
     usesTokens: false,
     hasDiseaseCheck: false,
+    hasEggs: false,
     stockIcon: 'snowflake',
     stockPurchaseLabel: 'Stock intake',
     unitsHref: '/cold-rooms',
@@ -291,6 +312,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedPlaceholder: 'Catfish, tilapia',
     usesTokens: false,
     hasDiseaseCheck: false,
+    hasEggs: false,
     stockIcon: 'fish',
     stockPurchaseLabel: 'Fingerlings / stocking',
     unitsHref: '/pens',
@@ -380,8 +402,13 @@ const CYCLE_ONLY_PREFIXES = [
   // vertical's species" are different questions and conflating them
   // let two verticals through.
   '/sales',
-  '/wallet',
-  '/shop',
+  // '/wallet' and '/shop' are deliberately NOT here. They are gated on
+  // usesTokens below, for the same reason /diagnose is gated on
+  // hasDiseaseCheck: "does this vertical run cycles" and "is this
+  // vertical billed in bird tokens" are different questions. Sitting
+  // here, they blocked only cold chain, so a fish farm, a greenhouse
+  // and an irrigation scheme all reached a wallet that told them a
+  // token buys one bird.
   '/setup/flocks',
   '/settings/daily-record',
   '/settings/farm/daily-record',
@@ -404,6 +431,28 @@ export function isCycleOnlyPath(pathname: string | null): boolean {
 }
 
 /**
+ * Routes that only make sense when the farm is billed in bird tokens.
+ *
+ * The token wallet is not a general billing screen with poultry
+ * wording on it. A token IS one bird placed: the balance is a bird
+ * count, the tiers are broiler and layer, the freemium grant is one
+ * flock. There is nothing here to reword for a pond.
+ *
+ * /subscription is the screen every vertical can read, so that is
+ * where a non-token farm is sent rather than the unit list: somebody
+ * who clicked a billing link should land on billing.
+ */
+const TOKEN_ONLY_PREFIXES = ['/wallet', '/shop'];
+
+export function isTokenOnlyPath(pathname: string | null): boolean {
+  if (!pathname) return false;
+
+  return TOKEN_ONLY_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+/**
  * Keep a cycle-less vertical off the cycle-only routes.
  *
  * Lives in the (app) layout rather than in each page: a guard inside a
@@ -415,7 +464,7 @@ export function isCycleOnlyPath(pathname: string | null): boolean {
  */
 export function useVerticalRouteGuard(pathname: string | null): boolean {
   const router = useRouter();
-  const { hasCycles, hasDiseaseCheck, unitsHref, dashboardHref, isLoading } =
+  const { hasCycles, hasDiseaseCheck, usesTokens, unitsHref, dashboardHref, isLoading } =
     useVertical();
 
   const blocked = !isLoading && !hasCycles && isCycleOnlyPath(pathname);
@@ -439,13 +488,44 @@ export function useVerticalRouteGuard(pathname: string | null): boolean {
   const wrongDashboard =
     !isLoading && pathname === '/home' && dashboardHref !== '/home';
 
+  // The token wallet, for a vertical that is not billed in tokens.
+  const blockedTokens = !isLoading && !usesTokens && isTokenOnlyPath(pathname);
+
   useEffect(() => {
+    if (blockedTokens) {
+      router.replace('/subscription');
+      return;
+    }
     if (blocked || blockedDiagnosis) {
       router.replace(blockedDiagnosis ? dashboardHref : unitsHref);
       return;
     }
     if (wrongDashboard) router.replace(dashboardHref);
-  }, [blocked, blockedDiagnosis, wrongDashboard, unitsHref, dashboardHref, router]);
+  }, [
+    blocked,
+    blockedDiagnosis,
+    blockedTokens,
+    wrongDashboard,
+    unitsHref,
+    dashboardHref,
+    router,
+  ]);
 
-  return blocked || blockedDiagnosis || wrongDashboard;
+  return blocked || blockedDiagnosis || blockedTokens || wrongDashboard;
+}
+
+/**
+ * Sentence-case a vertical noun for use at the start of a label.
+ *
+ * The config stores nouns lower-case, because most call sites drop
+ * them mid-sentence ("Placing 500 fish"). A handful need them at the
+ * front of a label instead ("Fish weight"), and every one of those
+ * was growing its own inline charAt(0).toUpperCase() + slice(1),
+ * including one that sliced the plural and appended the singular and
+ * happened to be right only for "bird" / "birds".
+ */
+export function capitaliseNoun(noun: string): string {
+  if (noun === '') return noun;
+
+  return noun.charAt(0).toUpperCase() + noun.slice(1);
 }

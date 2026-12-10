@@ -28,6 +28,7 @@ import { writeLastCycle } from '@/lib/last-cycle';
 import { fmtDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { flocksKey } from '@/lib/query-keys';
+import { useVertical } from '@/lib/vertical';
 
 type Tab = 'results' | 'climate' | 'finance';
 
@@ -424,6 +425,7 @@ function CloseOutSheet({
   onClose: () => void;
   onSubmit: (opts: ArchiveFlockOpts) => void;
 }) {
+  const { stock, unit } = useVertical();
   const [finalBirds, setFinalBirds] = useState<string>(String(cycle.currentBirds ?? cycle.placedBirds ?? ''));
   const [avgWeight, setAvgWeight] = useState<string>('');
   const [reason, setReason] = useState<FlockCloseOutReason>('disease_outbreak');
@@ -492,7 +494,7 @@ function CloseOutSheet({
           {isComplete ? (
             <>
               <div>
-                <Label htmlFor="finalBirds">Final bird count (sold or in pen at close)</Label>
+                <Label htmlFor="finalBirds">Final {stock} count (sold or in the {unit.toLowerCase()} at close)</Label>
                 <Input
                   id="finalBirds"
                   inputMode="numeric"
@@ -502,7 +504,7 @@ function CloseOutSheet({
                 />
               </div>
               <div>
-                <Label htmlFor="avgWeight">Final average bird weight (grams, optional)</Label>
+                <Label htmlFor="avgWeight">Final average {stock} weight (grams, optional)</Label>
                 <Input
                   id="avgWeight"
                   inputMode="numeric"

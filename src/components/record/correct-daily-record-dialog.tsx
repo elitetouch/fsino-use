@@ -8,6 +8,7 @@ import { AlertTriangle, Info, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { apiErrorMessage, endpoints, type DailyRecordDto } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { capitaliseNoun, useVertical } from '@/lib/vertical';
 
 /**
  * Append-only correction dialog for a single daily record.
@@ -38,6 +39,7 @@ export function CorrectDailyRecordDialog({
   open: boolean;
   onClose: () => void;
 }) {
+  const { stock } = useVertical();
   const qc = useQueryClient();
 
   // Which field(s) this event type uses. mortality/sale drive
@@ -189,7 +191,7 @@ export function CorrectDailyRecordDialog({
 
             {usesBirdsDelta && (
               <PairField
-                label="Bird count"
+                label={`${capitaliseNoun(stock)} count`}
                 originalLabel="Originally recorded"
                 originalValue={record.birdsDelta !== null ? String(record.birdsDelta) : '—'}
                 inputLabel="Should have been"

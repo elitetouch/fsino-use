@@ -9,6 +9,7 @@ import {
 } from '@/components/app/cycle-cards';
 import { CostProjectionCard, HarvestForecastCard, PeerBenchmarkCard } from '@/components/app/insight-cards';
 import { endpoints, type FlockDto } from '@/lib/api';
+import { useVertical } from '@/lib/vertical';
 
 /**
  * Card grid for one active cycle.
@@ -49,13 +50,24 @@ export function CycleCardsGrid({
     staleTime: 30_000,
   });
 
+  const { hasEggs } = useVertical();
   const cards = dashboard.data?.cards;
   // FlockDto.productionType uses "dual_purpose" but the dashboard
   // payload uses "mixed"; tolerate both so the egg-collection card
   // surfaces for either naming convention.
-  const isLayerOrMixed = cycle.productionType === 'layer'
+  // hasEggs FIRST, then the production type.
+  //
+  // Today the egg cards happen not to render on a fish farm, but only
+  // because production_type defaults to 'broiler' on every batch the
+  // setup wizard does not ask about — so isLayerOrMixed is false by
+  // accident. That is correctness resting on a bug: fix the stored
+  // production_type, as someone eventually will, and a pond gets an
+  // egg-collection card. The vertical says whether its stock lays.
+  const isLayerOrMixed = hasEggs && (
+    cycle.productionType === 'layer'
     || (cycle.productionType as string) === 'mixed'
-    || cycle.productionType === 'dual_purpose';
+    || cycle.productionType === 'dual_purpose'
+  );
 
   // Card footers route to the same wizard the user adds with — the
   // wizard already handles edit-mode safely:

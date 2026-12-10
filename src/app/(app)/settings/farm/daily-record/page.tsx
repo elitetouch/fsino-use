@@ -5,6 +5,7 @@ import {
 } from '@/components/settings/primitives';
 import { useFarmSettings, useUpdateFarmSettings } from '@/lib/use-preferences';
 import { usePermissions } from '@/lib/access';
+import { capitaliseNoun, useVertical } from '@/lib/vertical';
 
 /**
  * Farm-wide daily record defaults — admin sub-page.
@@ -27,6 +28,7 @@ export default function FarmDailyRecordDefaultsPage() {
   const perms = usePermissions();
   const settings = useFarmSettings();
   const mutate = useUpdateFarmSettings();
+  const { stock, stockPlural, hasEggs } = useVertical();
 
   const canEdit = perms.can('settings.update') || perms.isOwner || perms.isManager;
 
@@ -122,22 +124,31 @@ export default function FarmDailyRecordDefaultsPage() {
             disabled={!canEdit}
           />
           <ToggleRow
-            label="Bird weighing"
+            label={`${capitaliseNoun(stock)} weighing`}
             desc="Manual weigh-ins for growth tracking."
             checked={enabled('weight')}
             onChange={(v) => patchEvent('weight', 'enabled', v)}
             disabled={!canEdit}
           />
-          <ToggleRow
-            label="Eggs"
-            desc="Egg collection, sizes, weight (layer flocks only)."
-            checked={enabled('eggs')}
-            onChange={(v) => patchEvent('eggs', 'enabled', v)}
-            disabled={!canEdit}
-          />
+          {/* Eggs are poultry's. A farm whose stock does not lay has
+              nothing to enable here, and a disabled-looking toggle
+              invites a support ticket. */}
+          {hasEggs ? (
+            <ToggleRow
+              label="Eggs"
+              // poultry-copy: the toggle is gated on hasEggs
+              desc="Egg collection, sizes, weight (layer flocks only)."
+              checked={enabled('eggs')}
+              onChange={(v) => patchEvent('eggs', 'enabled', v)}
+              disabled={!canEdit}
+            />
+          ) : null}
         </Section>
 
-        <Section title="Bird-count flags" hint="Granular control over what kinds of bird losses your team can log.">
+        <Section
+          title={`${capitaliseNoun(stock)}-count flags`}
+          hint={`Granular control over what kinds of ${stock} losses your team can log.`}
+        >
           <ToggleRow
             label="Dead"
             checked={!!(dr.bird_count?.dead ?? true)}
@@ -158,7 +169,7 @@ export default function FarmDailyRecordDefaultsPage() {
           />
           <ToggleRow
             label="Missing"
-            desc="Birds that disappeared without being recorded as dead or culled."
+            desc={`${capitaliseNoun(stockPlural)} that disappeared without being recorded as dead or culled.`}
             checked={!!(dr.bird_count?.missing ?? true)}
             onChange={(v) => patchCount('missing', v)}
             disabled={!canEdit}

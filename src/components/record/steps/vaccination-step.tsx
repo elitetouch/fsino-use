@@ -6,6 +6,7 @@ import type {
   DailyRecordDto, DailyRecordGuidance, GuidanceMessage,
 } from '@/lib/api';
 import { useCreateDailyRecord, useUpdateDailyRecord } from '@/lib/use-daily-record';
+import { useVertical } from '@/lib/vertical';
 import {
   StepShell, NumberKeypadInput, BeigeAlert, AnomalyWarning,
   YesNoPills, EditingBanner, LearnMoreDrawer, LearnMoreHeading,
@@ -149,6 +150,7 @@ function VaccinationForm({
   onSkip: () => void;
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { stock, stockPlural, unit, cycle } = useVertical();
   const createRecord = useCreateDailyRecord(flockId);
   const updateRecord = useUpdateDailyRecord(flockId);
   const editing = !!existing;
@@ -316,7 +318,7 @@ function VaccinationForm({
                 <NumberKeypadInput
                   id="vaccine-dosage"
                   label="Dosage"
-                  description="Total amount for flock"
+                  description={`Total amount for the ${(cycle ?? 'cycle').toLowerCase()}`}
                   prefix={<Syringe className="h-3 w-3" />}
                   value={dosage}
                   onChange={setDosage}
@@ -324,8 +326,9 @@ function VaccinationForm({
                 />
                 {isLikelyPerBird && (
                   <AnomalyWarning>
-                    You should enter the total amount you give to your entire flock
-                    ({livingBirds.toLocaleString()} birds), not the per-bird dose.
+                    You should enter the total amount you give to your entire{' '}
+                    {(cycle ?? 'cycle').toLowerCase()} ({livingBirds.toLocaleString()}{' '}
+                    {stockPlural}), not the per-{stock} dose.
                   </AnomalyWarning>
                 )}
               </div>
@@ -341,21 +344,24 @@ function VaccinationForm({
       >
         <LearnMoreHeading>Keeping record of vaccines</LearnMoreHeading>
         <p>
-          Enter the vaccines you give to the birds. In the dashboard you&rsquo;ll
-          find a <strong>medical record of the vaccines</strong> you&rsquo;ve given
-          to your birds. It also shows suggestions for the next vaccinations as
-          recommended by expert veterinarians in Nigeria.
+          Enter the vaccines you give to the {stockPlural}. In the dashboard
+          you&rsquo;ll find a <strong>medical record of the vaccines</strong>{' '}
+          you&rsquo;ve given to your {stockPlural}. It also shows suggestions for
+          the next vaccinations as recommended by expert veterinarians in
+          Nigeria.
         </p>
         <LearnMoreHeading>Vaccine type</LearnMoreHeading>
         <p>
-          Select the type of vaccine you&rsquo;ve given the birds in this pen. Pick
+          Select the type of vaccine you&rsquo;ve given the {stockPlural} in this{' '}
+          {unit.toLowerCase()}. Pick
           <strong> Other</strong> to type a vaccine name we haven&rsquo;t predefined.
         </p>
         <LearnMoreHeading>Dosage</LearnMoreHeading>
         <p>
-          Enter the <strong>total dosage</strong> provided to the entire flock,
-          not the dosage per bird. If you type a value that looks like a
-          per-bird dose, we&rsquo;ll flag it in red.
+          Enter the <strong>total dosage</strong> provided to the entire{' '}
+          {(cycle ?? 'cycle').toLowerCase()}, not the dosage per {stock}. If you
+          type a value that looks like a per-{stock} dose, we&rsquo;ll flag it in
+          red.
         </p>
       </LearnMoreDrawer>
     </>

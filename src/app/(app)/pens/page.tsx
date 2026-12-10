@@ -9,9 +9,16 @@ import { endpoints, type PenDto } from '@/lib/api';
 import { Gate } from '@/lib/access';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
+import { useVertical } from '@/lib/vertical';
 
 export default function PensPage() {
   const farmId = useCurrentFarmId();
+  // This screen is every vertical's unit list — unitsHref is /pens for
+  // poultry, greenhouse, irrigation and aquaculture alike — so a
+  // grower was reading "All pens" about their bays.
+  const { unit, unitPlural } = useVertical();
+  const unitWord = unit.toLowerCase();
+  const unitsWord = unitPlural.toLowerCase();
   const pens = useQuery({
     queryKey: ['pens', farmId],
     queryFn: () => endpoints.listPens(),
@@ -21,15 +28,15 @@ export default function PensPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Pens"
-        title="All pens"
-        description="Houses, cages and sections that hold your flocks."
+        eyebrow={unitPlural}
+        title={`All ${unitsWord}`}
+        description={`The ${unitsWord} you run and what is in each one.`}
         actions={
           <Gate perm="pens.create">
             <Button asChild size="sm" className="h-10">
               <Link href="/setup/pens">
                 <Plus className="h-4 w-4" />
-                Add pen
+                Add {unitWord}
               </Link>
             </Button>
           </Gate>
@@ -50,6 +57,7 @@ export default function PensPage() {
 }
 
 function PenCard({ pen }: { pen: PenDto }) {
+  const { stockPlural } = useVertical();
   const occupied = pen.occupancy?.status === 'occupied';
   return (
     <Link
@@ -82,7 +90,7 @@ function PenCard({ pen }: { pen: PenDto }) {
           <strong className="text-[var(--color-brand-fg)]">
             {pen.occupancy.activeFlock.name ?? pen.occupancy.activeFlock.productionType}
           </strong>
-          {' '}· {pen.occupancy.activeFlock.currentBirds.toLocaleString()} birds
+          {' '}· {pen.occupancy.activeFlock.currentBirds.toLocaleString()} {stockPlural}
         </p>
       )}
       <p className="mt-4 inline-flex items-center gap-1 text-[0.75rem] font-semibold text-[var(--color-brand-primary-deep)] transition-transform group-hover:translate-x-0.5">
@@ -103,17 +111,22 @@ function Skeleton() {
 }
 
 function Empty() {
+  const { unit, unitPlural, cyclePlural } = useVertical();
+  const unitWord = unit.toLowerCase();
+  const unitsWord = unitPlural.toLowerCase();
+  const cyclesWord = (cyclePlural ?? 'cycles').toLowerCase();
+
   return (
     <div className="rounded-3xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-12 text-center">
       <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
         <Warehouse className="h-5 w-5" />
       </span>
-      <p className="mt-4 text-sm font-bold text-[var(--color-brand-fg)]">No pens yet</p>
-      <p className="mt-1 text-xs text-[var(--color-brand-muted)]">Add a pen so you have somewhere to place flocks.</p>
+      <p className="mt-4 text-sm font-bold text-[var(--color-brand-fg)]">No {unitsWord} yet</p>
+      <p className="mt-1 text-xs text-[var(--color-brand-muted)]">Add a {unitWord} so you have somewhere to put your {cyclesWord}.</p>
       <Gate perm="pens.create">
         <Button asChild size="lg" className="mt-5">
           <Link href="/setup/pens">
-            <Plus className="h-4 w-4" /> Add a pen
+            <Plus className="h-4 w-4" /> Add a {unitWord}
           </Link>
         </Button>
       </Gate>

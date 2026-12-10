@@ -522,6 +522,11 @@ function DeviceOfferCard({ offer }: { offer: DeviceOfferDto }) {
  * before spending money.
  */
 function TokenRulesPanel() {
+  // POULTRY'S PANEL, RENDERED ONLY FOR POULTRY. The call site is
+  // {usesTokens && <TokenRulesPanel />}, and everything in here is
+  // the token model itself: one token is one bird, the windows are
+  // broiler and layer windows. Marked rather than reworded, because
+  // a pond has no equivalent to describe yet.
   return (
     <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)] to-white">
       <div className="p-6 sm:p-7">
@@ -533,6 +538,10 @@ function TokenRulesPanel() {
             <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
               How this works
             </p>
+            {/* poultry-copy: the token model is one-token-per-bird; /subscription
+                shows this panel only where usesTokens, which is poultry alone.
+                A vertical billed per pond or per room needs its own copy here,
+                not this sentence with the nouns swapped. */}
             <h2 className="mt-0.5 text-[1.125rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
               One token, one bird, one tracked cycle
             </h2>
@@ -597,6 +606,7 @@ function TokenRulesPanel() {
             <li className="flex items-start gap-2">
               <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-brand-primary-deep)]" strokeWidth={2.5} />
               <span>
+                {/* poultry-copy: the panel renders only when usesTokens */}
                 <strong className="text-[var(--color-brand-fg)]">All birds gone.</strong> A flock that drops to zero birds, whether sold, culled or lost, auto-archives the same day.
               </span>
             </li>
@@ -609,6 +619,7 @@ function TokenRulesPanel() {
             <li className="flex items-start gap-2">
               <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-brand-primary-deep)]" strokeWidth={2.5} />
               <span>
+                {/* poultry-copy: the panel renders only when usesTokens */}
                 <strong className="text-[var(--color-brand-fg)]">One pen, one active flock.</strong> A pen holds one active flock at a time. Place a new cycle only after the previous one is archived.
               </span>
             </li>

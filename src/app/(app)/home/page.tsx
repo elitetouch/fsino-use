@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Bird, Warehouse, Wallet, TrendingUp, Plus, ClipboardList,
+  Warehouse, Wallet, TrendingUp, Plus, ClipboardList,
   ArrowRight, Sparkles, CheckCircle2, Pencil, Thermometer, History,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,8 @@ import { readUser } from '@/lib/auth';
 import { readCurrentFarmId, useCurrentFarmId, writeCurrentFarmId } from '@/lib/farm-context';
 import { readLastCycle, writeLastCycle } from '@/lib/last-cycle';
 import { flocksKey } from '@/lib/query-keys';
+import { useVertical } from '@/lib/vertical';
+import { useStockIcon } from '@/components/app/stock-icon';
 
 /**
  * Dashboard — cycle-aware.
@@ -44,6 +46,13 @@ export default function HomePage() {
   // "a client-side exception has occurred".
   const __hydrated = useHydrated();
   const user = __hydrated ? readUser() : null;
+
+  // /home is poultry's dashboard and irrigation lands here too, since
+  // it has no dashboard of its own yet. The structural answer is that
+  // irrigation gets one; until then, nothing on this screen should be
+  // telling a plot grower about their birds.
+  const { stockPlural, unit, unitPlural } = useVertical();
+  const StockGlyph = useStockIcon();
 
   const farms = useQuery({ queryKey: ['farms'], queryFn: () => endpoints.listFarms() });
 
@@ -233,13 +242,13 @@ export default function HomePage() {
 
       {/* Stat row */}
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Bird}       label="Active birds" value={totalBirds.toLocaleString()}
+        <StatCard icon={StockGlyph} label={`Active ${stockPlural}`} value={totalBirds.toLocaleString()}
                   sub={`Across ${flocks.data?.flocks.length ?? 0} cycles`} tone="mint" />
-        <StatCard icon={Warehouse}  label="Pens"         value={pens.data?.pens.length ?? 0}
+        <StatCard icon={Warehouse}  label={unitPlural}   value={pens.data?.pens.length ?? 0}
                   sub={`${freePens} free for placement`} tone="sky" />
         <StatCard icon={TrendingUp} label="Avg FCR"
                   value={avgFcr !== null ? avgFcr.toFixed(2) : '—'}
-                  sub={avgFcr !== null ? 'Feed ÷ weight gain × birds' : 'Log feed + 2 weigh-ins'} tone="amber" />
+                  sub={avgFcr !== null ? `Feed ÷ weight gain × ${stockPlural}` : 'Log feed + 2 weigh-ins'} tone="amber" />
         <StatCard icon={Wallet}     label="Cost so far"
                   value={costSoFar !== null && costSoFar > 0 ? fmtMoney(costSoFar, costCurrency) : '—'}
                   sub={costSoFar !== null && costSoFar > 0 ? 'Placement + operating' : 'Updates as you log expenses'} tone="rose" />
@@ -251,7 +260,7 @@ export default function HomePage() {
           <PageHeader
             eyebrow="Current cycle"
             title={`Cycle results · ${cycle.breed}`}
-            description={`${(cycle.ageDays ?? 0)} days old · ${cycle.placedBirds.toLocaleString()} birds placed`}
+            description={`${(cycle.ageDays ?? 0)} days old · ${cycle.placedBirds.toLocaleString()} ${stockPlural} placed`}
             actions={
               <div className="flex flex-wrap items-center gap-2">
                 {/* Pen climate shortcut — only useful when the cycle has
@@ -262,7 +271,7 @@ export default function HomePage() {
                   <Button asChild variant="outline" size="sm" className="h-9">
                     <Link href={`/cycles/${cycle.id}?tab=climate`}>
                       <Thermometer className="h-3.5 w-3.5" />
-                      Pen climate
+                      {unit} climate
                     </Link>
                   </Button>
                 )}
@@ -457,12 +466,13 @@ function todayFullLabel(): string {
  * looked the morning after a close-out.
  */
 function EmptyCycleNudge({ completedCount = 0 }: { completedCount?: number }) {
+  const StockGlyph = useStockIcon();
   const hasHistory = completedCount > 0;
 
   return (
     <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-10 text-center">
       <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">
-        <Bird className="h-5 w-5" />
+        <StockGlyph className="h-5 w-5" />
       </span>
       <p className="mt-4 text-[0.875rem] font-bold text-[var(--color-brand-fg)]">
         {hasHistory ? 'No cycle running right now' : 'No active cycle yet'}
