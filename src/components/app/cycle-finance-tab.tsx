@@ -1,5 +1,7 @@
 'use client';
 
+import { expenseCategoryLabels } from '@/lib/expense-categories';
+import { useVertical } from '@/lib/vertical';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -194,21 +196,11 @@ function PnlRow({
 
 /* ─────────────────────────── EXPENSES BREAKDOWN ─────────────────────────── */
 
-const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
-  birds: 'Birds / DOC placement',
-  feed: 'Feed',
-  vaccine: 'Vaccine',
-  treatment: 'Treatment / Drugs',
-  fuel: 'Fuel / Generator',
-  utilities: 'Utilities',
-  repairs: 'Repairs',
-  wages: 'Wages',
-  equipment: 'Equipment',
-  transport: 'Transport',
-  other: 'Other',
-};
+
 
 function ExpensesBreakdown({ finance }: { finance: FlockFinanceDto }) {
+  const { stockPurchaseLabel } = useVertical();
+  const CATEGORY_LABELS = expenseCategoryLabels(stockPurchaseLabel);
   const { byCategory, secondaryCurrencies, totalPrimary, primaryCurrency, entryCount } = finance.expenses;
 
   if (entryCount === 0) {
@@ -349,6 +341,8 @@ function InlineCostsBlock({ finance }: { finance: FlockFinanceDto }) {
 /* ─────────────────────────── RECENT EXPENSES ─────────────────────────── */
 
 function RecentExpensesList({ finance }: { finance: FlockFinanceDto }) {
+  const { stockPurchaseLabel } = useVertical();
+  const CATEGORY_LABELS = expenseCategoryLabels(stockPurchaseLabel);
   const rows = finance.recentExpenses;
   if (rows.length === 0) return null;
 

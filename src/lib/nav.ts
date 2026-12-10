@@ -1,5 +1,6 @@
 import {
-  BarChart3, Bird, CreditCard, FileText, Fish, Info, LayoutDashboard, MessageCircle, Package, Phone, Receipt, Settings, Snowflake, Stethoscope, Tractor, TrendingUp, User, Users2, Wallet, Warehouse,
+  BarChart3, Bird, CreditCard, FileText, Droplets,
+  Fish, Info, LayoutDashboard, MessageCircle, Package, Phone, Receipt, Settings, Snowflake, Stethoscope, Tractor, TrendingUp, User, Users2, Wallet, Warehouse,
 } from 'lucide-react';
 import { DEFAULT_VERTICAL, type Vertical } from '@/lib/vertical';
 
@@ -226,9 +227,66 @@ const AQUACULTURE_GROUPS: NavGroup[] = [
   },
 ];
 
+
+/**
+ * Irrigation.
+ *
+ * WHY THIS EXISTS. There was no irrigation menu. navGroupsFor ended
+ * in `return NAV_GROUPS`, so irrigation fell through to poultry's
+ * sidebar in full: Disease check, Wallet, Shop, the lot. Nobody chose
+ * that; it is just what a default does to the vertical nobody got to.
+ *
+ * The exhaustive map below is what stops it happening to the next
+ * vertical: leave one out and the build fails, instead of quietly
+ * serving poultry's menu.
+ */
+const IRRIGATION_GROUPS: NavGroup[] = [
+  {
+    items: [
+      { href: '/home', label: 'Dashboard', icon: LayoutDashboard },
+      { href: '/reports', label: 'Reports', icon: BarChart3 },
+    ],
+  },
+  {
+    heading: 'Account',
+    items: [
+      { href: '/farms', label: 'Farms', icon: Tractor },
+      { href: '/profile', label: 'Profile', icon: User },
+      { href: '/pens-flocks', label: 'Plots and crops', icon: Droplets },
+      { href: '/users', label: 'Users', icon: Users2 },
+      { href: '/settings', label: 'Settings', icon: Settings },
+      { href: '/expenses', label: 'Expenses', icon: Receipt },
+      { href: '/sales', label: 'Sales', icon: TrendingUp },
+      { href: '/subscription', label: 'Subscription', icon: CreditCard },
+    ],
+  },
+  {
+    heading: 'Customer support',
+    items: [
+      { href: '/about', label: 'About this app', icon: Info },
+      { href: '/contact', label: 'Contact us', icon: Phone },
+      { href: '/community', label: 'WhatsApp community', icon: MessageCircle },
+    ],
+  },
+];
+
+/**
+ * Every vertical's menu, exhaustively.
+ *
+ * A Record keyed by Vertical rather than a chain of ifs ending in a
+ * default: TypeScript now fails the build when a vertical is added
+ * without a menu, which is how irrigation came to be served poultry's.
+ * A missing menu should be a compile error, not a silent fall-through
+ * that ships Disease check to a tomato farm.
+ */
+const GROUPS_BY_VERTICAL: Record<Vertical, NavGroup[]> = {
+  poultry: NAV_GROUPS,
+  cold_chain: COLD_CHAIN_GROUPS,
+  greenhouse: GREENHOUSE_GROUPS,
+  aquaculture: AQUACULTURE_GROUPS,
+  irrigation: IRRIGATION_GROUPS,
+};
+
 export function navGroupsFor(vertical: Vertical = DEFAULT_VERTICAL): NavGroup[] {
-  if (vertical === 'cold_chain') return COLD_CHAIN_GROUPS;
-  if (vertical === 'greenhouse') return GREENHOUSE_GROUPS;
-  if (vertical === 'aquaculture') return AQUACULTURE_GROUPS;
-  return NAV_GROUPS;
+  return GROUPS_BY_VERTICAL[vertical] ?? NAV_GROUPS;
 }
