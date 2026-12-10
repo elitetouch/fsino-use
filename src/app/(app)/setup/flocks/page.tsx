@@ -612,7 +612,7 @@ export default function SetupFlocksPage() {
                           Free first flock available
                         </p>
                         <p className="mt-0.5 text-[0.71875rem] text-[var(--color-brand-muted)]">
-                          We&rsquo;ll cover this placement up to 100 birds, no tokens needed.
+                          We&rsquo;ll cover this placement up to 100 {stockPlural.toLowerCase()}, no tokens needed.
                         </p>
                       </>
                     ) : (

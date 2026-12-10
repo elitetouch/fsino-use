@@ -46,7 +46,7 @@ type Tab = 'results' | 'climate' | 'finance';
  */
 export default function CycleDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { unit: unitNoun, cycle: cycleNoun } = useVertical();
+  const { unit: unitNoun, cycle: cycleNoun, stockPlural } = useVertical();
   const unitWord = unitNoun.toLowerCase();
   const cycleWord = (cycleNoun ?? 'cycle').toLowerCase();
   const farmId = useCurrentFarmId();
@@ -225,6 +225,7 @@ function ResultsTab({
   pen?: PenDto;
   ordinal: number;
 }) {
+  const { stockPlural } = useVertical();
   const router = useRouter();
   const qc = useQueryClient();
   const [closeOut, setCloseOut] = useState<null | 'complete' | 'terminate'>(null);
@@ -273,7 +274,7 @@ function ResultsTab({
               cycle.
             */}
             <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
-              {(cycle.currentBirds ?? cycle.placedBirds).toLocaleString()} birds
+              {(cycle.currentBirds ?? cycle.placedBirds).toLocaleString()} {stockPlural.toLowerCase()}
               {cycle.ageDays != null && (
                 <span className="font-semibold text-[var(--color-brand-muted)]">
                   {' · '}{cycle.ageDays} days old

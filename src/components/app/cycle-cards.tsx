@@ -14,7 +14,7 @@ import type {
 } from '@/lib/api';
 import { useAddFarmExtraVaccination } from '@/lib/use-farm-extra-vaccinations';
 import { cn } from '@/lib/utils';
-import { capitaliseNoun, useVertical } from '@/lib/vertical';
+import { capitaliseNoun, productionDescriptionFor, useVertical } from '@/lib/vertical';
 
 /**
  * Cards shown on the cycle-results dashboard. Each one consumes a
@@ -29,7 +29,8 @@ import { capitaliseNoun, useVertical } from '@/lib/vertical';
 // ────────────── BREED SUMMARY CARD ──────────────
 
 export function BreedSummaryCard({ flock }: { flock: FlockDto }) {
-  const { stockPlural } = useVertical();
+  const { stockPlural, vertical } = useVertical();
+  const productionDescription = productionDescriptionFor(vertical, flock.productionType);
   // Null age is omitted, not shown as zero. "0 days old" against a
   // flock placed in October reads as birds that arrived this morning,
   // which is worse than saying nothing.
@@ -68,15 +69,20 @@ export function BreedSummaryCard({ flock }: { flock: FlockDto }) {
               {current.toLocaleString()} {stockPlural.toLowerCase()}
             </span>
           </div>
-          <p className="mt-0.5 text-[0.75rem] text-[var(--color-brand-muted)]">
-            {labelForProduction(flock.productionType)}.
-            {days != null && (
-              <>
-                {' '}
-                <strong className="text-[var(--color-brand-fg)]">{days} days old</strong>.
-              </>
-            )}
-          </p>
+          {/* The description is poultry's and is dropped entirely off
+              it, along with its full stop. "10 days old." then stands
+              as the whole line, which reads correctly on a pond. */}
+          {(productionDescription !== null || days != null) && (
+            <p className="mt-0.5 text-[0.75rem] text-[var(--color-brand-muted)]">
+              {productionDescription !== null && <>{productionDescription}.</>}
+              {days != null && (
+                <>
+                  {productionDescription !== null && ' '}
+                  <strong className="text-[var(--color-brand-fg)]">{days} days old</strong>.
+                </>
+              )}
+            </p>
+          )}
           {/* The losses, stated plainly. A farmer should not have to
               subtract two numbers from two screens to learn how many
               birds a cycle has cost them. Hidden at zero — a flock
@@ -1124,6 +1130,7 @@ export function BirdsSoldCard({
 }
 
 function BirdsSoldLearnMoreBody({ totalSold, percent }: { totalSold: number; percent: number | null }) {
+  const { stockPlural } = useVertical();
   const { stock, unit } = useVertical();
   const unitWord = unit.toLowerCase();
 
@@ -1142,7 +1149,7 @@ function BirdsSoldLearnMoreBody({ totalSold, percent }: { totalSold: number; per
           <strong className="text-[var(--color-brand-primary-deep)]">
             {percent.toFixed(1)}%
           </strong>{' '}
-          of the placed birds &mdash; {totalSold.toLocaleString()} birds in total.
+          of the placed {stockPlural.toLowerCase()} &mdash; {totalSold.toLocaleString()} {stockPlural.toLowerCase()} in total.
         </p>
       )}
       <DrawerSectionHeading>Logging tip</DrawerSectionHeading>
@@ -1293,6 +1300,7 @@ export function BirdWeightCard({
 }
 
 function BirdWeightLearnMoreBody({ latest, ratingWord }: { latest: number | null; ratingWord: string | null }) {
+  const { stockPlural } = useVertical();
   const { stock } = useVertical();
 
   return (
@@ -1321,9 +1329,9 @@ function BirdWeightLearnMoreBody({ latest, ratingWord }: { latest: number | null
       </ul>
       <DrawerSectionHeading>Logging tip</DrawerSectionHeading>
       <p>
-        Weigh the same 10&ndash;20 birds at the same time of day each week
-        &mdash; bird-to-bird variation otherwise drowns out the real growth
-        signal.
+        Weigh the same 10&ndash;20 {stockPlural.toLowerCase()} at the same time of
+        day each week, because variation between individuals otherwise drowns
+        out the real growth signal.
       </p>
     </>
   );
@@ -1424,6 +1432,7 @@ export function EggCollectionCard({
           'No eggs collected yet.'
         ) : avgPerDay != null && dataDayCount > 0 ? (
           <>
+            {/* poultry-copy: egg card, rendered only when hasEggs */}
             Over the last {numberWord(dataDayCount)} day{dataDayCount === 1 ? '' : 's'},
             your birds have laid an average of{' '}
             <strong className="font-bold text-[var(--color-brand-primary-deep)]">
@@ -1778,6 +1787,7 @@ function EggSizeLearnMoreBody({ dominant }: { dominant: string | null }) {
       </p>
       {dominant && (
         <p>
+          {/* poultry-copy: egg size card, rendered only when hasEggs */}
           Your birds&rsquo; dominant size is currently{' '}
           <strong className="text-[var(--color-brand-primary-deep)]">{dominant}</strong>.
         </p>
@@ -2265,6 +2275,7 @@ function SuggestionsBanner({ suggestions }: { suggestions: VaccinationSuggestion
             Suggested for your protocol
           </p>
           <p className="mt-0.5 text-[0.71875rem] leading-snug text-amber-800">
+            {/* poultry-copy: vaccination card, poultry only */}
             We noticed these {suggestions.length === 1 ? 'is' : 'are'} given consistently
             across your recent cycles. Adopt {suggestions.length === 1 ? 'it' : 'them'} so
             future flocks include {suggestions.length === 1 ? 'it' : 'them'} automatically.
@@ -2326,6 +2337,7 @@ function VaccinationLearnMoreBody({
     <>
       <DrawerSectionHeading>How the schedule works</DrawerSectionHeading>
       <p>
+        {/* poultry-copy: vaccination card, poultry only */}
         This card covers <strong>this cycle only</strong>. The schedule is generated
         from your flock&rsquo;s <strong>breed</strong> and <strong>placement date</strong>.
         Each row shows the calendar date the dose is due; the right-side indicator
@@ -2637,18 +2649,6 @@ function DailyBars({
 
 // ────────────── HELPERS ──────────────
 
-function labelForProduction(t: FlockDto['productionType']): string {
-  switch (t) {
-    case 'broiler':
-      return 'Broilers for meat production';
-    case 'cockerel':
-      return 'Cockerels for meat production';
-    case 'layer':
-      return 'Layers for egg production';
-    default:
-      return 'Dual-purpose';
-  }
-}
 
 /**
  * Pull the last `n` daily points from any series shape, in chronological

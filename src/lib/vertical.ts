@@ -131,6 +131,24 @@ export type VerticalConfig = {
    */
   hasProductionType: boolean;
   /**
+   * Is this vertical's stock graded against a temperature comfort
+   * curve by age?
+   *
+   * Mirrors VerticalBenchmarks::hasTemperatureCurve on the backend,
+   * which decides whether a RATING is produced. This decides whether
+   * the UI explains one. The two must agree: a screen that explains
+   * a verdict the API never returns is its own kind of leak.
+   *
+   * Poultry only, and the explainer is why. Its numbers are a
+   * chick's: 32-34 °C is the brooding target at day 3, 20-23 °C the
+   * broiler growing target. Those are physiological facts about
+   * birds. A pond is held at a species temperature with no age
+   * curve, a greenhouse is managed to a VPD target, and a cold room
+   * is held at a fixed set point. None of them has a "target for
+   * this age", so there is nothing to translate the sentence into.
+   */
+  hasTemperatureCurve: boolean;
+  /**
    * Does the stock DRINK water you measure out and record?
    *
    * Found by a farmer reading the screen, not by the guard, and it
@@ -236,6 +254,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasDiseaseCheck: true,
     hasEggs: true,
     hasProductionType: true,
+    hasTemperatureCurve: true,
     stockDrinksWater: true,
     stockIcon: 'bird',
     stockPurchaseLabel: 'Birds / DOC placement',
@@ -268,6 +287,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasDiseaseCheck: false,
     hasEggs: false,
     hasProductionType: false,
+    hasTemperatureCurve: false,
     stockDrinksWater: true,
     stockIcon: 'sprout',
     stockPurchaseLabel: 'Seedlings / planting',
@@ -300,6 +320,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasDiseaseCheck: false,
     hasEggs: false,
     hasProductionType: false,
+    hasTemperatureCurve: false,
     stockDrinksWater: true,
     stockIcon: 'droplets',
     stockPurchaseLabel: 'Planting inputs',
@@ -336,6 +357,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasDiseaseCheck: false,
     hasEggs: false,
     hasProductionType: false,
+    hasTemperatureCurve: false,
     stockDrinksWater: false,
     stockIcon: 'snowflake',
     stockPurchaseLabel: 'Stock intake',
@@ -376,6 +398,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasDiseaseCheck: false,
     hasEggs: false,
     hasProductionType: false,
+    hasTemperatureCurve: false,
     stockDrinksWater: false,
     stockIcon: 'fish',
     stockPurchaseLabel: 'Fingerlings / stocking',
@@ -616,4 +639,50 @@ export function productionLabelFor(
   if (!productionType) return null;
 
   return productionTypeLabel(productionType);
+}
+
+/**
+ * The one-line description under a batch's name, or null.
+ *
+ * SEPARATE FROM productionLabelFor BECAUSE IT WAS MISSED BY IT. That
+ * function replaced five helpers that printed production_type as a
+ * LABEL. A sixth printed it as a SENTENCE, and because it returned
+ * prose rather than a bare word it did not look like the same bug
+ * and survived the sweep:
+ *
+ *   labelForProduction('broiler') => 'Broilers for meat production'
+ *
+ * On a catfish pond, whose production_type is 'broiler' because the
+ * column is NOT NULL and the wizard hides the question, that rendered
+ * directly beneath the breed as:
+ *
+ *   Catfish
+ *   Broilers for meat production. 10 days old.
+ *
+ * Which is not a mislabel. It is the app stating, in a full sentence,
+ * that the farmer's catfish are broiler chickens.
+ *
+ * Null off poultry, and the caller drops the sentence and its full
+ * stop. There is no aquaculture equivalent to substitute: "Catfish
+ * for meat production" would be filler that tells a fish farmer
+ * nothing they did not know, and inventing it is the same instinct
+ * that produced the bug.
+ */
+export function productionDescriptionFor(
+  vertical: Vertical,
+  productionType: ProductionType | null | undefined,
+): string | null {
+  if (!VERTICALS[vertical].hasProductionType) return null;
+  if (!productionType) return null;
+
+  switch (productionType) {
+    case 'broiler':
+      return 'Broilers for meat production';
+    case 'cockerel':
+      return 'Cockerels for meat production';
+    case 'layer':
+      return 'Layers for egg production';
+    default:
+      return 'Dual-purpose';
+  }
 }
