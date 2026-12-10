@@ -9,7 +9,7 @@ import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FieldError, Input, Label } from '@/components/ui/input';
+import { FieldError, Input, Label, PasswordInput } from '@/components/ui/input';
 import { apiErrorMessage, endpoints, normalisePhone, type RegisterPayload } from '@/lib/api';
 import { writeToken, writeUser } from '@/lib/auth';
 
@@ -101,7 +101,7 @@ export default function RegisterPage() {
         className="mt-2 text-[var(--color-brand-muted)]"
         style={{ fontSize: 'var(--text-lead)' }}
       >
-        Two minutes from here, your first flock is live.
+        Two minutes from here, your farm is live.
       </p>
 
       <form className="mt-7 space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>
@@ -143,9 +143,8 @@ export default function RegisterPage() {
 
         <div>
           <Label htmlFor="password">Create password</Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             placeholder="At least 8 characters"
             {...form.register('password')}
@@ -155,9 +154,8 @@ export default function RegisterPage() {
 
         <div>
           <Label htmlFor="password_confirmation">Confirm password</Label>
-          <Input
+          <PasswordInput
             id="password_confirmation"
-            type="password"
             autoComplete="new-password"
             placeholder="Type it again"
             {...form.register('password_confirmation')}

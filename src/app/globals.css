@@ -30,6 +30,16 @@
   --color-brand-bg: #eff1f3;
   --color-brand-surface: #ffffff;
   --color-brand-surface-soft: #f6f8fa;
+  /* TRANSLUCENT SURFACES, as tokens rather than `bg-white/85`.
+     A sticky bar, a chip input, a badge over a photo: each was a
+     literal white at some opacity, which is correct in this theme
+     and wrong in the other. The dark theme redefines these to its
+     own surface, so a blurred bar stays a bar instead of becoming
+     a white slab with light text on it. Tailwind cannot apply an
+     opacity modifier to a CSS variable, which is why these are
+     separate tokens and not `surface/85`. */
+  --color-brand-surface-85: rgb(255 255 255 / 0.85);
+  --color-brand-surface-70: rgb(255 255 255 / 0.7);
   --color-brand-fg: #0b1410;
   --color-brand-fg-soft: #1f2a24;
   /* Lifted to clear AAA on every surface it is used on, including

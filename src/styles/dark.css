@@ -35,6 +35,8 @@
   --dark-bg: #0c1310;
   --dark-surface: #141d19;
   --dark-surface-soft: #1a2420;
+  --dark-surface-85: rgb(20 29 25 / 0.9);
+  --dark-surface-70: rgb(26 36 32 / 0.8);
 
   /* Text. */
   --dark-fg: #e9efeb;
@@ -97,6 +99,8 @@
   --color-brand-bg: var(--dark-bg);
   --color-brand-surface: var(--dark-surface);
   --color-brand-surface-soft: var(--dark-surface-soft);
+  --color-brand-surface-85: var(--dark-surface-85);
+  --color-brand-surface-70: var(--dark-surface-70);
   --color-brand-fg: var(--dark-fg);
   --color-brand-fg-soft: var(--dark-fg-soft);
   --color-brand-muted: var(--dark-muted);
@@ -129,6 +133,8 @@
     --color-brand-bg: var(--dark-bg);
     --color-brand-surface: var(--dark-surface);
     --color-brand-surface-soft: var(--dark-surface-soft);
+    --color-brand-surface-85: var(--dark-surface-85);
+    --color-brand-surface-70: var(--dark-surface-70);
     --color-brand-fg: var(--dark-fg);
     --color-brand-fg-soft: var(--dark-fg-soft);
     --color-brand-muted: var(--dark-muted);

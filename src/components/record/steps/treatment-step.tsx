@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Stethoscope } from 'lucide-react';
 import type { DailyRecordDto, DailyRecordGuidance } from '@/lib/api';
+import { capitaliseNoun, useVertical } from '@/lib/vertical';
 import { useCreateDailyRecord, useUpdateDailyRecord } from '@/lib/use-daily-record';
 import {
   StepShell,
@@ -89,6 +90,8 @@ function TreatmentPickerView({
   pickRecord: (r: DailyRecordDto) => void;
   pickAddNew: () => void;
 }) {
+  const { stockPlural } = useVertical();
+
   return (
     <StepShell
       sectionIcon={<Stethoscope className="h-3.5 w-3.5" />}
@@ -109,7 +112,7 @@ function TreatmentPickerView({
           const p = (r.payload ?? {}) as Record<string, unknown>;
           const type = typeof p.treatment_type === 'string' ? p.treatment_type : 'Treatment';
           const birds = typeof p.birds_affected === 'number'
-            ? `${p.birds_affected.toLocaleString()} birds`
+            ? `${p.birds_affected.toLocaleString()} ${stockPlural}`
             : '';
           const reason = typeof p.reason === 'string' ? p.reason : '';
           return [type, birds, reason].filter(Boolean).join(' · ');
@@ -148,6 +151,7 @@ function TreatmentForm({
   onSkip: () => void;
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { stock, stockPlural, unit, cycle } = useVertical();
   const createRecord = useCreateDailyRecord(flockId);
   const updateRecord = useUpdateDailyRecord(flockId);
   const editing = !!existing;
@@ -266,7 +270,7 @@ function TreatmentForm({
 
           <div>
             <p className="mb-1.5 text-[0.78125rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
-              Did you treat any birds today?
+              Did you treat any {stockPlural} today?
             </p>
             <YesNoPills value={answer} onChange={setAnswer} primary="yes" />
           </div>
@@ -279,7 +283,7 @@ function TreatmentForm({
                     How many?
                   </label>
                   <span className="text-[0.6875rem] text-[var(--color-brand-muted)]">
-                    Enter how many or select all birds
+                    Enter how many or select all {stockPlural}
                   </span>
                 </div>
                 <div className="flex items-stretch gap-2">
@@ -301,7 +305,7 @@ function TreatmentForm({
                         className="min-w-0 flex-1 bg-transparent text-[0.9375rem] font-bold tracking-tight text-[var(--color-brand-fg)] outline-none placeholder:font-normal placeholder:text-[var(--color-brand-muted-soft)]"
                       />
                       <span className="shrink-0 text-[0.78125rem] font-semibold text-[var(--color-brand-muted)]">
-                        birds
+                        {stockPlural}
                       </span>
                     </div>
                   </div>
@@ -315,13 +319,14 @@ function TreatmentForm({
                         : 'border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] text-[var(--color-brand-fg)] hover:border-[var(--color-brand-primary)]/40',
                     )}
                   >
-                    All birds
+                    All {stockPlural}
                   </button>
                 </div>
                 {tooMany && (
                   <p className="mt-1.5 text-[0.71875rem] leading-snug text-[var(--color-brand-danger)]">
-                    Too many birds. You have only {livingBirds.toLocaleString()} living birds
-                    in this pen. Select <strong>All birds</strong> if you want to select all of them.
+                    Too many {stockPlural}. You have only {livingBirds.toLocaleString()} living{' '}
+                    {stockPlural} in this {unit.toLowerCase()}. Select{' '}
+                    <strong>All {stockPlural}</strong> if you want to select all of them.
                   </p>
                 )}
               </div>
@@ -373,21 +378,22 @@ function TreatmentForm({
       >
         <LearnMoreHeading>Keeping record of treatments</LearnMoreHeading>
         <p>
-          Enter the treatment you give to the birds. In the dashboard you&rsquo;ll
-          find a <strong>medical record of the treatments</strong> you&rsquo;ve given
-          to your birds.
+          Enter the treatment you give to the {stockPlural}. In the dashboard
+          you&rsquo;ll find a <strong>medical record of the treatments</strong>{' '}
+          you&rsquo;ve given to your {stockPlural}.
         </p>
-        <LearnMoreHeading>Amount of birds</LearnMoreHeading>
+        <LearnMoreHeading>{capitaliseNoun(`amount of ${stockPlural}`)}</LearnMoreHeading>
         <p>
-          You can enter the number of birds you gave a treatment to. Tap on
-          <strong> All birds</strong> if you&rsquo;ve given treatment to your
-          entire flock. It pre-fills the count from the living-bird tally so
-          you can&rsquo;t accidentally enter more birds than you have.
+          You can enter the number of {stockPlural} you gave a treatment to. Tap
+          on <strong> All {stockPlural}</strong> if you&rsquo;ve given treatment
+          to your entire {(cycle ?? 'cycle').toLowerCase()}. It pre-fills the
+          count from the living-{stock} tally so you can&rsquo;t accidentally
+          enter more {stockPlural} than you have.
         </p>
         <LearnMoreHeading>Treatment type and reason</LearnMoreHeading>
         <p>
           Select the treatment type and the reason for treatment. This will
-          help you keep track of the health of your flock.
+          help you keep track of the health of your {(cycle ?? 'cycle').toLowerCase()}.
         </p>
       </LearnMoreDrawer>
     </>

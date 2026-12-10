@@ -14,6 +14,7 @@ import {
   PillTiles, Dropdown, FieldStack, FOCUS_INPUT,
 } from '@/components/record/inputs';
 import { EntryPicker, useEntryChoice } from '@/components/record/entry-picker';
+import { useVertical } from '@/lib/vertical';
 
 /**
  * Step 1 — Feed consumption.
@@ -231,6 +232,11 @@ function FeedForm({
   onContinue: () => void;
   onSkip: () => void;
 }) {
+  // Renamed off `unit`: this form already has its own `unit` state for
+  // the kg/bag toggle, which is a different thing entirely.
+  const { stockPlural, unit: penNoun } = useVertical();
+  const stockWords = stockPlural.toLowerCase();
+  const unitWord = penNoun.toLowerCase();
   const twiceADay = !!prefs.dailyRecord.feed?.twice_a_day;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const createRecord = useCreateDailyRecord(flockId);
@@ -436,24 +442,24 @@ function FeedForm({
       >
         <LearnMoreHeading>Keeping record of feed</LearnMoreHeading>
         <p>
-          Enter the feed you give to the birds in this pen every day. In the
+          Enter the feed you give to the {stockWords} in this {unitWord} every day. In the
           dashboard you&rsquo;ll find an overview of the amount of feed you have
           given. The feed conversion ratio (FCR) will be calculated for you.
         </p>
         <LearnMoreHeading>Feed type</LearnMoreHeading>
         <p>
-          Select the feed type you give to the birds in this pen. You can
+          Select the feed type you give to the {stockWords} in this {unitWord}. You can
           choose between starter, grower and finisher.
         </p>
         <LearnMoreHeading>Feed brand</LearnMoreHeading>
         <p>
-          Select the feed brand you give to birds in this pen. You can choose
+          Select the feed brand you give to {stockWords} in this {unitWord}. You can choose
           from common Nigerian brands or pick <strong>Own feed</strong> for a
           home-blended ration.
         </p>
         <LearnMoreHeading>Feed amount</LearnMoreHeading>
         <p>
-          Enter the amount of feed you give to the birds in this pen. You can
+          Enter the amount of feed you give to the {stockWords} in this {unitWord}. You can
           switch between kilograms and bags in the unit toggle.
         </p>
         <LearnMoreHeading>Once or twice a day</LearnMoreHeading>

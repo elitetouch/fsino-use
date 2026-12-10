@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { AlertTriangle, Loader2, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { apiErrorMessage, endpoints, type DailyRecordDto } from '@/lib/api';
+import { useVertical } from '@/lib/vertical';
 
 /**
  * Void (soft-delete) an existing daily record with a mandatory reason.
@@ -47,6 +48,7 @@ export function VoidDailyRecordDialog({
       a parent modal (e.g. the wizard) as a follow-up. */
   onVoided?: () => void;
 }) {
+  const { stock, stockPlural } = useVertical();
   const qc = useQueryClient();
   const [reason, setReason] = useState('');
 
@@ -86,6 +88,11 @@ export function VoidDailyRecordDialog({
     },
     onError: (err) => toast.error(apiErrorMessage(err, 'Could not void the entry.')),
   });
+
+  // Above the early return: hooks run in the same order every
+  // render or React tears the component down.
+  const stockWord = stock.toLowerCase();
+  const stockPluralWord = stockPlural.toLowerCase();
 
   if (!open || !record || !portalTarget) return null;
 
@@ -145,7 +152,7 @@ export function VoidDailyRecordDialog({
                 Voiding is not a delete. The entry stays in your records CSV export next to your reason so a bank or co-op can trust the audit trail. Aggregations and the wizard just stop counting it.
                 {shiftsBirds && (
                   <>
-                    {' '}Your running flock count will be reconciled. The birds this entry took out will be added back.
+                    {' '}Your running {stockWord} count will be reconciled. The {stockPluralWord} this entry took out will be added back.
                   </>
                 )}
               </p>

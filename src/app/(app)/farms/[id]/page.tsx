@@ -501,7 +501,7 @@ function StatsBlock({ farm }: { farm: FarmDto }) {
         />
         <Stat
           icon={Warehouse}
-          label="Free pens"
+          label={`Free ${unitPlural.toLowerCase()}`}
           value={farm.farmStat?.freePens ?? 0}
         />
       </div>

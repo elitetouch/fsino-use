@@ -78,8 +78,8 @@ export function MarketingNav() {
       className={cn(
         'sticky top-0 z-50 w-full transition-all duration-300',
         scrolled
-          ? 'border-b border-[var(--color-brand-border)] bg-white/90 backdrop-blur-lg'
-          : 'border-b border-transparent bg-white/60 backdrop-blur-sm',
+          ? 'border-b border-[var(--color-brand-border)] bg-[var(--color-brand-surface-85)] backdrop-blur-lg'
+          : 'border-b border-transparent bg-[var(--color-brand-surface-70)] backdrop-blur-sm',
       )}
     >
       <div

@@ -255,7 +255,7 @@ export default function SetupFlocksPage() {
   const create = useMutation({
     mutationFn: (payload: CreateFlockPayload) => endpoints.createFlock(payload),
     onSuccess: () => {
-      toast.success('Flock added.');
+      toast.success(`${cycle ?? 'Cycle'} added.`);
       form.reset({
         production_type: 'broiler',
         pen_id: '',
@@ -587,6 +587,7 @@ export default function SetupFlocksPage() {
                         <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
                           Can&rsquo;t check your token balance right now
                         </p>
+                        {/* poultry-copy: token panel, gated on usesTokens (poultry only today) */}
                         <p className="mt-0.5 text-[0.71875rem] text-[var(--color-brand-muted)]">
                           Starting a cycle needs a connection, because tokens are
                           charged when the birds are placed. Your existing cycles and
@@ -606,6 +607,7 @@ export default function SetupFlocksPage() {
                       </>
                     ) : freemiumLeft ? (
                       <>
+                        {/* poultry-copy: token panel, gated on usesTokens (poultry only today) */}
                         <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
                           Free first flock available
                         </p>
@@ -618,6 +620,7 @@ export default function SetupFlocksPage() {
                         <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
                           {balance.toLocaleString()} {tokenType} / {selectedTier} tokens available
                         </p>
+                        {/* poultry-copy: token copy, gated on usesTokens; see vertical-routes.test.ts */}
                         <p className="mt-0.5 text-[0.71875rem] text-[var(--color-brand-muted)]">
                           Placing {placedBirds.toLocaleString()} birds will leave you with{' '}
                           {(balance - placedBirds).toLocaleString()}.
@@ -669,7 +672,7 @@ export default function SetupFlocksPage() {
                   {...form.register('flock_price')}
                 />
                 <p className="mt-1.5 text-xs text-[var(--color-brand-muted)]">
-                  All-in cost of buying these birds, used to seed your cost-per-bird tracking.
+                  All-in cost of buying these {stockPluralWord}, used to seed your cost-per-{stockWord} tracking.
                 </p>
                 <FieldError message={form.formState.errors.flock_price?.message} />
               </div>
@@ -736,7 +739,7 @@ export default function SetupFlocksPage() {
               {step === 'tokens' ? (
                 <>
                   <Plus className="h-5 w-5" />
-                  Add flock
+                  Add {cycleWord}
                 </>
               ) : (
                 <>
@@ -809,16 +812,24 @@ function SubStepDots({ current, steps }: { current: SubStep; steps: readonly Sub
  * expiry / at zero birds, manual archive frees the pen immediately).
  */
 function TokenRulesNote() {
+  // EVERY STRING BELOW IS POULTRY'S, AND CORRECTLY SO. This panel
+  // renders only inside the 'tokens' sub-step, and stepsFor() drops
+  // that step entirely off poultry. A token IS one bird placed, its
+  // window IS a broiler's seven weeks; there is nothing here to
+  // reword for a pond, which is why the lines carry markers rather
+  // than being turned into config lookups.
   return (
-    <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)] to-white p-4 sm:p-5">
+    <section className="overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[var(--color-brand-accent)] to-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-primary)] text-[var(--color-brand-on-primary)]">
           <ShieldCheck className="h-4 w-4" strokeWidth={2.2} />
         </span>
         <div className="min-w-0">
+          {/* poultry-copy: token copy, gated on usesTokens; see vertical-routes.test.ts */}
           <p className="text-sm font-bold text-[var(--color-brand-fg)]">
             How tokens work: one token, one bird, one tracked cycle
           </p>
+          {/* poultry-copy: token copy, gated on usesTokens; see vertical-routes.test.ts */}
           <p className="mt-1 text-[0.8125rem] leading-relaxed text-[var(--color-brand-muted)]">
             Tokens are how you buy access to flock tracking. Each placed bird debits one token from the matching{' '}
             <strong className="text-[var(--color-brand-fg)]">token type × tier</strong> bucket, and that single debit keeps the cycle live for the full production window, with no daily fees, no recurring charges per record.
@@ -826,8 +837,10 @@ function TokenRulesNote() {
 
           <ul className="mt-3 grid gap-2 sm:grid-cols-3">
             <li className="rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-3 py-2">
+              {/* poultry-copy: the panel renders only in the tokens sub-step */}
               <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-[var(--color-brand-primary-deep)]">Broiler</p>
               <p className="mt-0.5 text-sm font-bold text-[var(--color-brand-fg)]">7 weeks per token</p>
+              {/* poultry-copy: the panel renders only in the tokens sub-step */}
               <p className="text-[0.6875rem] text-[var(--color-brand-muted)]">Full meat-bird cycle window.</p>
             </li>
             <li className="rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-3 py-2">
@@ -836,8 +849,10 @@ function TokenRulesNote() {
               <p className="text-[0.6875rem] text-[var(--color-brand-muted)]">Covers brood → onset of lay → peak.</p>
             </li>
             <li className="rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-3 py-2">
+              {/* poultry-copy: the panel renders only in the tokens sub-step */}
               <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-[var(--color-brand-primary-deep)]">Cockerel</p>
               <p className="mt-0.5 text-sm font-bold text-[var(--color-brand-fg)]">20 weeks per token</p>
+              {/* poultry-copy: the panel renders only in the tokens sub-step */}
               <p className="text-[0.6875rem] text-[var(--color-brand-muted)]">Cockerels sell from 12 to 20 weeks, so the window stays open to the last bird.</p>
             </li>
             <li className="rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-3 py-2">
@@ -848,13 +863,20 @@ function TokenRulesNote() {
           </ul>
 
           <ul className="mt-4 space-y-1.5 text-[0.78125rem] leading-relaxed text-[var(--color-brand-fg-soft)]">
+            {/* poultry-copy: inside TokenRulesNote, which stepsFor() drops off poultry.
+                Worth noting these two rules are NOT token rules: exclusivity and
+                auto-archive hold for every vertical, and a fish farmer currently
+                never reads them because they live in a panel only poultry sees.
+                Moving them out is a content change, not a vocabulary one. */}
             <li>
               <strong className="text-[var(--color-brand-fg)]">Pen exclusivity:</strong> a pen can only hold one active flock at a time, so new placements are blocked until the current cycle is archived.
             </li>
+            {/* poultry-copy: token copy, gated on usesTokens; see vertical-routes.test.ts */}
             <li>
               <strong className="text-[var(--color-brand-fg)]">Auto-archive on expiry:</strong> when the cycle window passes, the flock is archived automatically and its pen is freed for the next placement.
             </li>
             <li>
+              {/* poultry-copy: the panel renders only in the tokens sub-step */}
               <strong className="text-[var(--color-brand-fg)]">Auto-archive at zero birds:</strong> a flock that drops to zero birds (sold, culled, lost) is auto-archived the same day. The token has done its job.
             </li>
             <li>

@@ -17,6 +17,7 @@ import {
   type PenClimateDto, type PenClimateRelay, type PenClimateStation, type PenClimateZone,
 } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { useVertical } from '@/lib/vertical';
 
 /**
  * Pen Climate — the live environmental dashboard for a pen's PENKEEP
@@ -156,6 +157,7 @@ function Live({
   stations: PenClimateStation[];
   penName?: string;
 }) {
+  const { unit, stock, cycle } = useVertical();
   const { subscription, flockAgeDays } = data;
 
   // Station picker — hidden on single-station pens so the layout is
@@ -221,7 +223,7 @@ function Live({
           <section>
             <SectionHeader
               eyebrow="Heater zones"
-              title={multiStation ? `${active.stationLabel ?? 'This station'} · temperature` : 'Pen temperature'}
+              title={multiStation ? `${active.stationLabel ?? 'This station'} · temperature` : `${unit} temperature`}
               description="Each zone has its own heater. Status reads against the min / max thresholds set on the device."
             />
             <div className="mt-3 grid gap-3 sm:gap-4 md:grid-cols-3">
@@ -327,12 +329,12 @@ function Live({
             )}
           </InfoCard>
 
-          <InfoCard icon={Layers} label="Flock age">
+          <InfoCard icon={Layers} label={`${cycle ?? 'Cycle'} age`}>
             <p className="text-[0.8125rem] font-semibold text-[var(--color-brand-fg)]">
               {flockAgeDays != null ? `${flockAgeDays} day${flockAgeDays === 1 ? '' : 's'}` : '—'}
             </p>
             <p className="mt-0.5 text-[0.71875rem] text-[var(--color-brand-muted)]">
-              Actual bird age today
+              Actual {stock} age today
             </p>
           </InfoCard>
 
@@ -470,6 +472,7 @@ function PenOverviewStrip({
   penName?: string;
   stations: PenClimateStation[];
 }) {
+  const { unit } = useVertical();
   const withData = stations.filter((s): s is PenClimateStation & { current: NonNullable<PenClimateStation['current']> } => s.current !== null);
 
   // Worst-status wins so the badge screams when even one station is off.
@@ -488,10 +491,10 @@ function PenOverviewStrip({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-[0.65625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-primary-deep)]">
-            Pen climate
+            {unit} climate
           </p>
           <h1 className="mt-0.5 truncate text-[1rem] font-bold tracking-tight text-[var(--color-brand-fg)] sm:text-[1.125rem]">
-            {penName ?? 'This pen'}
+            {penName ?? `This ${unit.toLowerCase()}`}
             {total > 1 && (
               <span className="ml-2 rounded-full bg-[var(--color-brand-accent)] px-2 py-0.5 align-middle text-[0.65625rem] font-bold uppercase tracking-wider text-[var(--color-brand-primary-deep)]">
                 {total} stations
@@ -606,6 +609,7 @@ function DeviceStatusStrip({
   /** Set on multi-station pens to disambiguate which corner this is. */
   stationLabel?: string | null;
 }) {
+  const { unit } = useVertical();
   const offline = deviceStatus === 'offline';
 
   return (
@@ -619,7 +623,7 @@ function DeviceStatusStrip({
           <h1 className="mt-0.5 truncate text-[1rem] font-bold tracking-tight text-[var(--color-brand-fg)] sm:text-[1.125rem]">
             {stationLabel
               ? `${stationLabel} station`
-              : penName ? `${penName} climate` : 'Pen climate'}
+              : penName ? `${penName} climate` : `${unit} climate`}
           </h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <span className={cn(
@@ -725,7 +729,7 @@ function ZoneCard({
     )}>
       <div className="flex items-start justify-between gap-2">
         <p className={cn(
-          'inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-0.5 text-[0.65625rem] font-bold uppercase tracking-wider',
+          'inline-flex items-center gap-1 rounded-full bg-[var(--color-brand-surface-85)] px-2.5 py-0.5 text-[0.65625rem] font-bold uppercase tracking-wider',
           accentText,
         )}>
           {label}
@@ -749,7 +753,7 @@ function ZoneCard({
           <span>Min {zone.min}°</span>
           <span>Max {zone.max}°</span>
         </div>
-        <div className="relative mt-1.5 h-1.5 rounded-full bg-white/70">
+        <div className="relative mt-1.5 h-1.5 rounded-full bg-[var(--color-brand-surface-70)]">
           <div
             className={cn('absolute inset-y-0 left-0 rounded-full transition-all', fillColor)}
             style={{ width: `${pctOfRange}%` }}
@@ -762,7 +766,7 @@ function ZoneCard({
       </div>
 
       {/* Heater state */}
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-white/85 px-3 py-2">
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-[var(--color-brand-surface-85)] px-3 py-2">
         <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-[var(--color-brand-fg)]">
           <Flame className={cn('h-3.5 w-3.5', zone.heaterOn ? 'text-rose-600' : 'text-[var(--color-brand-muted)]')} />
           Heater
@@ -1002,6 +1006,9 @@ function InfoCard({
 /* ─────────────────────────── Empty / setup state ─────────────────────────── */
 
 function SetupEmptyState({ penId, penName }: { penId: string; penName?: string }) {
+  const { unit } = useVertical();
+  const unitWord = unit.toLowerCase();
+
   return (
     <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-6 sm:p-10">
       <div className="mx-auto max-w-[520px] text-center">
@@ -1024,8 +1031,8 @@ function SetupEmptyState({ penId, penName }: { penId: string; penName?: string }
           <SetupStep n={2} title="Connect to Wi-Fi">
             Tap <strong>Reset Wi-Fi</strong> on the device, join the <code>PENKEEP-Setup</code> hotspot from your phone, and pick your home network.
           </SetupStep>
-          <SetupStep n={3} title="Pair to this pen">
-            Open <strong>Settings → Devices</strong> on the app, scan the QR code on the back of the unit, and pick this pen.
+          <SetupStep n={3} title={`Pair to this ${unitWord}`}>
+            Open <strong>Settings → Devices</strong> on the app, scan the QR code on the back of the unit, and pick this {unitWord}.
           </SetupStep>
         </ol>
 

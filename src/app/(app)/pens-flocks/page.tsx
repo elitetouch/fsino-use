@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Warehouse, Bird } from 'lucide-react';
+import { Plus, Warehouse } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/app/page-header';
 import { FlockCard } from '@/components/app/flock-card';
+import { useStockIcon } from '@/components/app/stock-icon';
+import { useVertical } from '@/lib/vertical';
 import { endpoints, type PenDto, type FlockDto } from '@/lib/api';
 import { Gate } from '@/lib/access';
 import { useCurrentFarmId } from '@/lib/farm-context';
@@ -23,6 +25,12 @@ type Tab = 'pens' | 'flocks';
  * their respective detail pages.
  */
 export default function PensFlocksPage() {
+  const { unit, unitPlural, cycle, cyclePlural } = useVertical();
+  const StockGlyph = useStockIcon();
+  const unitWord = unit.toLowerCase();
+  const unitsWord = unitPlural.toLowerCase();
+  const cycleWord = (cycle ?? 'cycle').toLowerCase();
+  const cyclesWord = (cyclePlural ?? 'cycles').toLowerCase();
   const farmId = useCurrentFarmId();
   const [tab, setTab] = useState<Tab>('pens');
 
@@ -45,15 +53,15 @@ export default function PensFlocksPage() {
     <div className="space-y-5">
       <PageHeader
         eyebrow="Account"
-        title="Pens and flocks"
-        description="The physical pens you run and the cycles of birds inside them."
+        title={`${unitPlural} and ${cyclesWord}`}
+        description={`The ${unitsWord} you run and the ${cyclesWord} inside them.`}
         actions={
           <div className="flex items-center gap-2">
             <Gate perm="pens.create">
               <Button asChild variant="outline" size="sm" className="h-10">
                 <Link href="/setup/pens">
                   <Plus className="h-3.5 w-3.5" />
-                  New pen
+                  New {unitWord}
                 </Link>
               </Button>
             </Gate>
@@ -61,7 +69,7 @@ export default function PensFlocksPage() {
               <Button asChild size="sm" className="h-10">
                 <Link href="/setup/flocks">
                   <Plus className="h-3.5 w-3.5" />
-                  Place flock
+                  New {cycleWord}
                 </Link>
               </Button>
             </Gate>
@@ -75,14 +83,14 @@ export default function PensFlocksPage() {
           active={tab === 'pens'}
           onClick={() => setTab('pens')}
           icon={Warehouse}
-          label="Pens"
+          label={unitPlural}
           count={penCount}
         />
         <TabButton
           active={tab === 'flocks'}
           onClick={() => setTab('flocks')}
-          icon={Bird}
-          label="Flocks"
+          icon={StockGlyph}
+          label={cyclePlural ?? 'Cycles'}
           count={flockCount}
         />
       </div>
@@ -129,6 +137,9 @@ function TabButton({
 }
 
 function PensView({ pens, loading }: { pens: PenDto[]; loading: boolean }) {
+  const { unit, unitPlural, unitDescription, stockPlural } = useVertical();
+  const unitWord = unit.toLowerCase();
+  const unitsWord = unitPlural.toLowerCase();
   if (loading) {
     return (
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -142,10 +153,10 @@ function PensView({ pens, loading }: { pens: PenDto[]; loading: boolean }) {
     return (
       <Empty
         icon={Warehouse}
-        title="No pens yet"
-        body="A pen is a house, cage or section where a flock lives."
+        title={`No ${unitsWord} yet`}
+        body={unitDescription}
         ctaHref="/setup/pens"
-        ctaLabel="Add a pen"
+        ctaLabel={`Add a ${unitWord}`}
         ctaPerm="pens.create"
       />
     );
@@ -181,7 +192,7 @@ function PensView({ pens, loading }: { pens: PenDto[]; loading: boolean }) {
                 <strong className="text-[var(--color-brand-fg)]">
                   {pen.occupancy.activeFlock.name ?? pen.occupancy.activeFlock.productionType}
                 </strong>
-                {' · '}{pen.occupancy.activeFlock.currentBirds.toLocaleString()} birds
+                {' · '}{pen.occupancy.activeFlock.currentBirds.toLocaleString()} {stockPlural}
               </p>
             )}
             <p className="mt-3 text-[0.71875rem] font-semibold text-[var(--color-brand-primary-deep)] transition-transform group-hover:translate-x-0.5">
@@ -195,6 +206,11 @@ function PensView({ pens, loading }: { pens: PenDto[]; loading: boolean }) {
 }
 
 function FlocksView({ flocks, loading }: { flocks: FlockDto[]; loading: boolean }) {
+  const { unit, cycle, cyclePlural } = useVertical();
+  const StockGlyph = useStockIcon();
+  const unitWord = unit.toLowerCase();
+  const cycleWord = (cycle ?? 'cycle').toLowerCase();
+  const cyclesWord = (cyclePlural ?? 'cycles').toLowerCase();
   if (loading) {
     return (
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -207,11 +223,11 @@ function FlocksView({ flocks, loading }: { flocks: FlockDto[]; loading: boolean 
   if (flocks.length === 0) {
     return (
       <Empty
-        icon={Bird}
-        title="No active flocks"
-        body="Place a flock in a pen to start a new cycle."
+        icon={StockGlyph}
+        title={`No active ${cyclesWord}`}
+        body={`Start a ${cycleWord} in a ${unitWord} to begin tracking it.`}
         ctaHref="/setup/flocks"
-        ctaLabel="Place a flock"
+        ctaLabel={`Start a ${cycleWord}`}
         ctaPerm="flocks.create"
       />
     );

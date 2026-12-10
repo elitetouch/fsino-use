@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { OpenInApp } from '@/components/app/open-in-app';
-import { FieldError, Input, Label } from '@/components/ui/input';
+import { FieldError, Input, Label, PasswordInput } from '@/components/ui/input';
 import { Logo } from '@/components/brand/logo';
 import {
   apiErrorMessage, endpoints, normalisePhone,
@@ -381,9 +381,8 @@ function RegisterPanel({ data, token }: { data: InvitePreviewDto; token: string 
         </div>
         <div>
           <Label htmlFor="password">Choose a password *</Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             placeholder="At least 8 characters"
             value={password}
@@ -393,9 +392,8 @@ function RegisterPanel({ data, token }: { data: InvitePreviewDto; token: string 
         </div>
         <div>
           <Label htmlFor="confirm">Confirm password *</Label>
-          <Input
+          <PasswordInput
             id="confirm"
-            type="password"
             autoComplete="new-password"
             placeholder="Repeat the password"
             value={confirm}

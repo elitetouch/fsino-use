@@ -283,6 +283,7 @@ export default function SetupFarmPage() {
             <ProduceChip
               icon={Beef}
               label="Meat"
+              // poultry-copy: the whole block is gated on vertical === 'poultry'
               hint="Broilers"
               checked={meat}
               onChange={(v) => form.setValue('produces_meat', v, { shouldValidate: true })}

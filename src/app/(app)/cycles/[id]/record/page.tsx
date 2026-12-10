@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Loader2, Lock } from 'lucide-react';
 import { endpoints, type DailyRecordDto, type DailyRecordGuidance, type MyPreferencesDto } from '@/lib/api';
 import { useMyPreferences } from '@/lib/use-preferences';
+import { useVertical } from '@/lib/vertical';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { withSafeSections } from '@/lib/safe-guidance';
 import { useOnline } from '@/lib/offline';
@@ -178,6 +179,8 @@ export default function RecordWizardPage({ params }: { params: Promise<{ id: str
    * restored from the persisted offline cache, written by an older
    * build, and one put in the cache by the background warmer.
    */
+  const { stockDrinksWater } = useVertical();
+
   const safeGuidance = useMemo(
     () => (guidance.data ? withSafeSections(guidance.data) : undefined),
     [guidance.data],
@@ -185,8 +188,8 @@ export default function RecordWizardPage({ params }: { params: Promise<{ id: str
 
   const stepList = useMemo(() => {
     if (!safeGuidance || !prefs.data) return null;
-    return buildStepList(safeGuidance, prefs.data.preferences);
-  }, [safeGuidance, prefs.data]);
+    return buildStepList(safeGuidance, prefs.data.preferences, stockDrinksWater);
+  }, [safeGuidance, prefs.data, stockDrinksWater]);
 
   const totalSteps = (stepList?.length ?? 0) + 1; // +1 for date picker
 
@@ -490,6 +493,7 @@ interface WizardStep {
 function buildStepList(
   guidance: DailyRecordGuidance,
   prefs: MyPreferencesDto,
+  stockDrinksWater: boolean,
 ): WizardStep[] {
   // `?? {}` because this is reached with whatever the cache held.
   //
@@ -508,7 +512,14 @@ function buildStepList(
   const steps: WizardStep[] = [];
 
   if (eff.feed?.include)        steps.push({ kind: 'feed',        label: 'Feed consumption' });
-  if (eff.water?.include)       steps.push({ kind: 'water',       label: 'Water consumption' });
+  // THE VERTICAL DECIDES WHETHER THIS QUESTION EXISTS, not the
+  // preference. An aquaculture farm created before this flag landed
+  // can already have water switched on in its settings, so reading
+  // the preference alone would keep asking a pond how much water it
+  // was given today.
+  if (eff.water?.include && stockDrinksWater) {
+    steps.push({ kind: 'water', label: 'Water consumption' });
+  }
   if (eff.vaccination?.include) steps.push({ kind: 'vaccination', label: 'Vaccination' });
   if (eff.treatment?.include)   steps.push({ kind: 'treatment',   label: 'Treatment' });
 

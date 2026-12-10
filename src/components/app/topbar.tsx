@@ -91,7 +91,7 @@ export function Topbar({
   const lowBalance = !balances.isLoading && totalTokens < 50;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--color-brand-border)] bg-white/85 backdrop-blur-lg">
+    <header className="sticky top-0 z-30 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-surface-85)] backdrop-blur-lg">
       <div className="flex h-[60px] items-center justify-between gap-3 px-4 sm:px-5 lg:px-6">
         {/* Left: mobile hamburger + (mobile-only) logo, OR (desktop) title */}
         <div className="flex min-w-0 flex-1 items-center gap-2.5">

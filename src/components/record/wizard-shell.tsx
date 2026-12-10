@@ -143,7 +143,7 @@ export function StepShell({
             <span className="shrink-0">{sectionIcon}</span>
             <p className="truncate text-[0.8125rem] font-bold tracking-tight">{sectionLabel}</p>
             {editing && (
-              <span className="shrink-0 rounded-full bg-white/70 px-1.5 py-0.5 text-[0.59375rem] font-bold uppercase tracking-wider text-[var(--color-brand-primary-deep)]">
+              <span className="shrink-0 rounded-full bg-[var(--color-brand-surface-70)] px-1.5 py-0.5 text-[0.59375rem] font-bold uppercase tracking-wider text-[var(--color-brand-primary-deep)]">
                 Editing
               </span>
             )}

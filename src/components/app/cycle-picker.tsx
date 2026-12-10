@@ -3,10 +3,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Check, Bird } from 'lucide-react';
-import { productionTypeLabel } from '@/lib/api';
 import type { FlockDto, PenDto } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { productionLabelFor, useVertical } from '@/lib/vertical';
 
 /**
  * Cycle picker — the dark-green dropdown that anchors every cycle-aware
@@ -26,6 +26,9 @@ export function CyclePicker({
   pens: PenDto[];
   currentCycleId?: string;
 }) {
+  const { vertical, stockPlural, cycle: cycleNoun } = useVertical();
+  const cycleWord = (cycleNoun ?? 'cycle').toLowerCase();
+  const stockPluralWord = stockPlural.toLowerCase();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -132,7 +135,7 @@ export function CyclePicker({
               <div className="px-3 py-6 text-center text-[0.75rem] text-[var(--color-brand-muted)]">
                 No cycles yet,{' '}
                 <Link href="/setup/flocks" className="font-semibold text-[var(--color-brand-primary)] hover:underline">
-                  place a flock
+                  start a {cycleWord}
                 </Link>
               </div>
             ) : (
@@ -163,7 +166,9 @@ export function CyclePicker({
                               Cycle {cycleOrdinal(c, items, i)} · {c.breed}
                             </p>
                             <p className="truncate text-[0.6875rem] text-[var(--color-brand-muted)]">
-                              {labelForProduction(c.productionType)} · {c.placedBirds.toLocaleString()} birds · placed {fmtDate(c.startDate)}
+                              {productionLabelFor(vertical, c.productionType)
+                                ? `${productionLabelFor(vertical, c.productionType)} · `
+                                : ''}{c.placedBirds.toLocaleString()} {stockPluralWord} · placed {fmtDate(c.startDate)}
                             </p>
                           </div>
                           {active && (
@@ -201,6 +206,3 @@ function cycleOrdinal(c: FlockDto, items: FlockDto[], i: number): number {
   return i + 1;
 }
 
-function labelForProduction(t: FlockDto['productionType']): string {
-  return productionTypeLabel(t);
-}

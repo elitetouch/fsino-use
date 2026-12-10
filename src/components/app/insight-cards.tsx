@@ -16,6 +16,7 @@ import type {
   PeerComparisonDto,
 } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { capitaliseNoun, useVertical } from '@/lib/vertical';
 
 /* ─────────────────── Harvest forecast (broilers only) ───────────────── */
 
@@ -114,6 +115,12 @@ function ForecastStat({ label, value }: { label: string; value: string }) {
 /* ──────────────────────── Peer benchmarking ─────────────────────────── */
 
 export function PeerBenchmarkCard({ data }: { data?: PeerBenchmarkCardDto | null }) {
+  // Peers here are the farm's OWN archived cycles (PeerCycleService
+  // filters on farm_id), so a fish farm is measured against its own
+  // past batches and the comparison is sound. Only the words were
+  // poultry's.
+  const { stock } = useVertical();
+  const stockWord = stock.toLowerCase();
   if (!data || !data.summary || data.summary.sampleSize === 0) return null;
   const s = data.summary;
 
@@ -134,7 +141,7 @@ export function PeerBenchmarkCard({ data }: { data?: PeerBenchmarkCardDto | null
       </div>
 
       <p className="mt-2 text-[0.78125rem] leading-snug text-[var(--color-brand-fg-soft)]">
-        Comparing at bird age <strong className="font-bold text-[var(--color-brand-fg)]">day {s.birdAge}</strong> against the median of your last {s.sampleSize} completed cycle{s.sampleSize === 1 ? '' : 's'} of the same breed on this farm.
+        Comparing at {stockWord} age <strong className="font-bold text-[var(--color-brand-fg)]">day {s.birdAge}</strong> against the median of your last {s.sampleSize} completed cycle{s.sampleSize === 1 ? '' : 's'} of the same breed on this farm.
       </p>
 
       <div className="mt-3 space-y-2">
@@ -147,7 +154,7 @@ export function PeerBenchmarkCard({ data }: { data?: PeerBenchmarkCardDto | null
           peerCount={s.peerMedian?.fcrPeers}
         />
         <ComparisonRow
-          label="Bird weight"
+          label={`${capitaliseNoun(stock)} weight`}
           current={s.current?.avgWeightG != null ? s.current.avgWeightG / 1000 : null}
           median={s.peerMedian?.avgWeightG != null ? s.peerMedian.avgWeightG / 1000 : null}
           comparison={s.comparisons?.weight}
@@ -232,6 +239,7 @@ function ComparisonRow({
  * invent a number when the projector said it couldn't compute one.
  */
 export function CostProjectionCard({ data }: { data?: CostProjectionCardDto | null }) {
+  const { stock } = useVertical();
   if (!data || !data.summary) return null;
   const s = data.summary;
 
@@ -279,11 +287,11 @@ export function CostProjectionCard({ data }: { data?: CostProjectionCardDto | nu
             value={s.burnPerDay !== null ? `${s.primaryCurrency} ${formatMoney(s.burnPerDay)}` : '—'}
           />
           <CostStat
-            label="Per bird now"
+            label={`Per ${stock} now`}
             value={s.currentPerBird !== null ? `${s.primaryCurrency} ${formatMoney(s.currentPerBird)}` : '—'}
           />
           <CostStat
-            label="Per bird end"
+            label={`Per ${stock} end`}
             value={s.projectedPerBird !== null ? `${s.primaryCurrency} ${formatMoney(s.projectedPerBird)}` : '—'}
           />
         </div>

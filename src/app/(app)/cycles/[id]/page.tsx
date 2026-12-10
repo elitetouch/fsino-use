@@ -28,6 +28,7 @@ import { writeLastCycle } from '@/lib/last-cycle';
 import { fmtDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { flocksKey } from '@/lib/query-keys';
+import { capitaliseNoun, useVertical } from '@/lib/vertical';
 
 type Tab = 'results' | 'climate' | 'finance';
 
@@ -45,6 +46,9 @@ type Tab = 'results' | 'climate' | 'finance';
  */
 export default function CycleDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const { unit: unitNoun, cycle: cycleNoun } = useVertical();
+  const unitWord = unitNoun.toLowerCase();
+  const cycleWord = (cycleNoun ?? 'cycle').toLowerCase();
   const farmId = useCurrentFarmId();
   const router = useRouter();
   // ?tab=climate|results|finance lets the dashboard link straight to
@@ -166,7 +170,10 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
         pen ? (
           <PenClimateWithHistory penId={pen.id} penName={pen.name} flockId={cycle.id} />
         ) : (
-          <PlaceholderTab title="Pen climate" body="This cycle isn't attached to a pen yet." />
+          <PlaceholderTab
+            title={`${capitaliseNoun(unitWord)} climate`}
+            body={`This ${cycleWord} isn't attached to a ${unitWord} yet.`}
+          />
         )
       ) : tab === 'finance' ? (
         <CycleFinanceTab flockId={cycle.id} />
@@ -191,7 +198,7 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
       {cycle && !cycle.archivedAt && cycle.writeWindow?.state !== 'locked' && (
         <Gate perm="flocks.records.create">
           <div
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-brand-border)] bg-white/95 px-4 py-3 backdrop-blur-lg sm:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface-85)] px-4 py-3 backdrop-blur-lg sm:hidden"
             style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
           >
             <Button asChild size="block" className="h-12">
@@ -424,6 +431,7 @@ function CloseOutSheet({
   onClose: () => void;
   onSubmit: (opts: ArchiveFlockOpts) => void;
 }) {
+  const { stock, unit } = useVertical();
   const [finalBirds, setFinalBirds] = useState<string>(String(cycle.currentBirds ?? cycle.placedBirds ?? ''));
   const [avgWeight, setAvgWeight] = useState<string>('');
   const [reason, setReason] = useState<FlockCloseOutReason>('disease_outbreak');
@@ -492,7 +500,7 @@ function CloseOutSheet({
           {isComplete ? (
             <>
               <div>
-                <Label htmlFor="finalBirds">Final bird count (sold or in pen at close)</Label>
+                <Label htmlFor="finalBirds">Final {stock} count (sold or in the {unit.toLowerCase()} at close)</Label>
                 <Input
                   id="finalBirds"
                   inputMode="numeric"
@@ -502,7 +510,7 @@ function CloseOutSheet({
                 />
               </div>
               <div>
-                <Label htmlFor="avgWeight">Final average bird weight (grams, optional)</Label>
+                <Label htmlFor="avgWeight">Final average {stock} weight (grams, optional)</Label>
                 <Input
                   id="avgWeight"
                   inputMode="numeric"

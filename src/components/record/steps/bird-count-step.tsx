@@ -1,6 +1,6 @@
 'use client';
 
-import { useVertical } from '@/lib/vertical';
+import { capitaliseNoun, useVertical } from '@/lib/vertical';
 import { useStockIcon } from '@/components/app/stock-icon';
 import { useMemo, useState } from 'react';
 import { Bird, Loader2, Pencil } from 'lucide-react';
@@ -138,7 +138,7 @@ function BirdCountPickerView({
       continueLabel="Pick an entry above"
     >
       <EntryPicker
-        eventLabel="bird-count entry"
+        eventLabel={`${stock}-count entry`}
         entries={existingList}
         summary={(r) => {
           const p = (r.payload ?? {}) as Record<string, unknown>;
@@ -215,6 +215,8 @@ function BirdCountForm({
 
   const livingBirds = guidance.flock.current_birds;
   const { stock, stockPlural, unit } = useVertical();
+  const stockPluralWord = stockPlural.toLowerCase();
+  const stockWordForm = stock.toLowerCase();
   const enabledFields = useMemo(
     () => fieldsFor(stockPlural).filter((f) => prefs.effectiveDailyRecord.bird_count?.[f.prefKey]),
     [prefs.effectiveDailyRecord.bird_count, stockPlural],
@@ -320,7 +322,7 @@ function BirdCountForm({
           {!editing && (
             <div>
               <p className="mb-1.5 text-[0.78125rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
-                Any dead, culled, sold or lost birds today?
+                Any dead, culled, sold or lost {stockPluralWord} today?
               </p>
               <YesNoPills value={answer} onChange={setAnswer} primary="no" />
             </div>
@@ -386,7 +388,7 @@ function BirdCountForm({
               >
                 <div className="flex items-center justify-between">
                   <p className="text-[0.75rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
-                    Total bird count
+                    Total {stockWordForm} count
                   </p>
                   <p className={cn(
                     'text-[0.9375rem] font-extrabold tracking-tight',
@@ -411,20 +413,21 @@ function BirdCountForm({
       <LearnMoreDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        title="Bird count"
+        title={`${cap(stock)} count`}
       >
         <LearnMoreHeading>Keeping record of the {stock} count</LearnMoreHeading>
         <p>
-          Enter the number of birds you have sold, that have died, were culled
-          or got lost. This way you can keep track of the number of birds left
-          in your pen. You&rsquo;ll find an overview of the bird count as well as
-          the mortality rate in the dashboard.
+          Enter the number of {stockPlural} you have sold, that have died, were
+          culled or got lost. This way you can keep track of the number of{' '}
+          {stockPlural} left in your {unit.toLowerCase()}. You&rsquo;ll find an
+          overview of the {stock} count as well as the mortality rate in the
+          dashboard.
         </p>
         <LearnMoreHeading>{cap(stockPlural)} sold</LearnMoreHeading>
         <p>Enter how many {stockPlural} were sold.</p>
         <LearnMoreHeading>{cap(stockPlural)} dead or culled</LearnMoreHeading>
         <p>
-          Enter how many birds have died. This way you can keep a clear record
+          Enter how many {stockPlural} have died. This way you can keep a clear record
           of what caused the mortality and prevent further cases. If you like,
           you can set your{' '}
           <strong>Daily record preferences</strong> so that you can also
@@ -458,6 +461,7 @@ function SoldAmountField({
   onChange: (v: string) => void;
   birds: number;
 }) {
+  const { stock } = useVertical();
   const amount = parseFloat(value || '0') || 0;
   const perBird = birds > 0 && amount > 0 ? amount / birds : null;
 
@@ -490,7 +494,7 @@ function SoldAmountField({
       <p className="mt-1 text-[0.6875rem] leading-snug text-[var(--color-brand-muted)]">
         {perBird !== null ? (
           <>
-            About <strong>₦{perBird.toLocaleString(undefined, { maximumFractionDigits: 0 })}</strong> per bird.
+            About <strong>₦{perBird.toLocaleString(undefined, { maximumFractionDigits: 0 })}</strong> per {stock.toLowerCase()}.
           </>
         ) : (
           'Leave blank if you don’t know yet. Your cycle profit will show as incomplete until you add it.'
@@ -508,6 +512,7 @@ function CountField({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const { stockPlural } = useVertical();
   return (
     <div>
       <div className="mb-1 flex items-center justify-between">
@@ -529,7 +534,7 @@ function CountField({
           className="min-w-0 flex-1 bg-transparent text-[0.9375rem] font-bold tracking-tight text-[var(--color-brand-fg)] outline-none placeholder:font-normal placeholder:text-[var(--color-brand-muted-soft)]"
         />
         <span className="shrink-0 text-[0.78125rem] font-semibold text-[var(--color-brand-muted)]">
-          birds
+          {stockPlural.toLowerCase()}
         </span>
       </div>
     </div>
@@ -567,6 +572,7 @@ function BirdCountEditView({
   onSaved: () => void;
 }) {
   const { stock, stockPlural } = useVertical();
+  const stockWord = stock.toLowerCase();
   const StockGlyph = useStockIcon();
   const perms = usePermissions();
   const qc = useQueryClient();
@@ -730,8 +736,8 @@ function BirdCountEditView({
           <div className="space-y-2">
             {overCap && (
               <BeigeAlert title={`Not enough ${stockPlural}`}>
-                Your edited counts would take the running flock below zero.
-                Reduce one of the numbers before saving.
+                Your edited counts would take the running {stockWord} count
+                below zero. Reduce one of the numbers before saving.
               </BeigeAlert>
             )}
             <div className="flex flex-wrap gap-2">
@@ -756,7 +762,7 @@ function BirdCountEditView({
               </Button>
             </div>
             <p className="text-[0.6875rem] leading-relaxed text-[var(--color-brand-muted)]">
-              Your edit is logged in the audit trail (who + when + which fields), and the running flock count is reconciled from the new total. This action is only available to owners and managers.
+              Your edit is logged in the audit trail (who + when + which fields), and the running {stockWord} count is reconciled from the new total. This action is only available to owners and managers.
             </p>
           </div>
         ) : (
@@ -772,11 +778,12 @@ function BirdCountEditView({
         )
       ) : (
         <BeigeAlert title="Counts can't be edited">
-          Bird-count totals are frozen once saved, because editing them would
-          let the running flock count drift. If today&rsquo;s figures are
-          wrong, tap Cancel and log a <strong>fresh bird-count entry</strong>{' '}
-          on this same date. Multiple rows on one day are allowed. Owners
-          and managers can also correct the entry directly.
+          {capitaliseNoun(stockWord)}-count totals are frozen once saved,
+          because editing them would let the running count drift. If
+          today&rsquo;s figures are wrong, tap Cancel and log a{' '}
+          <strong>fresh {stockWord}-count entry</strong> on this same date.
+          Multiple rows on one day are allowed. Owners and managers can also
+          correct the entry directly.
         </BeigeAlert>
       )}
     </div>
@@ -831,6 +838,7 @@ function Stat({
 function AmountInput({
   label, value, onChange, birds,
 }: { label: string; value: string; onChange: (v: string) => void; birds: number }) {
+  const { stock } = useVertical();
   const amount = parseFloat(value || '') || 0;
   const perBird = birds > 0 && amount > 0 ? amount / birds : null;
 
@@ -852,7 +860,7 @@ function AmountInput({
       </div>
       {perBird !== null && (
         <p className="mt-1 text-right text-[0.6875rem] text-[var(--color-brand-muted)]">
-          ≈ ₦{perBird.toLocaleString(undefined, { maximumFractionDigits: 0 })} per bird
+          ≈ ₦{perBird.toLocaleString(undefined, { maximumFractionDigits: 0 })} per {stock.toLowerCase()}
         </p>
       )}
     </div>

@@ -12,6 +12,7 @@ import {
 } from '@/components/record/wizard-shell';
 import { Dropdown, FieldStack } from '@/components/record/inputs';
 import { EntryPicker, useEntryChoice } from '@/components/record/entry-picker';
+import { useVertical } from '@/lib/vertical';
 
 /**
  * Step 2 — Water consumption.
@@ -150,6 +151,9 @@ function WaterForm({
   onContinue: () => void;
   onSkip: () => void;
 }) {
+  const { stockPlural, unit } = useVertical();
+  const stockWords = stockPlural.toLowerCase();
+  const unitWord = unit.toLowerCase();
   const twiceADay = !!prefs.dailyRecord.water?.twice_a_day;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const createRecord = useCreateDailyRecord(flockId);
@@ -279,13 +283,13 @@ function WaterForm({
       >
         <LearnMoreHeading>Keeping record of water</LearnMoreHeading>
         <p>
-          Enter the water you give to the birds in this pen every day. In the
+          Enter the water you give to the {stockWords} in this {unitWord} every day. In the
           dashboard you&rsquo;ll find an overview of the amount of water you have
           given.
         </p>
         <LearnMoreHeading>Water amount</LearnMoreHeading>
         <p>
-          Enter the amount of water you give to the birds in this pen. If you
+          Enter the amount of water you give to the {stockWords} in this {unitWord}. If you
           don&rsquo;t want to record water, you can turn it off in the{' '}
           <strong>Daily record preferences</strong>.
         </p>

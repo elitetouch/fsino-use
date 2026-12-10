@@ -4,15 +4,17 @@ import { use, useMemo } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import {
-  ArrowLeft, Warehouse, Bird, ChevronRight, Plus, Check, Lock, History,
+  ArrowLeft, Warehouse, ChevronRight, Plus, Check, Lock, History,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/app/page-header';
-import { endpoints, productionTypeLabel, type FlockDto, type PenDto } from '@/lib/api';
+import { endpoints, type FlockDto, type PenDto } from '@/lib/api';
 import { Gate } from '@/lib/access';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { fmtDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { productionLabelFor, useVertical } from '@/lib/vertical';
+import { useStockIcon } from '@/components/app/stock-icon';
 
 /**
  * Pen detail — shows the pen's metadata + its full cycle history.
@@ -30,6 +32,9 @@ import { cn } from '@/lib/utils';
 export default function PenDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const farmId = useCurrentFarmId();
+  const { unit, unitPlural, cycle: cycleNoun } = useVertical();
+  const unitsWord = unitPlural.toLowerCase();
+  const cycleWord = (cycleNoun ?? 'cycle').toLowerCase();
 
   const pens = useQuery({
     queryKey: ['pens', farmId],
@@ -60,8 +65,8 @@ export default function PenDetailPage({ params }: { params: Promise<{ id: string
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Pens"
-        title={pen ? pen.name : 'Pen'}
+        eyebrow={unitPlural}
+        title={pen ? pen.name : unit}
         description={
           pen
             ? `${pen.penType ? pen.penType.replace(/_/g, ' ') : 'No type'}${pen.capacity ? ` · capacity ${pen.capacity.toLocaleString()}` : ''}`
@@ -72,7 +77,7 @@ export default function PenDetailPage({ params }: { params: Promise<{ id: string
             <Button asChild variant="outline" size="sm" className="h-9">
               <Link href="/pens">
                 <ArrowLeft className="h-3.5 w-3.5" />
-                All pens
+                All {unitsWord}
               </Link>
             </Button>
             {!active && pen && (
@@ -80,7 +85,7 @@ export default function PenDetailPage({ params }: { params: Promise<{ id: string
                 <Button asChild size="sm" className="h-9">
                   <Link href="/setup/flocks">
                     <Plus className="h-3.5 w-3.5" />
-                    Place flock
+                    New {cycleWord}
                   </Link>
                 </Button>
               </Gate>
@@ -146,6 +151,7 @@ export default function PenDetailPage({ params }: { params: Promise<{ id: string
 }
 
 function PenStatusCard({ pen, active }: { pen: PenDto; active?: FlockDto }) {
+  const { unit, stockPlural, cycle } = useVertical();
   const occupied = !!active;
   return (
     <article className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
@@ -170,13 +176,13 @@ function PenStatusCard({ pen, active }: { pen: PenDto; active?: FlockDto }) {
         <p className="mt-4 text-[0.8125rem] text-[var(--color-brand-muted)]">
           Currently housing{' '}
           <strong className="text-[var(--color-brand-fg)]">
-            {active.breed} · {active.placedBirds.toLocaleString()} birds
+            {active.breed} · {active.placedBirds.toLocaleString()} {stockPlural}
           </strong>
           {', '}day {active.ageDays ?? 0} of cycle.
         </p>
       ) : (
         <p className="mt-4 text-[0.8125rem] text-[var(--color-brand-muted)]">
-          This pen is free. Place a flock to start a new cycle here.
+          This {unit.toLowerCase()} is free. Start a {(cycle ?? 'cycle').toLowerCase()} to begin tracking it here.
         </p>
       )}
     </article>
@@ -194,6 +200,9 @@ function CycleRow({
   divider?: boolean;
   completed?: boolean;
 }) {
+  const { vertical, stockPlural } = useVertical();
+  const StockGlyph = useStockIcon();
+  const productionLabel = productionLabelFor(vertical, cycle.productionType);
   const completedDate = cycle.archivedAt ?? cycle.validUntil;
   const birds = cycle.currentBirds ?? cycle.placedBirds;
 
@@ -213,7 +222,7 @@ function CycleRow({
           ? 'bg-[var(--color-brand-surface-soft)] text-[var(--color-brand-muted)]'
           : 'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]',
       )}>
-        <Bird className="h-4 w-4" strokeWidth={2.2} />
+        <StockGlyph className="h-4 w-4" strokeWidth={2.2} />
       </span>
 
       <div className="min-w-0 flex-1">
@@ -221,7 +230,7 @@ function CycleRow({
           Cycle {ordinal} · {cycle.breed}
         </p>
         <p className="truncate text-[0.71875rem] text-[var(--color-brand-muted)]">
-          {labelForProduction(cycle.productionType)} · {birds.toLocaleString()} birds
+          {productionLabel ? `${productionLabel} · ` : ''}{birds.toLocaleString()} {stockPlural}
         </p>
       </div>
 
@@ -248,6 +257,3 @@ function CycleRow({
   );
 }
 
-function labelForProduction(t: FlockDto['productionType']): string {
-  return productionTypeLabel(t);
-}

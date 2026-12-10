@@ -1,0 +1,153 @@
+import { describe, expect, it } from 'vitest';
+import {
+  VERTICALS,
+  isCycleOnlyPath,
+  isTokenOnlyPath,
+  type Vertical,
+} from './vertical';
+
+/**
+ * The gates that keep a vertical off screens it cannot read.
+ *
+ * WHY THIS EXISTS SEPARATELY from the route guard itself. The guard is
+ * a hook, so testing it needs a renderer, a router and a query client,
+ * and what actually went wrong twice was never the hook's wiring — it
+ * was the LIST. /diagnose sat under the cycles gate, which blocks only
+ * a vertical with no cycles, so aquaculture and greenhouse walked into
+ * a model trained on chickens. /wallet sat under the same gate, so
+ * three verticals reached a page that says a token buys one bird.
+ *
+ * Both bugs are visible in the predicates alone, with no React at all.
+ * So this file asserts the predicates against every vertical, which is
+ * also what makes the file exemptions in no-poultry-vocabulary.test.ts
+ * honest: those claim a screen is poultry-only, and this is the proof.
+ */
+
+const ALL = Object.keys(VERTICALS) as Vertical[];
+
+describe('cycle-only routes', () => {
+  it('blocks cold chain, which has no cycles', () => {
+    expect(VERTICALS.cold_chain.hasCycles).toBe(false);
+
+    for (const path of ['/home', '/cycles', '/reports', '/sales', '/flocks']) {
+      expect(isCycleOnlyPath(path), path).toBe(true);
+    }
+  });
+
+  it('covers nested paths, so /cycles also covers the record screen', () => {
+    expect(isCycleOnlyPath('/cycles/42/record')).toBe(true);
+    expect(isCycleOnlyPath('/settings/farm/daily-record')).toBe(true);
+  });
+
+  it('lets a cold room pair a device, which is the point of the vertical', () => {
+    expect(isCycleOnlyPath('/pens/7/pair-device')).toBe(false);
+  });
+
+  it('does not gate the disease check here', () => {
+    // It is gated on hasDiseaseCheck instead. Sitting in the cycles
+    // list, it blocked only cold chain.
+    expect(isCycleOnlyPath('/diagnose')).toBe(false);
+    expect(isCycleOnlyPath('/diagnose/history')).toBe(false);
+  });
+});
+
+describe('the disease check reaches only verticals with a trained model', () => {
+  it('is poultry alone today', () => {
+    const allowed = ALL.filter((v) => VERTICALS[v].hasDiseaseCheck);
+    expect(allowed).toEqual(['poultry']);
+  });
+
+  it.each(ALL.filter((v) => v !== 'poultry'))(
+    '%s cannot open it',
+    (vertical) => {
+      // The checker returns a poultry disease with a confidence score
+      // beside it whatever it is shown, and a farmer may dose on the
+      // strength of that. A vertical turns this on when a model has
+      // been trained on ITS species.
+      expect(VERTICALS[vertical].hasDiseaseCheck).toBe(false);
+    },
+  );
+});
+
+describe('token-only routes', () => {
+  it('names the wallet and the shop', () => {
+    expect(isTokenOnlyPath('/wallet')).toBe(true);
+    expect(isTokenOnlyPath('/shop')).toBe(true);
+    expect(isTokenOnlyPath('/shop/checkout')).toBe(true);
+  });
+
+  it('leaves the shared billing screen open to everybody', () => {
+    // /subscription is where a non-token farm is redirected, so gating
+    // it would be a loop as well as wrong.
+    expect(isTokenOnlyPath('/subscription')).toBe(false);
+  });
+
+  it('is poultry alone, so every other vertical is redirected', () => {
+    // This assertion carries a second load. Several screens have
+    // `poultry-copy:` markers whose stated reason is "gated on
+    // usesTokens": the "One token, one bird" panel on /subscription,
+    // the balance warnings in the setup wizard. Those markers are
+    // only true while poultry is the only vertical billed in tokens.
+    //
+    // When this fails, that copy needs WRITING, not relabelling. The
+    // published pricing charges aquaculture per pond per cycle and
+    // cold chain per room per month; flipping usesTokens for either
+    // would switch those panels on with sentences describing a
+    // per-bird debit, and swapping the nouns would state a price the
+    // customer is not being charged.
+    const billed = ALL.filter((v) => VERTICALS[v].usesTokens);
+    expect(billed).toEqual(['poultry']);
+  });
+
+  it.each(ALL.filter((v) => v !== 'poultry'))(
+    '%s never sees the token wallet',
+    (vertical) => {
+      expect(VERTICALS[vertical].usesTokens).toBe(false);
+    },
+  );
+
+  it('does not overlap the cycles gate', () => {
+    // If /wallet were in both lists the cycles gate would win and the
+    // token gate would look like it worked while doing nothing. That
+    // is exactly how the original bug hid.
+    for (const path of ['/wallet', '/shop']) {
+      expect(isCycleOnlyPath(path), path).toBe(false);
+    }
+  });
+});
+
+describe('every vertical is configured, not defaulted', () => {
+  it.each(ALL)('%s declares its own words', (vertical) => {
+    const config = VERTICALS[vertical];
+
+    expect(config.stock, 'stock').toBeTruthy();
+    expect(config.stockPlural, 'stockPlural').toBeTruthy();
+    expect(config.unit, 'unit').toBeTruthy();
+    expect(config.stockPurchaseLabel, 'stockPurchaseLabel').toBeTruthy();
+
+    if (vertical !== 'poultry') {
+      // The fall-through this whole effort is about: a vertical that
+      // silently borrows poultry's nouns reads as poultry on screen.
+      expect(config.stock).not.toBe('bird');
+      expect(config.cycle).not.toBe('Flock');
+      expect(config.stockIcon).not.toBe('bird');
+    }
+  });
+
+  it('gives a vertical with cycles a name for one, and one without none', () => {
+    for (const vertical of ALL) {
+      const { hasCycles, cycle, cyclePlural } = VERTICALS[vertical];
+
+      if (hasCycles) {
+        expect(cycle, vertical).toBeTruthy();
+        expect(cyclePlural, vertical).toBeTruthy();
+      } else {
+        // A screen reaching for the current cycle has to check
+        // hasCycles first, and null is what makes it fail loudly
+        // rather than render the word "Flock" on a cold room.
+        expect(cycle, vertical).toBeNull();
+        expect(cyclePlural, vertical).toBeNull();
+      }
+    }
+  });
+});

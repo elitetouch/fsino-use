@@ -1,6 +1,6 @@
 'use client';
 
-import { useVertical } from '@/lib/vertical';
+import { capitaliseNoun, useVertical } from '@/lib/vertical';
 import { useStockIcon } from '@/components/app/stock-icon';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -320,7 +320,7 @@ function PricedRow({ row }: { row: SaleRow }) {
 
 /** Log a brand-new sale against a cycle. */
 function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { stock } = useVertical();
+  const { stock, stockPlural } = useVertical();
   const qc = useQueryClient();
   const farmId = useCurrentFarmId();
   const [flockId, setFlockId] = useState('');
@@ -372,7 +372,7 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
           <div>
             <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Log a sale</p>
             <p className="text-[0.6875rem] text-[var(--color-brand-muted)]">
-              Records the birds leaving the cycle and the money they brought in.
+              Records the {stockPlural} leaving the cycle and the money they brought in.
             </p>
           </div>
           <button
@@ -396,13 +396,13 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
             >
               <option value="">Pick a cycle</option>
               {(flocks.data?.flocks ?? []).map((f) => (
-                <option key={f.id} value={f.id}>{f.name} · {f.currentBirds} birds</option>
+                <option key={f.id} value={f.id}>{f.name} · {f.currentBirds} {stockPlural}</option>
               ))}
             </select>
           </Field>
 
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Birds sold" htmlFor="birds">
+            <Field label={`${capitaliseNoun(stockPlural)} sold`} htmlFor="birds">
               <TextInput
                 id="birds"
                 value={birds}

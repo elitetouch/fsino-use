@@ -30,7 +30,7 @@ export default function CommunityPage() {
         description="A verified group chat for farmers using FS Innovation across Nigeria, Ghana and Cameroon."
       />
 
-      <section className="rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[#25D366]/10 to-white p-6 sm:p-8">
+      <section className="rounded-2xl border border-[var(--color-brand-border)] bg-gradient-to-br from-[#25D366]/10 to-[var(--color-brand-surface)] p-6 sm:p-8">
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
           <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-state-whatsapp)] text-white">
             <MessageCircle className="h-6 w-6" strokeWidth={2.2} />
@@ -38,7 +38,7 @@ export default function CommunityPage() {
 
           <div className="flex-1">
             <h2 className="text-[1.125rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
-              Join hundreds of African poultry farmers
+              Join hundreds of African farmers
             </h2>
             <p className="mt-1 text-[0.84375rem] leading-relaxed text-[var(--color-brand-fg-soft)]">
               Ask questions, share what worked, get faster answers than any
@@ -74,9 +74,9 @@ export default function CommunityPage() {
               House rules
             </p>
             <ul className="mt-2 space-y-1 text-[0.78125rem] leading-relaxed text-[var(--color-brand-fg-soft)]">
-              <li>• Poultry-related questions, tips and market chatter only.</li>
+              <li>• Farming questions, tips and market chatter only.</li>
               <li>• No political, religious or off-topic content.</li>
-              <li>• No selling of birds outside the announced buy-sell days.</li>
+              <li>• No selling outside the announced buy-sell days.</li>
               <li>• Be kind. Everyone here is trying to run a better farm.</li>
             </ul>
           </div>

@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { endpoints } from '@/lib/api';
+import { endpoints, productionTypeLabel, type ProductionType } from '@/lib/api';
 import { useCurrentFarmId } from '@/lib/farm-context';
 
 /**
@@ -90,6 +90,77 @@ export type VerticalConfig = {
    */
   hasDiseaseCheck: boolean;
   /**
+   * Does this vertical's stock lay eggs?
+   *
+   * DECLARED, NOT INFERRED, and that is the whole point. Egg
+   * collection, egg size and egg weight were first gated on
+   * usesTokens, because poultry is the only vertical billed in tokens
+   * and it was the flag closest to hand. That is the exact shape of
+   * the /diagnose bug: one capability standing in for another because
+   * the two happen to coincide today.
+   *
+   * usesTokens is about BILLING and it is actively expected to
+   * change: the per-cycle pricing work has aquaculture billed per
+   * pond per cycle and cold chain per room per month. The day one of
+   * them flips, every egg section in the app turns on for fish, and
+   * nobody would connect the two changes.
+   */
+  hasEggs: boolean;
+  /**
+   * Does this vertical ASK what the stock is being raised for?
+   *
+   * The fourth instance of the production_type landmine, and the
+   * first one visible as plain text on screen. The column holds only
+   * poultry values (broiler, cockerel, layer, dual_purpose) and the
+   * setup wizard hides the radio off poultry, so every non-poultry
+   * batch is stored as 'broiler' because something had to go in the
+   * column. Five screens then ran that stored default through
+   * productionTypeLabel() and printed it, so a catfish batch read
+   *
+   *     Cycle 1 · Catfish
+   *     Broiler · 500 fish
+   *
+   * on its own pond page.
+   *
+   * No vocabulary guard can catch this: "Broiler" is not a word in
+   * the source, it is a value coming back from the API. The only fix
+   * is to stop printing an answer to a question the farm was never
+   * asked. False here means the label is omitted, not translated:
+   * there is no fish equivalent of "broiler" to translate it into,
+   * and inventing one would be worse than the leak.
+   */
+  hasProductionType: boolean;
+  /**
+   * Does the stock DRINK water you measure out and record?
+   *
+   * Found by a farmer reading the screen, not by the guard, and it
+   * is the clearest case yet of why vocabulary and husbandry are
+   * different problems. The water step was relabelled from config
+   * and produced, on a catfish pond:
+   *
+   *     "Enter the water you give to the fish in this pond"
+   *
+   * Every noun in that sentence is right and the sentence is
+   * nonsense. Fish live in the water. There is no daily ration of it
+   * to pour out and weigh, and a farm that tried to answer the
+   * question would be writing a number that means nothing.
+   *
+   * Relabelling made a poultry husbandry concept read as though it
+   * applied, which is worse than leaving the poultry word in: the
+   * poultry word at least signals that the screen is not for you.
+   *
+   * True where a daily volume is really given to the stock: poultry
+   * drinkers, greenhouse irrigation of a crop, an irrigation plot.
+   * False for aquaculture and cold chain.
+   *
+   * Aquaculture does care about water, intensely, but about its
+   * QUALITY: dissolved oxygen, ammonia, pH, exchange rate. That is a
+   * different measurement with different units and its own alerting,
+   * and it is not built. Hiding the wrong question is honest;
+   * answering it with reworded poultry copy is not.
+   */
+  stockDrinksWater: boolean;
+  /**
    * The lucide icon name for one batch of stock.
    *
    * A bird glyph was hard-coded beside every batch in the setup
@@ -163,6 +234,9 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedPlaceholder: 'Cobb 500',
     usesTokens: true,
     hasDiseaseCheck: true,
+    hasEggs: true,
+    hasProductionType: true,
+    stockDrinksWater: true,
     stockIcon: 'bird',
     stockPurchaseLabel: 'Birds / DOC placement',
     unitsHref: '/pens',
@@ -192,6 +266,9 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedPlaceholder: 'Roma VF',
     usesTokens: false,
     hasDiseaseCheck: false,
+    hasEggs: false,
+    hasProductionType: false,
+    stockDrinksWater: true,
     stockIcon: 'sprout',
     stockPurchaseLabel: 'Seedlings / planting',
     unitsHref: '/pens',
@@ -221,6 +298,9 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedPlaceholder: 'Roma VF',
     usesTokens: false,
     hasDiseaseCheck: false,
+    hasEggs: false,
+    hasProductionType: false,
+    stockDrinksWater: true,
     stockIcon: 'droplets',
     stockPurchaseLabel: 'Planting inputs',
     unitsHref: '/pens',
@@ -254,6 +334,9 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedPlaceholder: 'Vaccine, tilapia, tomatoes',
     usesTokens: false,
     hasDiseaseCheck: false,
+    hasEggs: false,
+    hasProductionType: false,
+    stockDrinksWater: false,
     stockIcon: 'snowflake',
     stockPurchaseLabel: 'Stock intake',
     unitsHref: '/cold-rooms',
@@ -291,6 +374,9 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     breedPlaceholder: 'Catfish, tilapia',
     usesTokens: false,
     hasDiseaseCheck: false,
+    hasEggs: false,
+    hasProductionType: false,
+    stockDrinksWater: false,
     stockIcon: 'fish',
     stockPurchaseLabel: 'Fingerlings / stocking',
     unitsHref: '/pens',
@@ -380,8 +466,13 @@ const CYCLE_ONLY_PREFIXES = [
   // vertical's species" are different questions and conflating them
   // let two verticals through.
   '/sales',
-  '/wallet',
-  '/shop',
+  // '/wallet' and '/shop' are deliberately NOT here. They are gated on
+  // usesTokens below, for the same reason /diagnose is gated on
+  // hasDiseaseCheck: "does this vertical run cycles" and "is this
+  // vertical billed in bird tokens" are different questions. Sitting
+  // here, they blocked only cold chain, so a fish farm, a greenhouse
+  // and an irrigation scheme all reached a wallet that told them a
+  // token buys one bird.
   '/setup/flocks',
   '/settings/daily-record',
   '/settings/farm/daily-record',
@@ -404,6 +495,28 @@ export function isCycleOnlyPath(pathname: string | null): boolean {
 }
 
 /**
+ * Routes that only make sense when the farm is billed in bird tokens.
+ *
+ * The token wallet is not a general billing screen with poultry
+ * wording on it. A token IS one bird placed: the balance is a bird
+ * count, the tiers are broiler and layer, the freemium grant is one
+ * flock. There is nothing here to reword for a pond.
+ *
+ * /subscription is the screen every vertical can read, so that is
+ * where a non-token farm is sent rather than the unit list: somebody
+ * who clicked a billing link should land on billing.
+ */
+const TOKEN_ONLY_PREFIXES = ['/wallet', '/shop'];
+
+export function isTokenOnlyPath(pathname: string | null): boolean {
+  if (!pathname) return false;
+
+  return TOKEN_ONLY_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+/**
  * Keep a cycle-less vertical off the cycle-only routes.
  *
  * Lives in the (app) layout rather than in each page: a guard inside a
@@ -415,7 +528,7 @@ export function isCycleOnlyPath(pathname: string | null): boolean {
  */
 export function useVerticalRouteGuard(pathname: string | null): boolean {
   const router = useRouter();
-  const { hasCycles, hasDiseaseCheck, unitsHref, dashboardHref, isLoading } =
+  const { hasCycles, hasDiseaseCheck, usesTokens, unitsHref, dashboardHref, isLoading } =
     useVertical();
 
   const blocked = !isLoading && !hasCycles && isCycleOnlyPath(pathname);
@@ -439,13 +552,68 @@ export function useVerticalRouteGuard(pathname: string | null): boolean {
   const wrongDashboard =
     !isLoading && pathname === '/home' && dashboardHref !== '/home';
 
+  // The token wallet, for a vertical that is not billed in tokens.
+  const blockedTokens = !isLoading && !usesTokens && isTokenOnlyPath(pathname);
+
   useEffect(() => {
+    if (blockedTokens) {
+      router.replace('/subscription');
+      return;
+    }
     if (blocked || blockedDiagnosis) {
       router.replace(blockedDiagnosis ? dashboardHref : unitsHref);
       return;
     }
     if (wrongDashboard) router.replace(dashboardHref);
-  }, [blocked, blockedDiagnosis, wrongDashboard, unitsHref, dashboardHref, router]);
+  }, [
+    blocked,
+    blockedDiagnosis,
+    blockedTokens,
+    wrongDashboard,
+    unitsHref,
+    dashboardHref,
+    router,
+  ]);
 
-  return blocked || blockedDiagnosis || wrongDashboard;
+  return blocked || blockedDiagnosis || blockedTokens || wrongDashboard;
+}
+
+/**
+ * Sentence-case a vertical noun for use at the start of a label.
+ *
+ * The config stores nouns lower-case, because most call sites drop
+ * them mid-sentence ("Placing 500 fish"). A handful need them at the
+ * front of a label instead ("Fish weight"), and every one of those
+ * was growing its own inline charAt(0).toUpperCase() + slice(1),
+ * including one that sliced the plural and appended the singular and
+ * happened to be right only for "bird" / "birds".
+ */
+export function capitaliseNoun(noun: string): string {
+  if (noun === '') return noun;
+
+  return noun.charAt(0).toUpperCase() + noun.slice(1);
+}
+
+/**
+ * The production-type label, or null where the farm was never asked.
+ *
+ * This replaced five copy-pasted `labelForProduction` helpers, each
+ * of which printed the stored production_type unconditionally. On a
+ * pond, a greenhouse or a cold room that value is 'broiler' only
+ * because the column is NOT NULL and the wizard hides the question.
+ *
+ * Returns null rather than a substitute word. A caller that gets null
+ * must drop the label and whatever separator sat beside it, not fill
+ * the gap: "Broiler" has no aquaculture equivalent, and an invented
+ * one would be a confident wrong answer, which is the failure mode
+ * this whole exercise exists to remove.
+ */
+export function productionLabelFor(
+  vertical: Vertical,
+  productionType: ProductionType | null | undefined,
+): string | null {
+  if (!VERTICALS[vertical].hasProductionType) return null;
+  if (!productionType) return null;
+
+  return productionTypeLabel(productionType);
 }

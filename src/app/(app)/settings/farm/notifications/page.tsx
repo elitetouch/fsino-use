@@ -5,6 +5,7 @@ import {
 } from '@/components/settings/primitives';
 import { useFarmSettings, useUpdateFarmSettings } from '@/lib/use-preferences';
 import { usePermissions } from '@/lib/access';
+import { capitaliseNoun, useVertical } from '@/lib/vertical';
 
 /**
  * Farm-wide notification defaults — admin sub-page.
@@ -19,6 +20,7 @@ import { usePermissions } from '@/lib/access';
  */
 export default function FarmNotificationsPage() {
   const perms = usePermissions();
+  const { stock } = useVertical();
   const settings = useFarmSettings();
   const mutate = useUpdateFarmSettings();
 
@@ -68,7 +70,7 @@ export default function FarmNotificationsPage() {
             disabled={!canEdit}
           />
           <ToggleRow
-            label="Bird weighing reminders"
+            label={`${capitaliseNoun(stock)} weighing reminders`}
             desc="Weekly nudge to record manual weigh-ins."
             checked={!!n.bird_weighing_reminders}
             onChange={(v) => flip('bird_weighing_reminders', v)}
