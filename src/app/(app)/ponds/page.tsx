@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, ClipboardCheck, Droplets, Fish, Info, Loader2, Scale } from 'lucide-react';
 import { PageHeader } from '@/components/app/page-header';
@@ -21,6 +22,9 @@ import { PondTreatmentEntry } from '@/components/aquaculture/pond-treatment-entr
 import { PondMortalityEntry } from '@/components/aquaculture/pond-mortality-entry';
 import { PondSpeciesPicker } from '@/components/aquaculture/pond-species-picker';
 import { PondRecentEntries } from '@/components/aquaculture/pond-recent-entries';
+import { PondWaterNow, PondWaterReadings } from '@/components/aquaculture/pond-water-readings';
+import { CycleFinanceTab } from '@/components/app/cycle-finance-tab';
+import { CycleCloseOutActions } from '@/components/app/cycle-close-out';
 import {
   CostProjectionCard, HarvestForecastCard, PeerBenchmarkCard,
 } from '@/components/app/insight-cards';
@@ -44,7 +48,19 @@ import {
  */
 export default function PondsPage() {
   const farmId = useCurrentFarmId();
-  const [selected, setSelected] = useState<string | null>(null);
+  /**
+   * ?batch= preselects a batch, so a row clicked on the pond's own
+   * page opens the dashboard already showing it rather than
+   * whichever batch happens to be first.
+   *
+   * Held as the initial value only. Once the farmer touches a chip
+   * their choice wins, and the URL is not rewritten underneath
+   * them.
+   */
+  const search = useSearchParams();
+  const [selected, setSelected] = useState<string | null>(
+    () => search?.get('batch') ?? null,
+  );
 
   const flocks = useQuery({
     queryKey: ['flocks', farmId],
@@ -58,6 +74,18 @@ export default function PondsPage() {
   );
 
   const current = selected ?? batches[0]?.id ?? null;
+  const currentBatch = batches.find((b: FlockDto) => b.id === current) ?? null;
+
+  /**
+   * Three tabs, the same three the cycle page has always had.
+   *
+   * A fish farmer had to leave this screen entirely to see the
+   * sensor readings or the money, because both lived behind "See
+   * the batch" on a page written for poultry. The split is the same
+   * one that already works there: what you do today, what the water
+   * is doing, what it is costing.
+   */
+  const [tab, setTab] = useState<'pond' | 'water' | 'finance'>('pond');
 
   const figures = useQuery({
     queryKey: ['pond-biomass', farmId, current],
@@ -136,7 +164,65 @@ export default function PondsPage() {
             </div>
           )}
 
-          {figures.isLoading ? (
+          {/* Tabs on the left, closing the batch out on the right.
+              Finishing a batch was only possible from the cycle
+              page, so a fish farmer had to leave this screen for a
+              poultry one to do it. Same component as that page
+              uses, so there is one close-out path and not two that
+              drift apart.
+
+              Only live batches reach this list (isActive filter
+              above), so the archived case the cycle page guards
+              cannot arise here. */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex rounded-md bg-[var(--color-brand-surface-soft)] p-0.5">
+            {([
+              { key: 'pond', label: 'The pond' },
+              { key: 'water', label: 'Water sensors' },
+              { key: 'finance', label: 'Finance' },
+            ] as const).map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setTab(t.key)}
+                aria-pressed={tab === t.key}
+                className={cn(
+                  'rounded-[5px] px-3 py-1.5 text-[0.75rem] font-semibold transition-colors',
+                  tab === t.key
+                    ? 'bg-[var(--color-brand-primary-fill)] text-[var(--color-brand-on-primary)]'
+                    : 'text-[var(--color-brand-fg-soft)] hover:text-[var(--color-brand-fg)]',
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {currentBatch && (
+            <CycleCloseOutActions
+              cycle={currentBatch}
+              unitName={figures.data?.pond?.name}
+              label={currentBatch.name ?? 'This batch'}
+            />
+          )}
+          </div>
+
+          {tab === 'water' ? (
+            current && (
+              <div className="space-y-3">
+                <PondWaterNow
+                  flockId={current}
+                  pondSpecies={figures.data?.pond?.species ?? null}
+                />
+                <PondWaterReadings
+                  flockId={current}
+                  pondSpecies={figures.data?.pond?.species ?? null}
+                />
+              </div>
+            )
+          ) : tab === 'finance' ? (
+            current && <CycleFinanceTab flockId={current} />
+          ) : figures.isLoading ? (
             <Loading>Working out what is in the pond</Loading>
           ) : figures.data ? (
             <PondFigures data={figures.data} cards={insights.data?.cards} />
@@ -443,12 +529,20 @@ function PondFigures({
         <PondRecentEntries flockId={batch.id} />
       </div>
 
+      {/* This used to point at /cycles/<id>, the poultry screen.
+          A fish farmer following it landed on a page built for
+          birds and reworded, which is exactly what they should
+          never see. It goes to the pond itself now, where the
+          batches are listed, and each of those rows comes back
+          here with that batch selected. */}
       <p className="text-xs text-muted-foreground">
         Figures cover the last {data.window_days} days and are worked out from your own records
         each time this screen loads.{' '}
-        <Link href={`/cycles/${batch.id}`} className="underline">
-          See the batch
-        </Link>
+        {pond && (
+          <Link href={`/pens/${pond.id}`} className="underline">
+            See this pond
+          </Link>
+        )}
       </p>
     </div>
   );
