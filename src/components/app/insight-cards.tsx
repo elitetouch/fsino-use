@@ -33,20 +33,20 @@ export function HarvestForecastCard({ data }: { data?: HarvestForecastCardDto | 
       case 'projected':
         return {
           headline: s.projectedMarketAgeDays !== null
-            ? `~${s.daysRemaining} day${s.daysRemaining === 1 ? '' : 's'} to market`
-            : 'Projected',
+            ? `About ${s.daysRemaining} day${s.daysRemaining === 1 ? '' : 's'} to go`
+            : 'On the way',
           tone: 'neutral' as const,
         };
       case 'no_growth':
-        return { headline: 'Growth stalled', tone: 'bad' as const };
+        return { headline: 'Not growing', tone: 'bad' as const };
       case 'insufficient_history':
         return { headline: 'Need another weigh-in', tone: 'neutral' as const };
       case 'no_weight':
         return { headline: 'No weigh-ins yet', tone: 'neutral' as const };
       case 'no_target':
-        return { headline: 'No breed target', tone: 'neutral' as const };
+        return { headline: 'No target size', tone: 'neutral' as const };
       case 'beyond_horizon':
-        return { headline: 'Growth too slow to project', tone: 'bad' as const };
+        return { headline: 'Growing too slowly', tone: 'bad' as const };
       default:
         return { headline: '—', tone: 'neutral' as const };
     }
@@ -80,15 +80,15 @@ export function HarvestForecastCard({ data }: { data?: HarvestForecastCardDto | 
       {(s.growthRateGPerDay !== null || s.currentWeightG !== null || s.targetWeightG !== null) && (
         <div className="mt-3 grid grid-cols-3 gap-2 text-[0.6875rem]">
           <ForecastStat
-            label="Now"
+            label="Size now"
             value={s.currentWeightG !== null ? `${(s.currentWeightG / 1000).toFixed(2)} kg` : '—'}
           />
           <ForecastStat
-            label="Target"
+            label="Size to sell"
             value={s.targetWeightG !== null ? `${(s.targetWeightG / 1000).toFixed(2)} kg` : '—'}
           />
           <ForecastStat
-            label="Rate"
+            label="Gaining"
             value={s.growthRateGPerDay !== null ? `${s.growthRateGPerDay.toFixed(0)} g/day` : '—'}
           />
         </div>
@@ -119,7 +119,7 @@ export function PeerBenchmarkCard({ data }: { data?: PeerBenchmarkCardDto | null
   // filters on farm_id), so a fish farm is measured against its own
   // past batches and the comparison is sound. Only the words were
   // poultry's.
-  const { stock } = useVertical();
+  const { stock, breedLabel, cyclePlural } = useVertical();
   const stockWord = stock.toLowerCase();
   if (!data || !data.summary || data.summary.sampleSize === 0) return null;
   const s = data.summary;
@@ -132,16 +132,24 @@ export function PeerBenchmarkCard({ data }: { data?: PeerBenchmarkCardDto | null
             <Users className="h-3.5 w-3.5" strokeWidth={2.2} />
           </span>
           <p className="truncate text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">
-            Vs your past cycles
+            Compared with your past {(cyclePlural ?? 'cycles').toLowerCase()}
           </p>
         </div>
         <span className="shrink-0 rounded-md bg-[var(--color-brand-fg)] px-2 py-0.5 text-[0.6875rem] font-bold text-[var(--color-brand-on-fg)]">
-          {s.sampleSize} peer{s.sampleSize === 1 ? '' : 's'}
+          {s.sampleSize} finished
         </span>
       </div>
 
       <p className="mt-2 text-[0.78125rem] leading-snug text-[var(--color-brand-fg-soft)]">
-        Comparing at {stockWord} age <strong className="font-bold text-[var(--color-brand-fg)]">day {s.birdAge}</strong> against the median of your last {s.sampleSize} completed cycle{s.sampleSize === 1 ? '' : 's'} of the same breed on this farm.
+        {/* "the median of your last N completed cycles" was asking a
+            farmer to know what a median is. The typical one says the
+            same thing, and "breed" becomes Species on a fish farm. */}
+        Your {stockWord} are <strong className="font-bold text-[var(--color-brand-fg)]">day {s.birdAge}</strong> old.
+        {' '}This shows them against the typical figures from your last{' '}
+        {s.sampleSize === 1
+          ? `finished batch of the same ${breedLabel.toLowerCase()}`
+          : `${s.sampleSize} finished batches of the same ${breedLabel.toLowerCase()}`}
+        {' '}on this farm, at the same age.
       </p>
 
       <div className="mt-3 space-y-2">
@@ -258,7 +266,7 @@ export function CostProjectionCard({ data }: { data?: CostProjectionCardDto | nu
       </div>
 
       <p className="mt-2 text-[0.78125rem] leading-snug text-[var(--color-brand-fg-soft)]">
-        {s.note || 'No projection available.'}
+        {s.note || 'Log some costs and this will fill in.'}
       </p>
 
       {/* Per-currency totals — always honest, always shown when the
@@ -283,15 +291,15 @@ export function CostProjectionCard({ data }: { data?: CostProjectionCardDto | nu
       {(s.burnPerDay !== null || s.projectedTotal !== null || s.currentPerBird !== null) && s.primaryCurrency && (
         <div className="mt-3 grid grid-cols-3 gap-2 text-[0.6875rem]">
           <CostStat
-            label="Per day"
+            label="Spent each day"
             value={s.burnPerDay !== null ? `${s.primaryCurrency} ${formatMoney(s.burnPerDay)}` : '—'}
           />
           <CostStat
-            label={`Per ${stock} now`}
+            label={`Each ${stock} so far`}
             value={s.currentPerBird !== null ? `${s.primaryCurrency} ${formatMoney(s.currentPerBird)}` : '—'}
           />
           <CostStat
-            label={`Per ${stock} end`}
+            label={`Each ${stock} by harvest`}
             value={s.projectedPerBird !== null ? `${s.primaryCurrency} ${formatMoney(s.projectedPerBird)}` : '—'}
           />
         </div>
@@ -299,9 +307,10 @@ export function CostProjectionCard({ data }: { data?: CostProjectionCardDto | nu
 
       {s.projectedTotal !== null && s.primaryCurrency && s.expectedCycleDays !== null && (
         <p className="mt-3 text-[0.6875rem] text-[var(--color-brand-muted)]">
-          Projected total: <strong className="text-[var(--color-brand-fg)]">
+          At this rate the whole batch will have cost{' '}
+          <strong className="text-[var(--color-brand-fg)]">
             {s.primaryCurrency} {formatMoney(s.projectedTotal)}
-          </strong> by day {s.expectedCycleDays}
+          </strong>{' '}by day {s.expectedCycleDays}.
         </p>
       )}
     </article>
