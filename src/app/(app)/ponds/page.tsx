@@ -9,6 +9,7 @@ import { Gate } from '@/lib/access';
 import {
   endpoints,
   type FlockDto,
+  type PenDashboardDto,
   type PondBiomassDto,
   type PondReconciliationDto,
 } from '@/lib/api';
@@ -20,6 +21,9 @@ import { PondTreatmentEntry } from '@/components/aquaculture/pond-treatment-entr
 import { PondMortalityEntry } from '@/components/aquaculture/pond-mortality-entry';
 import { PondSpeciesPicker } from '@/components/aquaculture/pond-species-picker';
 import { PondRecentEntries } from '@/components/aquaculture/pond-recent-entries';
+import {
+  CostProjectionCard, HarvestForecastCard, PeerBenchmarkCard,
+} from '@/components/app/insight-cards';
 
 /**
  * The aquaculture dashboard.
@@ -59,6 +63,34 @@ export default function PondsPage() {
     queryKey: ['pond-biomass', farmId, current],
     queryFn: () => endpoints.pondBiomass(current as string),
     enabled: !!farmId && !!current,
+  });
+
+  /**
+   * The three forward-looking cards, brought onto this page.
+   *
+   * They were only on the cycle page, behind "See the batch" at the
+   * very bottom of this screen. A fish farmer had to leave the one
+   * screen built for them, land on a page built for poultry, and
+   * read past a vaccination card to reach the harvest date.
+   *
+   * These three are the ones that belong here. The rest of that
+   * page either duplicates what is already above (feed, mortality,
+   * weight) or is batch administration rather than daily work.
+   *
+   * Scoped to the selected batch, not the pen's active flock: the
+   * chips above switch batches, and without the id the server
+   * resolves whatever is currently stocked, so an older batch would
+   * silently show the newer one's forecast.
+   *
+   * Depends on the biomass call only for the pen id, which is why it
+   * is a second query rather than one fetch.
+   */
+  const penId = figures.data?.pond?.id ?? null;
+  const insights = useQuery({
+    queryKey: ['pond-insights', penId, current],
+    queryFn: () => endpoints.getPenDashboard(penId as string, undefined, current as string),
+    enabled: !!penId && !!current,
+    staleTime: 30_000,
   });
 
   return (
@@ -107,7 +139,7 @@ export default function PondsPage() {
           {figures.isLoading ? (
             <Loading>Working out what is in the pond</Loading>
           ) : figures.data ? (
-            <PondFigures data={figures.data} />
+            <PondFigures data={figures.data} cards={insights.data?.cards} />
           ) : (
             <Empty>Could not load the figures for this batch.</Empty>
           )}
@@ -117,7 +149,14 @@ export default function PondsPage() {
   );
 }
 
-function PondFigures({ data }: { data: PondBiomassDto }) {
+function PondFigures({
+  data,
+  cards,
+}: {
+  data: PondBiomassDto;
+  /** The pen dashboard's cards, for the three analytical ones. */
+  cards?: PenDashboardDto['cards'];
+}) {
   const { biomass, conversion, pond, batch, reconciliation, previous_batch: previous } = data;
 
   return (
@@ -322,6 +361,25 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
         )}
       </div>
 
+      {/* WHAT THE NUMBERS ABOVE ADD UP TO.
+          Grouped straight after feed conversion, because these four
+          answer the same kind of question: not what happened today,
+          but where the batch is heading. Before this they lived
+          only on the cycle page, behind a "See the batch" link at
+          the very bottom of this screen.
+
+          Each returns null on its own when the server has nothing
+          worth showing, so an early batch with one weigh-in and no
+          expenses simply does not paint them rather than showing
+          three empty tiles. */}
+      {isShown(cards?.harvestForecast) && (
+        <HarvestForecastCard data={cards?.harvestForecast} />
+      )}
+      {cards?.costProjection && <CostProjectionCard data={cards.costProjection} />}
+      {isShown(cards?.peerBenchmark) && (
+        <PeerBenchmarkCard data={cards?.peerBenchmark} />
+      )}
+
       {/* This batch's own harvest, once it has one. A post-mortem
           rather than a warning: the cycle is over and nothing on
           this screen can change it. */}
@@ -452,6 +510,15 @@ function Reconciliation({
 }
 
 /* ──────────────────────────── small parts ──────────────────────────── */
+
+/**
+ * The server marks a card not_applicable or not_yet when it has
+ * nothing to say. Same rule the cycle grid uses: letting those
+ * through would paint empty tiles a farmer cannot act on.
+ */
+function isShown(card?: { state?: string } | null): boolean {
+  return !!card && card.state !== 'not_applicable' && card.state !== 'not_yet';
+}
 
 function Pair({ label, value }: { label: string; value: string }) {
   return (
