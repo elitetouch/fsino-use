@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Roboto_Flex } from 'next/font/google';
+import localFont from 'next/font/local';
 import { Providers } from './providers';
 import { SwRegistration } from '@/components/offline/sw-registration';
 import { OfflineBanner } from '@/components/offline/offline-banner';
@@ -8,13 +8,35 @@ import { themeScript } from '@/lib/theme';
 import './globals.css';
 
 // Roboto Flex — matches the figma source-of-truth. It's a variable
-// font so a single download covers every weight from 400→800 used
+// font so a single file covers every weight from 400→800 used
 // across the app (auth pages, dashboard cards, settings toggles,
-// wizard buttons). `next/font/google` self-hosts it, so no FOUC and
+// wizard buttons), and it is self-hosted either way, so no FOUC and
 // no third-party request from the browser at runtime.
-const robotoFlex = Roboto_Flex({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+//
+// SERVED FROM THE REPO, NOT FETCHED AT BUILD TIME. This was
+// `next/font/google`, which downloads the font from Google during
+// every build and parses the CSS it gets back. When that request is
+// rate-limited or dropped, the parse hits null and the whole build
+// dies with "Cannot read properties of null (reading '1')" out of
+// @next/font's loader, nowhere near any code anyone changed.
+//
+// That is a third-party service sitting in the path of every
+// release, and it fails at the worst possible time: when something
+// is being deployed. It took a Vercel build down on a pull request
+// that changed twelve lines of a pond screen.
+//
+// The file is the latin subset of the same variable face, the exact
+// bytes `next/font/google` was fetching, carrying the full 100–1000
+// weight axis. Nothing about the rendering changes; the build just
+// stops depending on anyone else being up.
+const robotoFlex = localFont({
+  src: './fonts/roboto-flex-latin.woff2',
+  // The axis the file actually carries. Declared so the browser
+  // synthesises nothing: an undeclared range makes it fake the
+  // bolder weights by smearing the 400, which looks subtly wrong
+  // on exactly the headings and buttons that use them.
+  weight: '100 1000',
+  style: 'normal',
   display: 'swap',
   variable: '--font-roboto-flex',
 });
