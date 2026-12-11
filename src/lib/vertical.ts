@@ -179,6 +179,27 @@ export type VerticalConfig = {
    */
   stockDrinksWater: boolean;
   /**
+   * Whether this vertical's stock is vaccinated on a programme.
+   *
+   * Poultry alone. A broiler follows a published schedule from the
+   * hatchery: Gumboro at day 10, Lasota at day 21, and missing one
+   * costs a house. The card that tracks it is one of the most
+   * useful things on a poultry cycle page.
+   *
+   * A Nigerian pond has no such programme. There is no commercial
+   * vaccination regime for smallholder catfish or tilapia here, and
+   * the card cannot be made useful by rewording it. "No vaccination
+   * schedule found for your fish" is worse than the poultry version,
+   * because it implies one exists and the farmer is behind on it.
+   *
+   * Greenhouse, irrigation and cold chain have no animals at all.
+   *
+   * Treatment is a different thing and stays available everywhere:
+   * a pond IS treated, with salt or permanganate, but in response to
+   * something seen rather than on a calendar.
+   */
+  hasVaccination: boolean;
+  /**
    * The lucide icon name for one batch of stock.
    *
    * A bird glyph was hard-coded beside every batch in the setup
@@ -256,6 +277,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasProductionType: true,
     hasTemperatureCurve: true,
     stockDrinksWater: true,
+    hasVaccination: true,
     stockIcon: 'bird',
     stockPurchaseLabel: 'Birds / DOC placement',
     unitsHref: '/pens',
@@ -289,6 +311,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasProductionType: false,
     hasTemperatureCurve: false,
     stockDrinksWater: true,
+    hasVaccination: false,
     stockIcon: 'sprout',
     stockPurchaseLabel: 'Seedlings / planting',
     unitsHref: '/pens',
@@ -322,6 +345,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasProductionType: false,
     hasTemperatureCurve: false,
     stockDrinksWater: true,
+    hasVaccination: false,
     stockIcon: 'droplets',
     stockPurchaseLabel: 'Planting inputs',
     unitsHref: '/pens',
@@ -359,6 +383,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasProductionType: false,
     hasTemperatureCurve: false,
     stockDrinksWater: false,
+    hasVaccination: false,
     stockIcon: 'snowflake',
     stockPurchaseLabel: 'Stock intake',
     unitsHref: '/cold-rooms',
@@ -400,6 +425,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasProductionType: false,
     hasTemperatureCurve: false,
     stockDrinksWater: false,
+    hasVaccination: false,
     stockIcon: 'fish',
     stockPurchaseLabel: 'Fingerlings / stocking',
     unitsHref: '/pens',

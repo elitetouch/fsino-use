@@ -50,7 +50,7 @@ export function CycleCardsGrid({
     staleTime: 30_000,
   });
 
-  const { hasEggs, stockDrinksWater } = useVertical();
+  const { hasEggs, stockDrinksWater, vertical } = useVertical();
   const cards = dashboard.data?.cards;
   // FlockDto.productionType uses "dual_purpose" but the dashboard
   // payload uses "mixed"; tolerate both so the egg-collection card
@@ -94,6 +94,53 @@ export function CycleCardsGrid({
   // point-of-lay threshold).
   const isVisible = (card?: { state?: string } | null) =>
     !!card && card.state !== 'not_applicable' && card.state !== 'not_yet';
+
+  /**
+   * A POND GETS ITS OWN SET, NOT THE POULTRY SET WITH HOLES IN IT.
+   *
+   * The grid below is the poultry cycle page, and for a while the
+   * plan was to keep hiding pieces of it per vertical. Driving it on
+   * a real catfish batch showed where that ends: the pond was shown
+   * a Vaccination record card reading "No vaccination schedule
+   * found. Set the flock's breed to auto-build one." Two wrong
+   * things at once, and no wording fixes either, because fish here
+   * follow no vaccination programme and a pond has no flock or
+   * breed to set.
+   *
+   * Rewording would have made it worse. "No vaccination schedule
+   * found for your fish" implies one exists and the farmer is
+   * behind on it.
+   *
+   * Gating each card in place has a slower failure: the poultry grid
+   * fills with negative conditions, and every card added later is a
+   * fresh chance to leak, because the default is to render. Listing
+   * the pond's cards explicitly inverts that. A new poultry card
+   * does not reach a pond unless somebody puts it there.
+   *
+   * What a pond keeps is everything that is true of fish: what died,
+   * what was sold, what they weigh, when they reach market, what the
+   * cycle will cost, how it compares to the last one, and the feed
+   * behind all of it. What it drops is vaccination, drinking water
+   * and eggs.
+   */
+  if (vertical === 'aquaculture') {
+    return (
+      <div className="grid gap-3 lg:grid-cols-2">
+        <BreedSummaryCard flock={cycle} />
+        <FeedConsumptionCard data={cards?.feed} onEdit={openRecord} />
+        <MortalityCard data={cards?.mortality} onEdit={openRecord} />
+        <BirdsSoldCard data={cards?.birdsSold} onEdit={openRecord} />
+        <BirdWeightCard data={cards?.weight} onEdit={openRecord} />
+        {isVisible(cards?.harvestForecast) && (
+          <HarvestForecastCard data={cards?.harvestForecast} />
+        )}
+        {isVisible(cards?.peerBenchmark) && (
+          <PeerBenchmarkCard data={cards?.peerBenchmark} />
+        )}
+        {cards?.costProjection && <CostProjectionCard data={cards?.costProjection} />}
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-3 lg:grid-cols-2">

@@ -225,10 +225,35 @@ function ResultsTab({
   pen?: PenDto;
   ordinal: number;
 }) {
-  const { stockPlural } = useVertical();
+  const { stockPlural, stockDrinksWater, hasVaccination, cycle: cycleNoun } = useVertical();
   const router = useRouter();
   const qc = useQueryClient();
   const [closeOut, setCloseOut] = useState<null | 'complete' | 'terminate'>(null);
+
+  /**
+   * The list promises what the wizard will actually ask.
+   *
+   * It read "Log feed, water, mortality and vaccines for this
+   * cycle" on every vertical. A pond gets neither of the last two:
+   * the water step is gated on stockDrinksWater, and fish here
+   * follow no vaccination programme. Naming them sends the farmer
+   * into a wizard looking for steps that are not there, and the
+   * pond-specific ones they do get go unmentioned.
+   *
+   * Built from the same flags the wizard gates on, so the sentence
+   * cannot drift away from the steps again.
+   */
+  const cycleNounLower = (cycleNoun ?? 'cycle').toLowerCase();
+
+  const recordKinds = [
+    'feed',
+    ...(stockDrinksWater ? ['water'] : []),
+    'mortality',
+    ...(hasVaccination ? ['vaccines'] : []),
+  ];
+  const recordKindList = recordKinds.length > 1
+    ? `${recordKinds.slice(0, -1).join(', ')} and ${recordKinds[recordKinds.length - 1]}`
+    : recordKinds[0];
 
   const completedDate = cycle.validUntil ?? cycle.startDate;
 
@@ -367,7 +392,7 @@ function ResultsTab({
           <div>
             <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">Add today&rsquo;s record</p>
             <p className="text-[0.71875rem] text-[var(--color-brand-muted)]">
-              Log feed, water, mortality and vaccines for this cycle.
+              Log {recordKindList} for this {cycleNounLower}.
             </p>
           </div>
           <Gate perm="flocks.records.create">
