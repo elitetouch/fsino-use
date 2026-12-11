@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { SampleWeighIn } from '@/components/aquaculture/sample-weigh-in';
 import { PondFeedEntry } from '@/components/aquaculture/pond-feed-entry';
 import { PondTreatmentEntry } from '@/components/aquaculture/pond-treatment-entry';
+import { PondMortalityEntry } from '@/components/aquaculture/pond-mortality-entry';
 import { PondSpeciesPicker } from '@/components/aquaculture/pond-species-picker';
 import { PondRecentEntries } from '@/components/aquaculture/pond-recent-entries';
 
@@ -267,6 +268,18 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
         <Gate perm="flocks.records.create">
           <div className="mt-4 border-t border-border pt-4">
             <PondTreatmentEntry flockId={batch.id} />
+          </div>
+        </Gate>
+
+        {/* Deaths, folded away the same way. Recording them is what
+            keeps the fish count honest, and the fish count is what
+            the biomass and the day's ration are both built on. */}
+        <Gate perm="flocks.records.create">
+          <div className="mt-4 border-t border-border pt-4">
+            <PondMortalityEntry
+              flockId={batch.id}
+              believedInPond={batch.estimated_now}
+            />
           </div>
         </Gate>
       </div>
