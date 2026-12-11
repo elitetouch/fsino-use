@@ -150,7 +150,7 @@ export function FeedConsumptionCard({
   data?: FeedCardDto | null;
   onEdit?: () => void;
 }) {
-  const { stockPlural } = useVertical();
+  const { stock, stockPlural } = useVertical();
   const fcr = data?.summary.fcr ?? null;
   const ratingLabel = data?.summary.ratingLabel ?? null;
   // Qualifies the verdict. Null for a breeder's own published curve,
@@ -209,7 +209,7 @@ export function FeedConsumptionCard({
 
       <p className="mt-2 text-[0.78125rem] leading-snug text-[var(--color-brand-fg-soft)]">
         {empty ? (
-          fcrEmptyStateCopy(data)
+          fcrEmptyStateCopy(data, stock.toLowerCase())
         ) : ratingWord ? (
           <>
             Your {stockPlural.toLowerCase()} show {articleFor(ratingWord)}{' '}
@@ -1254,7 +1254,9 @@ export function BirdWeightCard({
 
       <p className="mt-2 text-[0.78125rem] leading-snug text-[var(--color-brand-fg-soft)]">
         {empty ? (
-          'No bird weight measurements yet.'
+          // The card's own title already reads "Fish weight" from
+          // the vertical; only this sentence was left behind.
+          `No ${stock.toLowerCase()} weight measurements yet.`
         ) : ratingWord ? (
           <>
             Your {stockPlural.toLowerCase()} show {articleFor(ratingWord)}{' '}
@@ -2713,13 +2715,23 @@ function firstInsight(card?: { insights?: string[] } | null): string | undefined
  * to start collecting eggs. We tell them what'll happen once their
  * birds start laying so the empty state doubles as a roadmap.
  */
-function fcrEmptyStateCopy(data?: FeedCardDto | null): string {
+function fcrEmptyStateCopy(data: FeedCardDto | null | undefined, stock: string): string {
   const hasFeed = (data?.summary?.lifetimeTotal ?? 0) > 0;
   const type = data?.summary?.productionType ?? 'broiler';
 
   if (!hasFeed) {
     return 'Log feed entries (kg or bags) to start tracking your conversion rate.';
   }
+
+  // The layer and mixed branches below are poultry by definition —
+  // nothing else lays — so they keep their own words. Only the
+  // general case needs the vertical's noun, and it is the one a
+  // pond actually reaches: a catfish batch was being told to "Log a
+  // bird weight".
+  //
+  // production_type is not a usable signal here. The column holds
+  // poultry values and is NOT NULL, so every pond is stored as
+  // 'broiler' and falls through to exactly this line.
 
   // Feed is on file — the blocker is the denominator. The message
   // depends on production type because the denominator IS the
@@ -2731,7 +2743,7 @@ function fcrEmptyStateCopy(data?: FeedCardDto | null): string {
   if (type === 'mixed') {
     return 'Log a bird weight to see growth-phase FCR. Once your layers start producing, we\'ll fold eggs in too.';
   }
-  return 'Log a bird weight to compute FCR from your feed entries.';
+  return `Log a ${stock} weight to compute FCR from your feed entries.`;
 }
 
 function shortDate(iso: string): string {
