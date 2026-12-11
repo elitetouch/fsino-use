@@ -85,9 +85,14 @@ export default function PondsPage() {
                   aria-pressed={current === b.id}
                   className={cn(
                     'rounded-full border px-3 py-1.5 text-sm transition',
+                    // Same fix as the treatment chips: these
+                    // semantic classes are undefined in this theme,
+                    // so the selected batch was indistinguishable
+                    // from the others. Only renders with two or more
+                    // batches, which is why it went unnoticed.
                     current === b.id
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-input hover:bg-muted',
+                      ? 'border-[var(--color-brand-primary-fill)] bg-[var(--color-brand-primary-fill)] text-[var(--color-brand-on-primary)]'
+                      : 'border-[var(--color-brand-input-border)] hover:bg-[var(--color-brand-surface-soft)]',
                   )}
                 >
                   {b.name ?? 'Unnamed batch'}

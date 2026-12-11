@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCreateDailyRecord } from '@/lib/use-daily-record';
+import { todayISO } from '@/lib/aquaculture/feed-entry';
 import { cn } from '@/lib/utils';
 
 /**
@@ -72,6 +73,8 @@ export function PondTreatmentEntry({ flockId }: { readonly flockId: string }) {
   const [whyOther, setWhyOther] = useState('');
   const [dose, setDose] = useState('');
   const [withholdUntil, setWithholdUntil] = useState('');
+  const today = todayISO();
+  const [date, setDate] = useState(today);
 
   const qc = useQueryClient();
   const create = useCreateDailyRecord(flockId);
@@ -86,6 +89,9 @@ export function PondTreatmentEntry({ flockId }: { readonly flockId: string }) {
     try {
       await create.mutateAsync({
         event_type: 'treatment',
+        // A treatment is remembered later than a feed, not earlier:
+        // the farmer was busy treating a sick pond, not logging it.
+        ...(date === today ? {} : { record_date: date }),
         payload: {
           treatment_type: finalWhat,
           reason: finalWhy,
@@ -109,6 +115,7 @@ export function PondTreatmentEntry({ flockId }: { readonly flockId: string }) {
     setWhyOther('');
     setDose('');
     setWithholdUntil('');
+    setDate(today);
     setOpen(false);
     await qc.invalidateQueries({ queryKey: ['pond-biomass'] });
   };
@@ -170,6 +177,11 @@ export function PondTreatmentEntry({ flockId }: { readonly flockId: string }) {
       </label>
 
       <label className="block space-y-1">
+        <span className="text-xs font-medium text-muted-foreground">Day you treated</span>
+        <Input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
+      </label>
+
+      <label className="block space-y-1">
         <span className="text-xs font-medium text-muted-foreground">
           Do not harvest before (optional)
         </span>
@@ -225,9 +237,15 @@ function Picker({
             aria-pressed={value === o}
             className={cn(
               'rounded-full border px-3 py-1.5 text-sm transition',
+              // Not bg-primary. This project defines no Tailwind
+              // semantic colours at all, so bg-primary resolves to
+              // transparent and a selected chip looks exactly like an
+              // unselected one. Found by clicking it in a browser:
+              // the state was right, aria-pressed and all, and the
+              // screen showed nothing.
               value === o
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-input hover:bg-muted',
+                ? 'border-[var(--color-brand-primary-fill)] bg-[var(--color-brand-primary-fill)] text-[var(--color-brand-on-primary)]'
+                : 'border-[var(--color-brand-input-border)] hover:bg-[var(--color-brand-surface-soft)]',
             )}
           >
             {o}
