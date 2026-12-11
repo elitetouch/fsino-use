@@ -2094,6 +2094,8 @@ export type PondBiomassDto = {
     consistent: boolean;
   }[];
   feed_kg: number;
+  /** Already recorded today, so a twice-a-day feeder does not double-log. */
+  fed_today_kg: number;
   window_days: number;
 };
 
