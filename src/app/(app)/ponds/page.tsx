@@ -18,6 +18,7 @@ import { SampleWeighIn } from '@/components/aquaculture/sample-weigh-in';
 import { PondFeedEntry } from '@/components/aquaculture/pond-feed-entry';
 import { PondTreatmentEntry } from '@/components/aquaculture/pond-treatment-entry';
 import { PondSpeciesPicker } from '@/components/aquaculture/pond-species-picker';
+import { PondRecentEntries } from '@/components/aquaculture/pond-recent-entries';
 
 /**
  * The aquaculture dashboard.
@@ -362,6 +363,13 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
             />
           </div>
         </Gate>
+      </div>
+
+      {/* Last on the page, deliberately. This is the screen's undo,
+          not one of its daily jobs: a farmer opens it when something
+          above is wrong, which is rarer than feeding the fish. */}
+      <div className="rounded-xl border border-border p-4">
+        <PondRecentEntries flockId={batch.id} />
       </div>
 
       <p className="text-xs text-muted-foreground">
