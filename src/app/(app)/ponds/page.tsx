@@ -331,7 +331,10 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
 
         <Gate perm="flocks.records.create">
           <div className="mt-4 border-t border-border pt-4">
-            <SampleWeighIn flockId={batch.id} />
+            <SampleWeighIn
+              flockId={batch.id}
+              existingDates={data.weigh_ins.map((w) => w.date)}
+            />
           </div>
         </Gate>
       </div>
