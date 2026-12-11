@@ -90,6 +90,7 @@ const schema = z.object({
   // Step 2
   breed: z.string().min(1, 'Pick or enter a breed'),
   breed_id: z.string().optional().or(z.literal('')),
+  fish_species: z.string().optional().or(z.literal('')),
   placed_birds: z
     .union([z.string(), z.number()])
     .refine((v) => v !== '' && v !== undefined && Number(v) >= 1 && Number(v) <= 10_000_000, {
@@ -186,6 +187,7 @@ export default function SetupFlocksPage() {
       age_when_placed: 1,
       breed: '',
       breed_id: '',
+      fish_species: '',
       placed_birds: '' as unknown as number,
       flock_price: '' as unknown as number,
       tier: 'basic',
@@ -246,6 +248,18 @@ export default function SetupFlocksPage() {
     enabled: !!productionType,
   });
 
+  /**
+   * The species a pond can hold, for aquaculture only. Same list the
+   * pond screen uses, fetched from the server because each entry
+   * carries the oxygen floor it implies.
+   */
+  const speciesOptions = useQuery({
+    queryKey: ['pond-species'],
+    queryFn: () => endpoints.pondSpecies(),
+    staleTime: Infinity,
+    enabled: vertical === 'aquaculture',
+  });
+
   const freePens = useMemo(() => {
     return (pens.data?.pens ?? []).filter(
       (p: PenDto) => p.occupancy?.status !== 'occupied',
@@ -253,7 +267,36 @@ export default function SetupFlocksPage() {
   }, [pens.data]);
 
   const create = useMutation({
-    mutationFn: (payload: CreateFlockPayload) => endpoints.createFlock(payload),
+    mutationFn: async (payload: CreateFlockPayload & { fish_species?: string; pen_id?: string }) => {
+      const created = await endpoints.createFlock(payload);
+
+      /**
+       * Apply the species to the pond this batch went into.
+       *
+       * This is the half that was missing. The species the farmer
+       * chose was only ever a label on the batch; nothing in the
+       * product wrote pens.fish_species, so the ration, the growth
+       * curve, the harvest forecast and the oxygen alert all had
+       * nothing to key on and stayed silent.
+       *
+       * Not fatal, and that is deliberate. The batch is placed
+       * either way, and the species can still be set on the Ponds
+       * screen. Failing a completed placement because one follow-up
+       * call did not land would be the worse outcome, especially at
+       * the end of a setup wizard.
+       */
+      if (vertical === 'aquaculture' && payload.fish_species && payload.pen_id) {
+        try {
+          await endpoints.setPondSpecies(payload.pen_id, payload.fish_species);
+        } catch {
+          toast.message('Batch placed, but the pond species was not saved.', {
+            description: 'Open Ponds to set it. Feeding guidance needs it.',
+          });
+        }
+      }
+
+      return created;
+    },
     onSuccess: () => {
       toast.success(`${cycle ?? 'Cycle'} added.`);
       form.reset({
@@ -263,6 +306,7 @@ export default function SetupFlocksPage() {
         age_when_placed: 1,
         breed: '',
         breed_id: '',
+        fish_species: '',
         placed_birds: '' as unknown as number,
         flock_price: '' as unknown as number,
         tier: 'basic',
@@ -302,7 +346,10 @@ export default function SetupFlocksPage() {
         start_date: v.start_date,
         tier: v.tier,
       };
-      create.mutate(payload);
+      // fish_species rides alongside the flock payload rather than
+      // inside it: the flocks endpoint has no such field, and the
+      // mutation strips it off to apply to the pond instead.
+      create.mutate({ ...payload, fish_species: v.fish_species || undefined });
     })();
   }
 
@@ -371,7 +418,14 @@ export default function SetupFlocksPage() {
                 </span>
                 <div className="flex-1 min-w-0">
                   <p className="truncate text-sm font-bold text-[var(--color-brand-fg)]">
-                    {f.breed} · {capitalise(f.productionType)}
+                    {/* Production type is shown only where it means
+                        something. Every non-poultry batch is stored
+                        as 'broiler' because the column is NOT NULL
+                        and holds poultry values only, so printing it
+                        here labelled a tilapia batch "Tilapia ·
+                        Broiler". The farmer never chose that and it
+                        is not true of their pond. */}
+                    {f.breed}{asksProductionType ? ` · ${capitalise(f.productionType)}` : ''}
                   </p>
                   <p className="text-xs text-[var(--color-brand-muted)]">
                     {f.placedBirds.toLocaleString()} {stockPluralWord} · placed {fmtDate(f.startDate)}
@@ -523,15 +577,71 @@ export default function SetupFlocksPage() {
                 </p>
               </div>
               )}
-              <div>
-                <Label htmlFor="breed">{breedLabel} name *</Label>
-                <Input
-                  id="breed"
-                  placeholder={breedPlaceholder}
-                  {...form.register('breed')}
-                />
-                <FieldError message={form.formState.errors.breed?.message} />
-              </div>
+              {/* THE SPECIES IS A LIST, NOT A SENTENCE.
+                  This field used to be a free-text box, because it
+                  is the generic breed input and a breed genuinely is
+                  free text: there are hundreds of them and new ones
+                  every year. A fish species is not like that. There
+                  are four the app can act on, and the three things
+                  that depend on it (the feeding ration, the growth
+                  curve, the oxygen floor) look up an exact value.
+
+                  Typing "Catfish" here produced a batch labelled
+                  Catfish and nothing else. The farmer had answered
+                  the species question as the app asked it, and the
+                  pond still reported no species, so the ration and
+                  the harvest date stayed blank with no explanation.
+
+                  Now the same field writes both: the label onto the
+                  batch, as before, and the species itself onto the
+                  pond the batch is going into. */}
+              {vertical === 'aquaculture' ? (
+                <div>
+                  <Label htmlFor="fish_species">{breedLabel} *</Label>
+                  <select
+                    id="fish_species"
+                    {...form.register('fish_species', {
+                      onChange: (e) => {
+                        const code = e.target.value;
+                        const found = (speciesOptions.data?.species ?? []).find(
+                          (sp) => sp.code === code,
+                        );
+                        // The batch keeps a readable label, which is
+                        // what `breed` has always held and what every
+                        // existing screen prints.
+                        form.setValue('breed', found?.label ?? '', {
+                          shouldValidate: true,
+                        });
+                      },
+                    })}
+                    className="block h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3.5 text-[0.9375rem] text-[var(--color-brand-fg)] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+                  >
+                    <option value="">
+                      {speciesOptions.isLoading ? 'Loading…' : 'Select…'}
+                    </option>
+                    {(speciesOptions.data?.species ?? []).map((sp) => (
+                      <option key={sp.code} value={sp.code}>
+                        {sp.label}
+                      </option>
+                    ))}
+                  </select>
+                  <FieldError message={form.formState.errors.breed?.message} />
+                  <p className="mt-1.5 text-xs">
+                    This sets how much to feed, when to expect harvest, and the oxygen level we
+                    warn you about.
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <Label htmlFor="breed">{breedLabel} name *</Label>
+                  <Input
+                    id="breed"
+                    placeholder={breedPlaceholder}
+                    {...form.register('breed')}
+                  />
+                  <FieldError message={form.formState.errors.breed?.message} />
+                </div>
+              )}
               <div>
                 <Label htmlFor="placed_birds">Number of {stockPluralWord} placed *</Label>
                 <Input
