@@ -98,3 +98,18 @@ export function rationVerdict(
 
   return { tone: 'within', text: `Within the ${ration.low_kg}–${ration.high_kg} kg suggested for today.` };
 }
+
+/**
+ * Today, as the date input wants it, in the FARMER'S timezone.
+ *
+ * Not toISOString().slice(0,10), which converts to UTC first. Nigeria
+ * is UTC+1, so from midnight to 01:00 local that returns yesterday,
+ * and the form would silently back-date a record and then tell the
+ * farmer their own feed does not count toward today.
+ */
+export function todayISO(): string {
+  const d = new Date();
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+
+  return local.toISOString().slice(0, 10);
+}

@@ -6,7 +6,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCreateDailyRecord } from '@/lib/use-daily-record';
-import { BAG_KG, readFeed, rationVerdict, type FeedUnit } from '@/lib/aquaculture/feed-entry';
+import {
+  BAG_KG,
+  readFeed,
+  rationVerdict,
+  todayISO,
+  type FeedUnit,
+} from '@/lib/aquaculture/feed-entry';
 import { cn } from '@/lib/utils';
 
 /**
@@ -36,17 +42,30 @@ export function PondFeedEntry({
   readonly fedTodayKg: number;
   readonly ration: { low_kg: number; high_kg: number } | null;
 }) {
+  const today = todayISO();
   const [amount, setAmount] = useState('');
   const [unit, setUnit] = useState<FeedUnit>('kg');
+  const [date, setDate] = useState(today);
   const qc = useQueryClient();
   const create = useCreateDailyRecord(flockId);
 
   const read = readFeed(amount, unit);
+  const isToday = date === today;
 
-  // What today would total if this entry saves. The farmer is
-  // deciding about the day, not about this one bucket.
-  const projectedToday = fedTodayKg + (read.ok ? read.kg : 0);
-  const verdict = rationVerdict(projectedToday, ration);
+  /**
+   * Both of these are statements about TODAY, so both switch off the
+   * moment the farmer back-dates the entry.
+   *
+   * fedTodayKg is today's running total and the ration is a
+   * percentage of today's biomass. Adding Monday's feed to today's
+   * total would be arithmetic about two different days, and judging
+   * Monday's feed against today's ration is worse than useless: the
+   * fish were smaller on Monday, so the correct amount was smaller
+   * too, and we would be telling a farmer who fed correctly that
+   * they overfed.
+   */
+  const projectedToday = isToday ? fedTodayKg + (read.ok ? read.kg : 0) : null;
+  const verdict = projectedToday === null ? null : rationVerdict(projectedToday, ration);
 
   const save = async () => {
     if (!read.ok) return;
@@ -59,6 +78,7 @@ export function PondFeedEntry({
         event_type: 'feed',
         quantity: read.quantity,
         unit: read.unit,
+        ...(isToday ? {} : { record_date: date }),
       });
     } catch {
       // The hook has already said so. Keep what they typed.
@@ -66,6 +86,10 @@ export function PondFeedEntry({
     }
 
     setAmount('');
+    // The date deliberately survives the save. A farmer catching up
+    // on a missed Monday usually has the morning and the evening
+    // feed to enter, and resetting to today between them is how the
+    // second one lands on the wrong day.
     await qc.invalidateQueries({ queryKey: ['pond-biomass'] });
   };
 
@@ -81,11 +105,18 @@ export function PondFeedEntry({
           the evening feed cannot tell whether the morning one went
           in. Logging it twice doubles the figure the conversion ratio
           divides by. */}
-      <p className="text-xs text-muted-foreground">
-        {fedTodayKg > 0
-          ? `${fedTodayKg.toLocaleString()} kg already recorded today. This adds to it.`
-          : 'Nothing recorded today yet.'}
-      </p>
+      {isToday ? (
+        <p className="text-xs text-muted-foreground">
+          {fedTodayKg > 0
+            ? `${fedTodayKg.toLocaleString()} kg already recorded today. This adds to it.`
+            : 'Nothing recorded today yet.'}
+        </p>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          Recording for an earlier day. Today&rsquo;s total and the suggested amount do not apply
+          to it.
+        </p>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
         <label className="block space-y-1">
@@ -112,7 +143,9 @@ export function PondFeedEntry({
                 aria-pressed={unit === u}
                 className={cn(
                   'px-4 text-sm transition',
-                  unit === u ? 'bg-primary text-primary-foreground' : 'hover:bg-muted',
+                  unit === u
+                    ? 'bg-[var(--color-brand-primary-fill)] text-[var(--color-brand-on-primary)]'
+                    : 'hover:bg-[var(--color-brand-surface-soft)]',
                 )}
               >
                 {u}
@@ -139,7 +172,7 @@ export function PondFeedEntry({
 
       {/* The ration comparison, which is guidance and not a gate.
           Shown against what the DAY would total, not this entry. */}
-      {read.ok && verdict !== null && (
+      {read.ok && verdict !== null && projectedToday !== null && (
         <p
           className={cn(
             'rounded-lg px-3 py-2 text-sm',
@@ -150,12 +183,22 @@ export function PondFeedEntry({
         </p>
       )}
 
-      {read.ok && ration === null && (
+      {read.ok && ration === null && isToday && (
         <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
           Set the species on this pond and we can tell you whether that is the right amount for the
           fish you are holding.
         </p>
       )}
+
+      <label className="block space-y-1">
+        <span className="text-xs font-medium text-muted-foreground">Day this feed went in</span>
+        <Input
+          type="date"
+          value={date}
+          max={today}
+          onChange={(e) => setDate(e.target.value)}
+        />
+      </label>
 
       <Button onClick={save} disabled={!read.ok || create.isPending} className="h-11 w-full">
         {create.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
