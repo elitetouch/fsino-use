@@ -15,6 +15,8 @@ import {
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
 import { SampleWeighIn } from '@/components/aquaculture/sample-weigh-in';
+import { PondFeedEntry } from '@/components/aquaculture/pond-feed-entry';
+import { PondTreatmentEntry } from '@/components/aquaculture/pond-treatment-entry';
 
 /**
  * The aquaculture dashboard.
@@ -211,6 +213,32 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
           </ul>
         </div>
       )}
+
+      {/* Feed, and the way to add it.
+          
+          Placed ABOVE feed conversion rather than beside the
+          weigh-ins at the bottom, because feeding is the daily act
+          and the ratio below is the thing it feeds into. The old
+          order put the every-day action under the every-fortnight
+          one. */}
+      <div className="rounded-xl border border-border bg-card p-4">
+        <Gate perm="flocks.records.create">
+          <PondFeedEntry
+            flockId={batch.id}
+            fedTodayKg={data.fed_today_kg}
+            ration={biomass.available ? biomass.ration : null}
+          />
+        </Gate>
+
+        {/* Treatment, folded in behind a single line. A pond is not
+            on a medication schedule and must not be shown as if it
+            were falling behind one. */}
+        <Gate perm="flocks.records.create">
+          <div className="mt-4 border-t border-border pt-4">
+            <PondTreatmentEntry flockId={batch.id} />
+          </div>
+        </Gate>
+      </div>
 
       {/* Feed conversion. */}
       <div className="rounded-xl border border-border bg-card p-4">
