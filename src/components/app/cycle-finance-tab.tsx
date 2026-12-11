@@ -73,6 +73,10 @@ export function CycleFinanceTab({ flockId }: { flockId: string }) {
 /* ─────────────────────────── P&L HEADLINE ─────────────────────────── */
 
 function PnlHeadline({ finance }: { finance: FlockFinanceDto }) {
+  // This tab is on the Ponds screen now, so its copy has to hold on
+  // a fish farm. It read "Cost of buying the birds at placement" and
+  // "0 birds sold" to a catfish farmer.
+  const { stock, stockPlural } = useVertical();
   const s = finance.summary;
   const positive = s.margin >= 0;
   const completeness = finance.revenue.completeness;
@@ -99,12 +103,12 @@ function PnlHeadline({ finance }: { finance: FlockFinanceDto }) {
       </div>
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-        <PnlRow icon={Wallet} label="Placement cost" value={s.placementCost} currency={s.currency} sub="Cost of buying the birds at placement." />
+        <PnlRow icon={Wallet} label="Placement cost" value={s.placementCost} currency={s.currency} sub={`Cost of buying the ${stockPlural.toLowerCase()} at placement.`} />
         <PnlRow icon={MinusCircle} label="Operating expenses" value={s.operatingExpenses} currency={s.currency} sub={`${finance.expenses.entryCount} entr${finance.expenses.entryCount === 1 ? 'y' : 'ies'} in the expenses ledger.`} />
         {s.inlineDailyRecordCosts > 0 && (
           <PnlRow icon={Receipt} label="Inline record costs" value={s.inlineDailyRecordCosts} currency={s.currency} sub="Amounts entered directly on daily records." />
         )}
-        <PnlRow icon={PlusCircle} label="Revenue" value={s.revenue} currency={s.currency} sub={`${finance.revenue.birdsSold} bird${finance.revenue.birdsSold === 1 ? '' : 's'} sold across ${finance.revenue.salesCount} sale${finance.revenue.salesCount === 1 ? '' : 's'}.`} accent="positive" />
+        <PnlRow icon={PlusCircle} label="Revenue" value={s.revenue} currency={s.currency} sub={`${finance.revenue.birdsSold} ${(finance.revenue.birdsSold === 1 ? stock : stockPlural).toLowerCase()} sold across ${finance.revenue.salesCount} sale${finance.revenue.salesCount === 1 ? '' : 's'}.`} accent="positive" />
       </dl>
 
       <div className="mt-4 border-t border-[var(--color-brand-border)] pt-4">
@@ -141,7 +145,7 @@ function PnlHeadline({ finance }: { finance: FlockFinanceDto }) {
             <p className="font-bold">This margin is not final.</p>
             <p className="mt-0.5">
               {completeness?.note
-                ?? `${completeness?.birdsSoldUnpriced ?? 0} birds sold have no sale amount recorded.`}
+                ?? `${completeness?.birdsSoldUnpriced ?? 0} ${stockPlural.toLowerCase()} sold have no sale amount recorded.`}
             </p>
           </div>
         </div>

@@ -3370,6 +3370,23 @@ export type FlockClimateReadingRow = {
   aqi: number;
   nh3Ppm: number;
   co2Ppm: number;
+  /**
+   * The water probes, for a pond.
+   *
+   * The API has shipped these since the sensor columns landed on
+   * 2026-12-04, and no client has ever read them, so a fish farm
+   * with a paired unit had its oxygen readings arriving and going
+   * nowhere. Same shape of gap as pens.fish_species.
+   *
+   * Nullable because a poultry unit has no water probes at all, and
+   * because a pond unit may carry only some of them. Null means no
+   * probe, which is not the same as a reading of zero: zero
+   * dissolved oxygen is a dead pond, and must never be printed by
+   * a missing sensor.
+   */
+  waterTempC: number | null;
+  doMgL: number | null;
+  waterPh: number | null;
   battery: { pct: number; voltage: number };
   socketOn: boolean;
 };

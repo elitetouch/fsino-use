@@ -200,15 +200,32 @@ function CycleRow({
   divider?: boolean;
   completed?: boolean;
 }) {
-  const { vertical, stockPlural } = useVertical();
+  const { vertical, stockPlural, cycle: cycleNounForRow } = useVertical();
   const StockGlyph = useStockIcon();
   const productionLabel = productionLabelFor(vertical, cycle.productionType);
   const completedDate = cycle.archivedAt ?? cycle.validUntil;
   const birds = cycle.currentBirds ?? cycle.placedBirds;
 
+  /**
+   * Where a batch row goes.
+   *
+   * Everywhere else this is the cycle page, and for poultry it
+   * still is. A pond goes to the Ponds dashboard with that batch
+   * selected, because the cycle page is the poultry screen and
+   * sending a fish farmer there was the whole complaint: they
+   * landed on a page built for birds, reworded, instead of the one
+   * built for water.
+   *
+   * The Ponds screen reads ?batch= and selects it, so the chips at
+   * the top stay in step with the row that was clicked.
+   */
+  const href = vertical === 'aquaculture'
+    ? `/ponds?batch=${cycle.id}`
+    : `/cycles/${cycle.id}`;
+
   return (
     <Link
-      href={`/cycles/${cycle.id}`}
+      href={href}
       className={cn(
         'group flex items-center gap-3 transition-colors',
         completed
@@ -227,7 +244,7 @@ function CycleRow({
 
       <div className="min-w-0 flex-1">
         <p className="truncate text-[0.84375rem] font-semibold text-[var(--color-brand-fg)]">
-          Cycle {ordinal} · {cycle.breed}
+          {cycleNounForRow} {ordinal} · {cycle.breed}
         </p>
         <p className="truncate text-[0.71875rem] text-[var(--color-brand-muted)]">
           {productionLabel ? `${productionLabel} · ` : ''}{birds.toLocaleString()} {stockPlural}
