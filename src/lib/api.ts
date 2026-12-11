@@ -695,6 +695,29 @@ export const endpoints = {
   pondBiomass: (flockId: string) =>
     unwrap<PondBiomassDto>(api.get(`/ponds/${flockId}/biomass`)),
 
+  /**
+   * The species a pond can be set to, with the oxygen floor each one
+   * implies. Server-owned: the floors are husbandry, not UI copy, so
+   * the list is fetched rather than duplicated here.
+   */
+  pondSpecies: () => unwrap<{ species: FishSpeciesOptionDto[] }>(api.get('/ponds/species')),
+
+  /**
+   * Set what is stocked in a pond.
+   *
+   * The route is named for the oxygen floor because that is what it
+   * was built for, but the species is the field that matters: it
+   * also drives the feeding ration, the growth curve and the harvest
+   * forecast. doMinMgL is read only for the 'custom' species.
+   */
+  setPondSpecies: (penId: string, species: string, doMinMgL?: number) =>
+    unwrap<{ pond: { id: string; name: string; species: string; species_label: string; do_min_mg_l: number; note: string | null } }>(
+      api.put(`/ponds/${penId}/oxygen-floor`, {
+        species,
+        ...(doMinMgL === undefined ? {} : { do_min_mg_l: doMinMgL }),
+      }),
+    ),
+
   createDailyRecord: (flockId: string, payload: CreateDailyRecordPayload) =>
     unwrap<{ record: DailyRecordDto; flockCurrentBirds: number; warnings: DailyRecordWarning[] }>(
       api.post(`/flocks/${flockId}/daily-records`, payload),
@@ -2021,6 +2044,14 @@ export type DailyRecordEventType =
  * number without that caveat feeds a pond for fish that are not
  * there. The caveat belongs next to the number, not in a tooltip.
  */
+export type FishSpeciesOptionDto = {
+  code: string;
+  label: string;
+  /** Null for 'custom', where the farmer supplies the figure. */
+  oxygen_floor_mg_l: number | null;
+  note: string | null;
+};
+
 export type PondBiomassDto = {
   batch: {
     id: string;

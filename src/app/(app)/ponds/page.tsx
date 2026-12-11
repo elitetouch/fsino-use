@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { SampleWeighIn } from '@/components/aquaculture/sample-weigh-in';
 import { PondFeedEntry } from '@/components/aquaculture/pond-feed-entry';
 import { PondTreatmentEntry } from '@/components/aquaculture/pond-treatment-entry';
+import { PondSpeciesPicker } from '@/components/aquaculture/pond-species-picker';
 
 /**
  * The aquaculture dashboard.
@@ -129,6 +130,19 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
             <span className="text-xs text-muted-foreground">{pond.species_label}</span>
           )}
         </div>
+
+        {/* Setting the species is the single highest-value thing an
+            unset pond can do, so it sits in the header rather than
+            in a settings screen. It drives the ration, the growth
+            curve, the harvest date and the oxygen alert, and until
+            it is answered all four stay silent. */}
+        {pond && (
+          <Gate perm="pens.update">
+            <div className="mt-3">
+              <PondSpeciesPicker penId={pond.id} currentSpecies={pond.species} />
+            </div>
+          </Gate>
+        )}
         <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           <Pair label="Stocked" value={batch.stocked?.toLocaleString() ?? '—'} />
           {/* Labelled as an estimate on the dashboard itself, not

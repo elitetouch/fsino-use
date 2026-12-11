@@ -60,6 +60,7 @@ const schema = z.object({
       message: 'Capacity must be a number',
     }),
   pen_type: z.string().optional().or(z.literal('')),
+  fish_species: z.string().optional().or(z.literal('')),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -97,11 +98,28 @@ export default function SetupPensPage() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', capacity: '' as unknown as number, pen_type: '' },
+    defaultValues: {
+      name: '',
+      capacity: '' as unknown as number,
+      pen_type: '',
+      fish_species: '',
+    },
+  });
+
+  /**
+   * The species list, for aquaculture only. Fetched rather than
+   * hardcoded: each entry carries the oxygen floor it implies, and
+   * that is husbandry the server owns.
+   */
+  const speciesOptions = useQuery({
+    queryKey: ['pond-species'],
+    queryFn: () => endpoints.pondSpecies(),
+    staleTime: Infinity,
+    enabled: vertical === 'aquaculture',
   });
 
   const create = useMutation({
-    mutationFn: async (payload: CreatePenPayload) => {
+    mutationFn: async (payload: CreatePenPayload & { fish_species?: string }) => {
       const created = await endpoints.createPen(payload);
 
       // For a cold room the type IS the temperature band — "Vaccine"
@@ -122,11 +140,44 @@ export default function SetupPensPage() {
         }
       }
 
+      /**
+       * Same shape as the cold room above, and for the same reason.
+       *
+       * A pond's species is not a label. It sets the feeding ration,
+       * the growth curve, the harvest forecast and the oxygen alert
+       * threshold, and a pond created without it goes quiet on all
+       * four while the farmer has every reason to believe they
+       * answered the question.
+       *
+       * They were, until now, answering a different one: the wizard
+       * asks for a "Species name" on the stock batch, which is the
+       * generic breed field relabelled and stores free text. Nothing
+       * in the product ever wrote pens.fish_species, so it was null
+       * on every pond.
+       *
+       * Not fatal, like the cold room: the pond exists either way
+       * and the species can be set from the Ponds screen.
+       */
+      if (vertical === 'aquaculture' && payload.fish_species) {
+        try {
+          await endpoints.setPondSpecies(created.pen.id, payload.fish_species);
+        } catch {
+          toast.message('Pond added, but the species was not saved.', {
+            description: 'Open Ponds to set it. Feeding guidance needs it.',
+          });
+        }
+      }
+
       return created;
     },
     onSuccess: () => {
       toast.success(`${unit} added.`);
-      form.reset({ name: '', capacity: '' as unknown as number, pen_type: '' });
+      form.reset({
+        name: '',
+        capacity: '' as unknown as number,
+        pen_type: '',
+        fish_species: '',
+      });
       qc.invalidateQueries({ queryKey: ['pens', farmId] });
       qc.invalidateQueries({ queryKey: ['cold-rooms'] });
     },
@@ -143,6 +194,7 @@ export default function SetupPensPage() {
       name: v.name,
       capacity: cap,
       pen_type: v.pen_type || undefined,
+      fish_species: v.fish_species || undefined,
     });
   }
 
@@ -283,6 +335,33 @@ export default function SetupPensPage() {
               </select>
             </div>
           </div>
+
+          {/* The species question, asked where the pond is made.
+              Required for aquaculture rather than optional: a pond
+              without it cannot be given a ration, a harvest date or
+              an oxygen alert, and discovering that weeks later is
+              worse than one more field now. */}
+          {vertical === 'aquaculture' && (
+            <div>
+              <Label htmlFor="fish_species">What will be stocked *</Label>
+              <select
+                id="fish_species"
+                {...form.register('fish_species')}
+                className="block h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3.5 text-[0.9375rem] text-[var(--color-brand-fg)] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
+              >
+                <option value="">Select…</option>
+                {(speciesOptions.data?.species ?? []).map((sp) => (
+                  <option key={sp.code} value={sp.code}>
+                    {sp.label}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1.5 text-xs">
+                This sets how much to feed, when to expect harvest, and the oxygen level we warn
+                you about. A catfish and a tilapia of the same size need different answers.
+              </p>
+            </div>
+          )}
 
           <Button type="submit" variant="outline" size="block" disabled={create.isPending}>
             {create.isPending && <Loader2 className="h-5 w-5 animate-spin" />}
