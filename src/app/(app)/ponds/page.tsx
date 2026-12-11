@@ -196,7 +196,18 @@ function PondFigures({ data }: { data: PondBiomassDto }) {
                 note={`${biomass.ration.percent_low}–${biomass.ration.percent_high}% of biomass`}
               />
             ) : (
-              <Big label="Feed today" value="—" note="No species set" />
+              /* Two different reasons produce no ration, and saying
+                 the wrong one sends the farmer looking for a setting
+                 that is already filled in. A pond set to Custom gets
+                 no band on purpose: the operator told us they know
+                 their own numbers, and inventing a percentage for an
+                 unnamed species would be a guess dressed as guidance.
+                 Only an unset pond is missing an answer. */
+              <Big
+                label="Feed today"
+                value="—"
+                note={pond?.species === 'custom' ? 'Custom species' : 'No species set'}
+              />
             )}
           </div>
 
