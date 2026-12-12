@@ -1,41 +1,49 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Share, Plus, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
+
+import { currentIosContext, installSteps } from '@/lib/ios-install';
 
 const DISMISS_KEY = 'fsm.iosInstall.dismissedAt';
 const DISMISS_TTL_MS = 7 * 24 * 60 * 60_000; // 7 days
 
 /**
- * "Add to Home Screen" hint shown only to iOS Safari users who haven't
- * installed the PWA yet. iOS has no native install prompt API, so we
- * show a soft instructional toast on first useful interaction.
+ * "Add to Home Screen" hint for any iOS browser that has not installed
+ * the app yet. iOS has no native install prompt API, so we show a soft
+ * instructional toast.
  *
- * Why this matters for offline:
- *   - iOS Safari evicts non-installed-site storage after 7 days of
- *     inactivity. Once added to home screen, storage is persistent
- *     and the user gets a real standalone window.
+ * Why this matters:
+ *   - NOTIFICATIONS. iOS delivers web push only to a site on the Home
+ *     Screen, whatever the browser, because they all run on WebKit. A
+ *     farmer in a tab cannot receive an alert at all.
+ *   - Offline. iOS evicts non-installed-site storage after 7 days of
+ *     inactivity. Installed, storage is persistent.
+ *
+ * This used to show ONLY to Safari, by excluding CriOS, FxiOS and
+ * EdgiOS. The reasoning was sound, since Chrome's share menu is not
+ * Safari's and Safari's instructions would have been wrong there, but
+ * the effect was that a Chrome-on-iPhone farmer never saw any hint,
+ * could not receive notifications, and had no way to find out why.
+ * Every iOS browser gets the hint now, each with instructions for its
+ * own menu.
  *
  * Behaviour:
- *   - Detects iOS Safari (not Chrome on iOS, not standalone PWA).
- *   - Shows after the user has been on the page for 8 seconds (not
- *     immediately — gives time to read the page first).
+ *   - Any iOS browser, not already installed.
+ *   - Shows after 8 seconds, so the page can be read first.
  *   - Dismiss persists for 7 days in localStorage.
  */
 export function IosInstallPrompt() {
   const [visible, setVisible] = useState(false);
+  const [steps, setSteps] = useState('');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const ua = navigator.userAgent;
-    const isIOS = /iPad|iPhone|iPod/.test(ua) && !(window as unknown as { MSStream?: unknown }).MSStream;
-    const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
-    const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+    const ios = currentIosContext();
+    if (!ios.needsInstall) return;
 
-    if (!isIOS || !isSafari || isStandalone) return;
+    setSteps(installSteps(ios.browser));
 
     let dismissedAt = 0;
     try {
@@ -72,15 +80,14 @@ export function IosInstallPrompt() {
         </div>
         <div className="flex-1">
           <p className="text-sm font-bold text-[var(--color-brand-fg)]">
-            Install Farm Support Innovation on this iPhone
+            Turn on alerts for this iPhone
           </p>
           <p className="mt-1 text-xs leading-relaxed text-[var(--color-brand-muted)]">
-            Tap{' '}
-            <span className="inline-flex h-5 w-5 -translate-y-0.5 items-center justify-center rounded-md bg-[var(--color-brand-surface-soft)] align-middle">
-              <Share className="h-3 w-3" />
-            </span>{' '}
-            then <strong>Add to Home Screen</strong>. It works offline and keeps
-            your records safe.
+            {/* Notifications first. It is the reason most farmers need to
+                install, and the one thing a tab can never do. */}
+            Alerts about your farm can only reach an iPhone from the Home
+            Screen app. {steps} It works offline too, and keeps your records
+            safe.
           </p>
         </div>
         <button

@@ -17,6 +17,7 @@
  */
 
 import { endpoints } from '@/lib/api';
+import { currentIosContext, installReason, type IosBrowser } from '@/lib/ios-install';
 
 export type PushSupport =
   | { supported: true }
@@ -45,18 +46,31 @@ export function checkPushSupport(): PushSupport {
     return { supported: false, reason: 'Not available during server render.' };
   }
 
+  /**
+   * iOS is checked FIRST, before the capability probes below.
+   *
+   * This used to sit inside the `PushManager` branch, which meant the
+   * iPhone explanation only appeared if that one API happened to be
+   * the missing piece. On an iOS browser tab the APIs go missing in
+   * more than one order: some builds have no `navigator.serviceWorker`
+   * at all, and those farmers were told "This browser has no service
+   * worker support", which is true, useless, and not something they
+   * can act on.
+   *
+   * Whatever is missing, the cause on an iOS tab is always the same
+   * and so is the remedy, so say it plainly and name the browser's own
+   * share menu.
+   */
+  const ios = currentIosContext();
+  if (ios.needsInstall) {
+    return { supported: false, reason: installReason(ios.browser) };
+  }
+
   if (!('serviceWorker' in navigator)) {
     return { supported: false, reason: 'This browser has no service worker support.' };
   }
 
   if (!('PushManager' in window)) {
-    if (isIos() && !isStandalone()) {
-      return {
-        supported: false,
-        reason:
-          'On iPhone, notifications only work once the app is added to your Home Screen. Tap Share, then "Add to Home Screen", and open it from there.',
-      };
-    }
     return { supported: false, reason: 'This browser does not support push notifications.' };
   }
 
@@ -65,18 +79,6 @@ export function checkPushSupport(): PushSupport {
   }
 
   return { supported: true };
-}
-
-function isIos(): boolean {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent);
-}
-
-function isStandalone(): boolean {
-  return (
-    window.matchMedia('(display-mode: standalone)').matches ||
-    // Safari's non-standard flag, still the only reliable iOS signal.
-    (window.navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
 }
 
 /** Current state, without prompting for anything. */
@@ -98,6 +100,84 @@ export async function getPushState(): Promise<PushState> {
 }
 
 /**
+ * The server's VAPID key, fetched ahead of the tap.
+ *
+ * `undefined` means "not primed yet", `''` means "primed and the
+ * server has no key". The empty string is a real answer and must not
+ * be confused with the absence of one, which is why this is not a
+ * plain `string | null`.
+ */
+let primedVapidKey: string | undefined;
+
+/**
+ * The in-flight fetch, so concurrent callers share one request.
+ *
+ * Guarding on primedVapidKey alone is not enough: React StrictMode
+ * invokes mount effects twice, and both calls start before either
+ * resolves, so both see `undefined` and both fetch. Verified in the
+ * dev server, which issued two GETs for the key.
+ */
+let primingInFlight: Promise<void> | null = null;
+
+/**
+ * Fetch the VAPID key now so enablePush() does not have to.
+ *
+ * Call this when the UI that offers the toggle appears. It is the
+ * reason enablePush() can ask for permission without awaiting
+ * anything, which is what WebKit requires. Failures are swallowed on
+ * purpose: this is an optimisation, and enablePush() falls back to
+ * fetching the key itself.
+ */
+export function primeVapidKey(): Promise<void> {
+  if (primedVapidKey !== undefined) return Promise.resolve();
+  if (primingInFlight !== null) return primingInFlight;
+
+  primingInFlight = (async () => {
+    try {
+      const { publicKey } = await endpoints.getVapidKey();
+      primedVapidKey = publicKey ?? '';
+    } catch {
+      // Leave it unprimed so enablePush() retries it inline.
+    } finally {
+      primingInFlight = null;
+    }
+  })();
+
+  return primingInFlight;
+}
+
+/** Synchronous, so it can run inside a user gesture. */
+function readPrimedVapidKey(): string | undefined {
+  return primedVapidKey;
+}
+
+/** Test seam: forget the primed key. */
+export function resetPrimedVapidKeyForTests(): void {
+  primedVapidKey = undefined;
+  primingInFlight = null;
+}
+
+/**
+ * What to say when permission comes back denied.
+ *
+ * "Turn them back on in your browser settings" is wrong on iPhone.
+ * There is no per-site notification switch in iOS Safari's settings;
+ * an installed web app gets its own entry in the iOS Settings app,
+ * alongside native apps, and that is the only place it can be
+ * reversed. Sending a farmer to the wrong screen costs them the
+ * afternoon and leaves them believing the app is broken.
+ */
+function deniedMessage(): string {
+  const ios = currentIosContext();
+
+  if (ios.isIos) {
+    return 'Notifications are turned off for this app. iPhone will not ask again, so open the iOS Settings app, find "Farm Support Innovation" in the app list, tap Notifications and allow them. Then come back and try again.';
+  }
+
+  return 'Notifications are blocked for this site. Turn them back on in your browser settings, then try again.';
+}
+
+/**
  * Turn push on for this device.
  *
  * Throws with a human-readable message on failure — every caller shows
@@ -109,25 +189,49 @@ export async function enablePush(): Promise<void> {
     throw new Error(support.reason);
   }
 
-  // Fetch the key BEFORE prompting. If the server has no VAPID key
-  // configured, prompting first would burn the user's one-shot
-  // permission decision on a feature that cannot work — and a denied
-  // permission cannot be re-requested, only changed in browser settings.
-  const { publicKey } = await endpoints.getVapidKey();
-  if (!publicKey) {
+  /**
+   * requestPermission() runs FIRST, before any await.
+   *
+   * WebKit requires this call to happen on a live user gesture and
+   * consumes the activation when it prompts. If anything is awaited
+   * between the farmer's tap and this line, the activation is gone by
+   * the time it runs, and Safari resolves 'denied' WITHOUT ever
+   * drawing the prompt. The farmer then saw "Notifications are
+   * blocked for this site", was sent into Settings looking for a
+   * switch they had never been offered, and the denial is permanent:
+   * once iOS resolves denied, script can never prompt again.
+   *
+   * This function used to `await endpoints.getVapidKey()` here, on
+   * purpose, so a server with no VAPID key could not burn the user's
+   * one-shot decision. Sound reasoning, and on iOS it was exactly
+   * what broke the feature. Chrome on Android is lenient about
+   * activation, which is why this only ever showed up on iPhones.
+   *
+   * The original protection is kept by priming the key beforehand:
+   * primeVapidKey() is called when the Settings card mounts, long
+   * before the tap, so readPrimedVapidKey() below is synchronous and
+   * the gesture survives. If priming has not happened the key is
+   * fetched after the grant instead, which costs a wasted permission
+   * only in the case where the server is misconfigured.
+   */
+  const primed = readPrimedVapidKey();
+  if (primed === '') {
     throw new Error('Push is not configured on the server yet.');
   }
 
   const permission = await Notification.requestPermission();
 
   if (permission === 'denied') {
-    throw new Error(
-      'Notifications are blocked for this site. Turn them back on in your browser settings, then try again.',
-    );
+    throw new Error(deniedMessage());
   }
   if (permission !== 'granted') {
     // 'default' — the user dismissed the prompt without choosing.
     throw new Error('Notification permission was not granted.');
+  }
+
+  const publicKey = primed ?? (await endpoints.getVapidKey()).publicKey;
+  if (!publicKey) {
+    throw new Error('Push is not configured on the server yet.');
   }
 
   const registration = await navigator.serviceWorker.ready;
@@ -223,26 +327,42 @@ async function registerWithBackend(subscription: PushSubscription): Promise<void
   });
 }
 
-/** Best-effort label so the device list in settings is recognisable. */
+/**
+ * Best-effort label so the device list in settings is recognisable.
+ *
+ * The iOS browsers are named from the shared detector rather than the
+ * desktop patterns below. Chrome on an iPhone sends `CriOS/`, not
+ * `Chrome/`, so it fell through to the Safari arm and every iPhone in
+ * a farmer's device list said "Safari on iPhone" whatever they were
+ * using. Harmless until someone is trying to work out which of their
+ * two phones stopped receiving alerts.
+ */
 function describeDevice(): string {
   const ua = navigator.userAgent;
+  const ios = currentIosContext();
 
-  const browser = /Edg\//.test(ua)
-    ? 'Edge'
-    : /OPR\//.test(ua)
-      ? 'Opera'
-      : /Chrome\//.test(ua)
-        ? 'Chrome'
-        : /Firefox\//.test(ua)
-          ? 'Firefox'
-          : /Safari\//.test(ua)
-            ? 'Safari'
-            : 'Browser';
+  const browser = ios.isIos
+    ? iosBrowserLabel(ios.browser)
+    : /Edg\//.test(ua)
+      ? 'Edge'
+      : /OPR\//.test(ua)
+        ? 'Opera'
+        : /Chrome\//.test(ua)
+          ? 'Chrome'
+          : /Firefox\//.test(ua)
+            ? 'Firefox'
+            : /Safari\//.test(ua)
+              ? 'Safari'
+              : 'Browser';
 
   const platform = /Android/.test(ua)
     ? 'Android'
-    : isIos()
-      ? 'iPhone'
+    : ios.isIos
+      ? // An installed app and a browser tab are different things to a
+        // farmer looking for the one that went quiet.
+        ios.isStandalone
+        ? 'iPhone (installed)'
+        : 'iPhone'
       : /Windows/.test(ua)
         ? 'Windows'
         : /Mac OS X/.test(ua)
@@ -250,6 +370,21 @@ function describeDevice(): string {
           : 'device';
 
   return `${browser} on ${platform}`.slice(0, 120);
+}
+
+function iosBrowserLabel(browser: IosBrowser): string {
+  switch (browser) {
+    case 'safari':
+      return 'Safari';
+    case 'chrome':
+      return 'Chrome';
+    case 'firefox':
+      return 'Firefox';
+    case 'edge':
+      return 'Edge';
+    default:
+      return 'Browser';
+  }
 }
 
 /**
