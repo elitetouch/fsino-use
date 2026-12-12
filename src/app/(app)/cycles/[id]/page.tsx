@@ -323,10 +323,17 @@ function ResultsTab({
                 screen. The buttons, the sheet and the mutation used
                 to live here, which meant a fish farmer could only
                 finish a batch by coming to this poultry page. */}
+            {/* This screen says "Cycle 1" and "Cycle results"
+                throughout, and said "Complete cycle" before the
+                close-out became shared. Both words stay as they
+                were: the vertical's cycle noun here is "Flock",
+                which would make the button read "Complete flock"
+                and the toast "Flock 1 completed". */}
             <CycleCloseOutActions
               cycle={cycle}
               unitName={pen?.name}
-              label={`${cycleNoun ?? 'Cycle'} ${ordinal}`}
+              label={`Cycle ${ordinal}`}
+              actionNoun="cycle"
             />
           </div>
         )}

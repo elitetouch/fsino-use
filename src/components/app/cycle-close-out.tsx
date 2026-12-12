@@ -32,6 +32,7 @@ export function CycleCloseOutActions({
   cycle,
   unitName,
   label,
+  actionNoun = 'cycle',
   onDone,
 }: {
   cycle: FlockDto;
@@ -45,12 +46,29 @@ export function CycleCloseOutActions({
    * in a confirmation is worse than no number.
    */
   label: string;
+  /**
+   * The word for the RUN in the button and the sheet title, as the
+   * surrounding screen already names it.
+   *
+   * Not taken from the vertical's cycle noun, which is what the
+   * first cut of this did, and it regressed poultry: that noun is
+   * "Flock", so a poultry house that had read "Complete cycle" for
+   * its whole life started reading "Complete flock". You complete a
+   * cycle; a flock is the birds in it.
+   *
+   * Each screen passes the word it uses elsewhere on itself. The
+   * poultry cycle page says Cycle 1 and Cycle results, so it says
+   * cycle. The Ponds screen calls a run a stock batch, so it says
+   * that. Defaulted to cycle, which is what every caller said
+   * before this component existed.
+   */
+  actionNoun?: string;
   /** Where to go once it closes. Defaults to the cycles list. */
   onDone?: () => void;
 }) {
   const router = useRouter();
   const qc = useQueryClient();
-  const { cycle: cycleNoun, unit: unitNoun } = useVertical();
+  const { unit: unitNoun } = useVertical();
   const [closeOut, setCloseOut] = useState<null | 'complete' | 'terminate'>(null);
 
   const archive = useMutation({
@@ -86,7 +104,7 @@ export function CycleCloseOutActions({
             disabled={archive.isPending}
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
-            Complete {(cycleNoun ?? 'cycle').toLowerCase()}
+            Complete {actionNoun}
           </Button>
           <Button
             variant="outline"
@@ -105,6 +123,7 @@ export function CycleCloseOutActions({
         <CloseOutSheet
           mode={closeOut}
           cycle={cycle}
+          actionNoun={actionNoun}
           penName={unitName}
           submitting={archive.isPending}
           onClose={() => setCloseOut(null)}
@@ -125,19 +144,18 @@ const CLOSE_OUT_REASONS: { value: FlockCloseOutReason; label: string }[] = [
 ];
 
 export function CloseOutSheet({
-  mode, cycle, penName, submitting, onClose, onSubmit,
+  mode, cycle, actionNoun = 'cycle', penName, submitting, onClose, onSubmit,
 }: {
   mode: 'complete' | 'terminate';
   cycle: FlockDto;
+  /** See CycleCloseOutActions: the screen's own word for the run. */
+  actionNoun?: string;
   penName?: string;
   submitting: boolean;
   onClose: () => void;
   onSubmit: (opts: ArchiveFlockOpts) => void;
 }) {
-  const { stock, unit, cycle: cycleNounSheet } = useVertical();
-  // "Complete cycle" on a pond read oddly next to a button saying
-  // "Complete stock batch". One word, taken from the vertical.
-  const cycleWord = (cycleNounSheet ?? 'cycle').toLowerCase();
+  const { stock, unit } = useVertical();
   const [finalBirds, setFinalBirds] = useState<string>(String(cycle.currentBirds ?? cycle.placedBirds ?? ''));
   const [avgWeight, setAvgWeight] = useState<string>('');
   const [reason, setReason] = useState<FlockCloseOutReason>('disease_outbreak');
@@ -184,8 +202,8 @@ export function CloseOutSheet({
             <div>
               <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">
                 {isComplete
-                  ? `Complete ${cycleWord}`
-                  : `End ${cycleWord} early`}
+                  ? `Complete ${actionNoun}`
+                  : `End ${actionNoun} early`}
               </p>
               <p className="text-[0.6875rem] text-[var(--color-brand-muted)]">
                 {isComplete

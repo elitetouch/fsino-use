@@ -15,6 +15,7 @@ import {
   type PondReconciliationDto,
 } from '@/lib/api';
 import { useCurrentFarmId } from '@/lib/farm-context';
+import { useVertical } from '@/lib/vertical';
 import { cn } from '@/lib/utils';
 import { SampleWeighIn } from '@/components/aquaculture/sample-weigh-in';
 import { PondFeedEntry } from '@/components/aquaculture/pond-feed-entry';
@@ -57,6 +58,8 @@ export default function PondsPage() {
    * their choice wins, and the URL is not rewritten underneath
    * them.
    */
+  // The screen's own word for a run, for the close-out button.
+  const { cycle: cycleNounForActions } = useVertical();
   const search = useSearchParams();
   const [selected, setSelected] = useState<string | null>(
     () => search?.get('batch') ?? null,
@@ -203,6 +206,7 @@ export default function PondsPage() {
               cycle={currentBatch}
               unitName={figures.data?.pond?.name}
               label={currentBatch.name ?? 'This batch'}
+              actionNoun={(cycleNounForActions ?? 'cycle').toLowerCase()}
             />
           )}
           </div>
