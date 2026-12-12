@@ -217,6 +217,7 @@ export default function PondsPage() {
                 <PondWaterReadings
                   flockId={current}
                   pondSpecies={figures.data?.pond?.species ?? null}
+                  penId={figures.data?.pond?.id ?? null}
                 />
               </div>
             )
