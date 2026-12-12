@@ -5,7 +5,7 @@ import { BellRing, BellOff, Loader2, Send, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { endpoints, apiErrorMessage } from '@/lib/api';
 import {
-  enablePush, disablePush, getPushState, type PushState,
+  enablePush, disablePush, getPushState, primeVapidKey, type PushState,
 } from '@/lib/push';
 
 /**
@@ -44,6 +44,22 @@ export function PushDeviceCard() {
 
   useEffect(() => {
     void refresh();
+
+    /**
+     * Fetch the VAPID key NOW, not when the farmer taps enable.
+     *
+     * WebKit requires Notification.requestPermission() to run on a
+     * live user gesture, and awaiting a network request between the
+     * tap and that call loses the activation: iOS then resolves
+     * 'denied' without ever showing the prompt, permanently. Priming
+     * here means enablePush() has the key in hand and can ask
+     * immediately.
+     *
+     * Deliberately not awaited and not surfaced. It is an
+     * optimisation, enablePush() falls back to fetching inline, and a
+     * failure here must not block the card from rendering.
+     */
+    void primeVapidKey();
   }, [refresh]);
 
   const onEnable = async () => {
