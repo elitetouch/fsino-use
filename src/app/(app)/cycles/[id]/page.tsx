@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useEffect, useState } from 'react';
+import { use, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -19,6 +19,7 @@ import {
   endpoints,
   type FlockDto, type PenDto,
 } from '@/lib/api';
+import { formatCycleNumber, numberCyclesByPen } from '@/lib/cycle-history';
 import { Gate } from '@/lib/access';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { readUser } from '@/lib/auth';
@@ -44,7 +45,7 @@ type Tab = 'results' | 'climate' | 'finance';
  */
 export default function CycleDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { unit: unitNoun, cycle: cycleNoun, stockPlural } = useVertical();
+  const { unit: unitNoun, cycle: cycleNoun, run: runNoun, stockPlural } = useVertical();
   const unitWord = unitNoun.toLowerCase();
   const cycleWord = (cycleNoun ?? 'cycle').toLowerCase();
   const farmId = useCurrentFarmId();
@@ -80,7 +81,21 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
   const cycle = (flocks.data?.flocks ?? []).find((f) => f.id === id);
   const pen: PenDto | undefined = (pens.data?.pens ?? []).find((p) => p.id === cycle?.penId);
   const allCycles: FlockDto[] = flocks.data?.flocks ?? [];
-  const ordinal = Math.max(1, allCycles.findIndex((c) => c.id === id) + 1);
+
+  /**
+   * "Cycle 3 (2026)": the third batch placed in THIS pen, started
+   * in 2026.
+   *
+   * This used to be the cycle's position in the farm-wide list,
+   * across every pen, in whatever order the API returned. A pen's
+   * first ever batch could read "Cycle 7" because six batches had
+   * been placed in other houses. One rule now, shared with the
+   * cycles list and the pen page, so the three agree.
+   */
+  const cycleLabel = useMemo(
+    () => formatCycleNumber(runNoun ?? 'Cycle', numberCyclesByPen(allCycles).get(id)),
+    [allCycles, id, runNoun],
+  );
 
   // Remember the last cycle this user opened on this farm so the
   // dashboard can land them back here next time. Only write once we've
@@ -176,7 +191,7 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
       ) : tab === 'finance' ? (
         <CycleFinanceTab flockId={cycle.id} />
       ) : (
-        <ResultsTab cycle={cycle} pen={pen} ordinal={ordinal} />
+        <ResultsTab cycle={cycle} pen={pen} cycleLabel={cycleLabel} />
       )}
 
       {/*
@@ -217,11 +232,11 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
 function ResultsTab({
   cycle,
   pen,
-  ordinal,
+  cycleLabel,
 }: {
   cycle: FlockDto;
   pen?: PenDto;
-  ordinal: number;
+  cycleLabel: string;
 }) {
   const { stockPlural, stockDrinksWater, hasVaccination, cycle: cycleNoun } = useVertical();
 
@@ -270,7 +285,7 @@ function ResultsTab({
             <Calendar className="h-4 w-4" strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
-            <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">Cycle {ordinal}</p>
+            <p className="text-[0.875rem] font-bold text-[var(--color-brand-fg)]">{cycleLabel}</p>
             {/*
               Birds still in the pen, and how old they are, on the
               first line of the screen.
@@ -326,7 +341,7 @@ function ResultsTab({
             <CycleCloseOutActions
               cycle={cycle}
               unitName={pen?.name}
-              label={`${cycleNoun ?? 'Cycle'} ${ordinal}`}
+              label={cycleLabel}
             />
           </div>
         )}
