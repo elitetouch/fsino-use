@@ -9,6 +9,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/app/page-header';
 import { endpoints, type FlockDto, type PenDto } from '@/lib/api';
+import {
+  formatCycleNumber, numberCyclesByPen, penTotals,
+  type CycleNumber, type StockTotals,
+} from '@/lib/cycle-history';
 import { Gate } from '@/lib/access';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { fmtDate } from '@/lib/format';
@@ -51,7 +55,13 @@ export default function PenDetailPage({ params }: { params: Promise<{ id: string
   });
 
   const pen: PenDto | undefined = pens.data?.pens.find((p) => p.id === id);
-  const cycles: FlockDto[] = history.data?.flocks ?? [];
+  // Memoised because four hooks below depend on it. Without this
+  // the `?? []` builds a fresh array on every render and every one
+  // of them recomputes.
+  const cycles: FlockDto[] = useMemo(
+    () => history.data?.flocks ?? [],
+    [history.data?.flocks],
+  );
 
   const active = useMemo(
     () => cycles.find((c) => c.isActive !== false && !c.archivedAt),
@@ -61,6 +71,12 @@ export default function PenDetailPage({ params }: { params: Promise<{ id: string
     () => cycles.filter((c) => c.archivedAt || c.isActive === false),
     [cycles],
   );
+
+  // Same numbering the cycles list and the cycle page use. This
+  // screen used to count backwards from the list length, so every
+  // row shifted when a cycle was added or archived.
+  const cycleNumbers = useMemo(() => numberCyclesByPen(cycles), [cycles]);
+  const totals = useMemo(() => penTotals(cycles, id), [cycles, id]);
 
   return (
     <div className="space-y-5">
@@ -97,13 +113,17 @@ export default function PenDetailPage({ params }: { params: Promise<{ id: string
       {/* Pen status card */}
       {pen && <PenStatusCard pen={pen} active={active} />}
 
+      {totals.cyclesRun > 0 && (
+        <PenHistoryCard totals={totals} />
+      )}
+
       {/* Active cycle */}
       {active && (
         <section>
           <h2 className="mb-2 text-[0.75rem] font-semibold tracking-tight text-[var(--color-brand-primary-deep)]">
             Active cycle
           </h2>
-          <CycleRow cycle={active} ordinal={cycles.length - past.length} />
+          <CycleRow cycle={active} cycleNumber={cycleNumbers.get(active.id)} />
         </section>
       )}
 
@@ -138,7 +158,7 @@ export default function PenDetailPage({ params }: { params: Promise<{ id: string
               <CycleRow
                 key={c.id}
                 cycle={c}
-                ordinal={past.length - i}
+                cycleNumber={cycleNumbers.get(c.id)}
                 divider={i < past.length - 1}
                 completed
               />
@@ -146,6 +166,95 @@ export default function PenDetailPage({ params }: { params: Promise<{ id: string
           </div>
         )}
       </section>
+    </div>
+  );
+}
+
+/**
+ * What this pen has done over its life.
+ *
+ * Two stock figures, both labelled, never one called "total". A
+ * farmer asking how many birds a house has holds two different
+ * questions at once: everything it has ever raised, and what is
+ * standing in it this morning. Printing one number under the word
+ * "total" guarantees half of them read it as the other.
+ */
+function PenHistoryCard({ totals }: { totals: StockTotals }) {
+  // `stock` is the vertical's own singular. Do not build one by
+  // dropping an "s" from the plural: this app has already shipped
+  // "fishs" to a live pond doing that, and "fish".replace(/s$/)
+  // gives "fih".
+  const { unit, stock, stockPlural } = useVertical();
+  // The generic word ("pen", "pond"), never the unit's name.
+  // Lowercasing a proper name gave "everything ever put in this
+  // house a".
+  const unitWord = unit.toLowerCase();
+  const stockWord = stock.toLowerCase();
+
+  return (
+    <article className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
+      <h2 className="text-[0.75rem] font-semibold tracking-tight text-[var(--color-brand-primary-deep)]">
+        This {unit.toLowerCase()} so far
+      </h2>
+
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-4">
+        <Figure
+          value={totals.cyclesRun.toLocaleString()}
+          label={totals.cyclesRun === 1 ? 'Cycle run' : 'Cycles run'}
+          note={
+            totals.cyclesRunning > 0
+              ? `${totals.cyclesRunning} running now`
+              : 'None running now'
+          }
+        />
+        <Figure
+          value={totals.stockPlacedAllTime.toLocaleString()}
+          label={`${stockPlural} placed, all time`}
+          note={`Everything ever put in this ${unitWord}`}
+        />
+        <Figure
+          value={totals.stockOnFarmNow.toLocaleString()}
+          label={`${stockPlural} here now`}
+          note={
+            totals.stockOnFarmNow === 0
+              ? `This ${unitWord} is empty`
+              : `Alive in this ${unitWord} today`
+          }
+        />
+      </dl>
+
+      <p className="mt-4 text-[0.6875rem] leading-relaxed text-[var(--color-brand-muted)]">
+        {/* Spelled out, because the two stock figures look like a
+            contradiction to anyone who has not been told they
+            answer different questions. */}
+        Placed all time counts every {stockWord} you have ever put in this{' '}
+        {unitWord}, across every cycle, finished ones included. Here now
+        counts only what is alive in it today.
+      </p>
+    </article>
+  );
+}
+
+function Figure({
+  value,
+  label,
+  note,
+}: {
+  value: string;
+  label: string;
+  note: string;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--color-brand-muted)]">
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-[1.375rem] font-bold leading-none tabular-nums text-[var(--color-brand-fg)]">
+        {value}
+      </dd>
+      <p className="mt-1 text-[0.6875rem] leading-snug text-[var(--color-brand-muted)]">
+        {note}
+      </p>
     </div>
   );
 }
@@ -191,16 +300,16 @@ function PenStatusCard({ pen, active }: { pen: PenDto; active?: FlockDto }) {
 
 function CycleRow({
   cycle,
-  ordinal,
+  cycleNumber,
   divider = false,
   completed = false,
 }: {
   cycle: FlockDto;
-  ordinal: number;
+  cycleNumber: CycleNumber | undefined;
   divider?: boolean;
   completed?: boolean;
 }) {
-  const { vertical, stockPlural, cycle: cycleNounForRow } = useVertical();
+  const { vertical, stockPlural, run: runNoun } = useVertical();
   const StockGlyph = useStockIcon();
   const productionLabel = productionLabelFor(vertical, cycle.productionType);
   const completedDate = cycle.archivedAt ?? cycle.validUntil;
@@ -244,7 +353,7 @@ function CycleRow({
 
       <div className="min-w-0 flex-1">
         <p className="truncate text-[0.84375rem] font-semibold text-[var(--color-brand-fg)]">
-          {cycleNounForRow} {ordinal} · {cycle.breed}
+          {formatCycleNumber(runNoun ?? 'Cycle', cycleNumber)} · {cycle.breed}
         </p>
         <p className="truncate text-[0.71875rem] text-[var(--color-brand-muted)]">
           {productionLabel ? `${productionLabel} · ` : ''}{birds.toLocaleString()} {stockPlural}

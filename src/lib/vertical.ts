@@ -47,6 +47,32 @@ export type VerticalConfig = {
    * in the setup stepper.
    */
   cyclePlural: string | null;
+  /**
+   * What ONE NUMBERED RUN is called, where that differs from
+   * `cycle`.
+   *
+   * Poultry needs both words and they are not the same thing. A
+   * flock is the birds; a cycle is the run they live through. The
+   * poultry UI has always said "New flock" when you create one and
+   * "Cycle history", "Active cycle", "Cycle results" when it talks
+   * about the run, and a farmer numbers the run: "cycle 3 in that
+   * pen", never "flock 3".
+   *
+   * Using `cycle` for both printed "Flock 4 (2026)" on the pen page
+   * while the heading right above it said "Cycle history", and
+   * "Complete flock" on a button that had read "Complete cycle"
+   * for years.
+   *
+   * Every other vertical uses one word for both, so this just
+   * repeats `cycle` there.
+   */
+  run: string | null;
+  /**
+   * Spelled out for the same reason as `cyclePlural`: "Stock batch"
+   * pluralises to "Stock batches", and this project has already
+   * shipped "fishs" to a live pond by adding an "s".
+   */
+  runPlural: string | null;
   hasCycles: boolean;
   /**
    * What is actually inside the unit: a bird, a fish, a plant.
@@ -266,6 +292,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     unitPlural: 'Pens',
     cycle: 'Flock',
     cyclePlural: 'Flocks',
+    run: 'Cycle',
+    runPlural: 'Cycles',
     hasCycles: true,
     stock: 'bird',
     stockPlural: 'birds',
@@ -300,6 +328,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     unitPlural: 'Bays',
     cycle: 'Crop',
     cyclePlural: 'Crops',
+    run: 'Crop',
+    runPlural: 'Crops',
     hasCycles: true,
     stock: 'plant',
     stockPlural: 'plants',
@@ -334,6 +364,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     unitPlural: 'Plots',
     cycle: 'Crop',
     cyclePlural: 'Crops',
+    run: 'Crop',
+    runPlural: 'Crops',
     hasCycles: true,
     stock: 'plant',
     stockPlural: 'plants',
@@ -372,6 +404,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     // reaches for a current cycle has to check hasCycles first.
     cycle: null,
     cyclePlural: null,
+    run: null,
+    runPlural: null,
     hasCycles: false,
     stock: 'item',
     stockPlural: 'items',
@@ -414,6 +448,8 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     unitPlural: 'Ponds',
     cycle: 'Stock batch',
     cyclePlural: 'Stock batches',
+    run: 'Stock batch',
+    runPlural: 'Stock batches',
     hasCycles: true,
     stock: 'fish',
     stockPlural: 'fish',

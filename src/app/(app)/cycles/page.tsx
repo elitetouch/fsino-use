@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Bird, Search, Plus, ChevronRight, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageHeader } from '@/components/app/page-header';
 import { endpoints, type FlockDto, type PenDto } from '@/lib/api';
+import { formatCycleNumber, numberCyclesByPen, type CycleNumber } from '@/lib/cycle-history';
 import { Gate } from '@/lib/access';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
@@ -48,6 +49,19 @@ export default function CyclesPage() {
   });
 
   const all = flocks.data?.flocks ?? [];
+
+  /**
+   * Numbered from the WHOLE list, before any filtering.
+   *
+   * The row used to be numbered by its position in the filtered
+   * list, so the same cycle read "Cycle 2" under All pens and
+   * "Cycle 1" once its pen was picked, and changed again under
+   * Running. The number moved while the farmer clicked. It is a
+   * name, so it is worked out once from everything the farm has
+   * ever run and does not care what is on screen.
+   */
+  const cycleNumbers = useMemo(() => numberCyclesByPen(all), [all]);
+
   const activeCount = all.filter((c) => c.archivedAt == null).length;
   const completedCount = all.length - activeCount;
 
@@ -136,7 +150,7 @@ export default function CyclesPage() {
             <CycleRow
               key={c.id}
               cycle={c}
-              ordinal={i + 1}
+              cycleNumber={cycleNumbers.get(c.id)}
               pens={pens.data?.pens ?? []}
               divider={i < cycles.length - 1}
             />
@@ -149,16 +163,16 @@ export default function CyclesPage() {
 
 function CycleRow({
   cycle,
-  ordinal,
+  cycleNumber,
   pens,
   divider,
 }: {
   cycle: FlockDto;
-  ordinal: number;
+  cycleNumber: CycleNumber | undefined;
   pens: PenDto[];
   divider: boolean;
 }) {
-  const { vertical, stockPlural } = useVertical();
+  const { vertical, stockPlural, run: runNoun } = useVertical();
   const stockPluralWord = stockPlural.toLowerCase();
   const productionLabel = productionLabelFor(vertical, cycle.productionType);
   const pen = pens.find((p) => p.id === cycle.penId);
@@ -188,7 +202,7 @@ function CycleRow({
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[0.84375rem] font-semibold text-[var(--color-brand-fg)]">
-          Cycle {ordinal} · {cycle.breed}
+          {formatCycleNumber(runNoun ?? 'Cycle', cycleNumber)} · {cycle.breed}
         </p>
         <p className="truncate text-[0.71875rem] text-[var(--color-brand-muted)]">
           {/* Birds still in the pen, not birds placed. Scanning this

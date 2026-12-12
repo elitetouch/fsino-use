@@ -50,7 +50,12 @@ export function CycleCloseOutActions({
 }) {
   const router = useRouter();
   const qc = useQueryClient();
-  const { cycle: cycleNoun, unit: unitNoun } = useVertical();
+  /**
+   * `run`, not `cycle`. Poultry's cycle noun is "Flock", so this
+   * button read "Complete flock" on a page whose every other word
+   * said cycle. You complete a cycle; a flock is the birds in it.
+   */
+  const { run: runNoun, unit: unitNoun } = useVertical();
   const [closeOut, setCloseOut] = useState<null | 'complete' | 'terminate'>(null);
 
   const archive = useMutation({
@@ -86,7 +91,7 @@ export function CycleCloseOutActions({
             disabled={archive.isPending}
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
-            Complete {(cycleNoun ?? 'cycle').toLowerCase()}
+            Complete {(runNoun ?? 'cycle').toLowerCase()}
           </Button>
           <Button
             variant="outline"
@@ -134,10 +139,9 @@ export function CloseOutSheet({
   onClose: () => void;
   onSubmit: (opts: ArchiveFlockOpts) => void;
 }) {
-  const { stock, unit, cycle: cycleNounSheet } = useVertical();
-  // "Complete cycle" on a pond read oddly next to a button saying
-  // "Complete stock batch". One word, taken from the vertical.
-  const cycleWord = (cycleNounSheet ?? 'cycle').toLowerCase();
+  // Same word as the button that opened this sheet.
+  const { stock, unit, run: runNounSheet } = useVertical();
+  const cycleWord = (runNounSheet ?? 'cycle').toLowerCase();
   const [finalBirds, setFinalBirds] = useState<string>(String(cycle.currentBirds ?? cycle.placedBirds ?? ''));
   const [avgWeight, setAvgWeight] = useState<string>('');
   const [reason, setReason] = useState<FlockCloseOutReason>('disease_outbreak');

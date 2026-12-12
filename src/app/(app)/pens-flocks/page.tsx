@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Plus, Warehouse } from 'lucide-react';
@@ -10,6 +10,7 @@ import { FlockCard } from '@/components/app/flock-card';
 import { useStockIcon } from '@/components/app/stock-icon';
 import { useVertical } from '@/lib/vertical';
 import { endpoints, type PenDto, type FlockDto } from '@/lib/api';
+import { farmTotals, type FarmTotals } from '@/lib/cycle-history';
 import { Gate } from '@/lib/access';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
@@ -25,7 +26,7 @@ type Tab = 'pens' | 'flocks';
  * their respective detail pages.
  */
 export default function PensFlocksPage() {
-  const { unit, unitPlural, cycle, cyclePlural } = useVertical();
+  const { unit, unitPlural, cycle, cyclePlural, runPlural } = useVertical();
   const StockGlyph = useStockIcon();
   const unitWord = unit.toLowerCase();
   const unitsWord = unitPlural.toLowerCase();
@@ -40,14 +41,25 @@ export default function PensFlocksPage() {
     enabled: !!farmId,
   });
 
+  /**
+   * Every cycle, finished ones included.
+   *
+   * This asked for live cycles only, so the tab counted 3 on a
+   * farm that had run thirty, and there was no way to see how much
+   * the farm had done. A farm's history is most of what it is.
+   */
   const flocks = useQuery({
-    queryKey: flocksKey(farmId),
-    queryFn: () => endpoints.listFlocks(),
+    queryKey: flocksKey(farmId, { includeArchived: true }),
+    queryFn: () => endpoints.listFlocks({ includeArchived: true }),
     enabled: !!farmId,
   });
 
   const penCount = pens.data?.pens.length ?? 0;
   const flockCount = flocks.data?.flocks.length ?? 0;
+  const totals = useMemo(
+    () => farmTotals(flocks.data?.flocks ?? []),
+    [flocks.data?.flocks],
+  );
 
   return (
     <div className="space-y-5">
@@ -77,6 +89,10 @@ export default function PensFlocksPage() {
         }
       />
 
+      {totals.cyclesRun > 0 && (
+        <FarmTotalsCard totals={totals} unitsWord={unitsWord} />
+      )}
+
       {/* Tab strip */}
       <div className="inline-flex rounded-lg bg-[var(--color-brand-surface-soft)] p-0.5">
         <TabButton
@@ -90,7 +106,7 @@ export default function PensFlocksPage() {
           active={tab === 'flocks'}
           onClick={() => setTab('flocks')}
           icon={StockGlyph}
-          label={cyclePlural ?? 'Cycles'}
+          label={runPlural ?? cyclePlural ?? 'Cycles'}
           count={flockCount}
         />
       </div>
@@ -100,6 +116,100 @@ export default function PensFlocksPage() {
       ) : (
         <FlocksView flocks={flocks.data?.flocks ?? []} loading={flocks.isLoading} />
       )}
+    </div>
+  );
+}
+
+/**
+ * What the whole farm has done.
+ *
+ * Mirrors the card on a single pen, with the same two stock
+ * figures and the same reason for showing both: "how many birds
+ * does this farm have" has two honest answers, and a single
+ * number labelled "total" is read as whichever one the reader
+ * had in mind.
+ */
+/** "stock batches" -> "Stock batches". Only the first letter, so a
+ *  two-word noun keeps its shape. */
+function sentenceCase(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+function FarmTotalsCard({
+  totals,
+  unitsWord,
+}: {
+  totals: FarmTotals;
+  unitsWord: string;
+}) {
+  // The run words, not the stock words. This card sits above a
+  // card that counts the same thing, and "Flocks run 5" next to
+  // "Cycles run 4" reads as two different figures.
+  const { stock, stockPlural, run, runPlural } = useVertical();
+  const runsWord = (runPlural ?? 'cycles').toLowerCase();
+  const oneCycle = (run ?? 'cycle').toLowerCase();
+
+  return (
+    <article className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-5">
+      <h2 className="text-[0.75rem] font-semibold tracking-tight text-[var(--color-brand-primary-deep)]">
+        Your farm so far
+      </h2>
+
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
+        <FarmFigure
+          value={totals.cyclesRun.toLocaleString()}
+          label={`${sentenceCase(totals.cyclesRun === 1 ? oneCycle : runsWord)} run`}
+          note="Since you started"
+        />
+        <FarmFigure
+          value={totals.cyclesRunning.toLocaleString()}
+          label="Running now"
+          note={totals.cyclesRunning === 0 ? 'Nothing in progress' : `Across your ${unitsWord}`}
+        />
+        <FarmFigure
+          value={totals.stockPlacedAllTime.toLocaleString()}
+          label={`${stockPlural} placed, all time`}
+          note="Every one you have ever stocked"
+        />
+        <FarmFigure
+          value={totals.stockOnFarmNow.toLocaleString()}
+          label={`${stockPlural} on the farm now`}
+          note={totals.stockOnFarmNow === 0 ? 'Your farm is empty' : 'Alive today'}
+        />
+      </dl>
+
+      <p className="mt-4 text-[0.6875rem] leading-relaxed text-[var(--color-brand-muted)]">
+        {/* The two stock figures read like a contradiction unless
+            somebody says what each one counts. */}
+        Placed all time adds up every {stock.toLowerCase()} you have ever
+        stocked, across every {oneCycle} you have run, finished ones included.
+        On the farm now counts only what is alive in your {unitsWord} today.
+        You have used {totals.pensUsed.toLocaleString()} of your {unitsWord}.
+      </p>
+    </article>
+  );
+}
+
+function FarmFigure({
+  value,
+  label,
+  note,
+}: {
+  value: string;
+  label: string;
+  note: string;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--color-brand-muted)]">
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-[1.375rem] font-bold leading-none tabular-nums text-[var(--color-brand-fg)]">
+        {value}
+      </dd>
+      <p className="mt-1 text-[0.6875rem] leading-snug text-[var(--color-brand-muted)]">
+        {note}
+      </p>
     </div>
   );
 }
