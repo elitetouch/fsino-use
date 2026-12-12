@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { Droplets, Loader2, Radio, Thermometer, Waves } from 'lucide-react';
+import { Droplets, Loader2, QrCode, Radio, Thermometer, Waves } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { endpoints, type FlockClimateReadingRow } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -34,10 +35,16 @@ import { cn } from '@/lib/utils';
 export function PondWaterReadings({
   flockId,
   pondSpecies,
+  penId,
 }: {
   flockId: string;
   /** The species code set on this pond, for the oxygen floor. */
   pondSpecies: string | null;
+  /**
+   * The pond's own id, so a farm with no unit yet can pair one
+   * from here instead of being told to go and find the screen.
+   */
+  penId?: string | null;
 }) {
   const [page, setPage] = useState(1);
 
@@ -97,6 +104,22 @@ export function PondWaterReadings({
             ? 'Once a unit is paired to this pond, every reading it takes will be listed here.'
             : 'The unit paired to this pond is sending readings, but none of them carry water temperature, oxygen or pH. It may be an air-only unit, or the water probes may not be connected.'}
         </p>
+
+        {/* An empty state that only explains itself is a dead end.
+            The pairing screen already exists and already takes its
+            nouns from the vertical, so a pond farmer gets the same
+            scan-or-type flow a poultry farmer does. Only offered
+            where there are no readings at all: a unit that is
+            already sending, just without water probes, is a wiring
+            job and pairing a second one would not fix it. */}
+        {rows.length === 0 && penId && (
+          <Button asChild size="sm" className="mt-4">
+            <Link href={`/pens/${penId}/pair-device`}>
+              <QrCode className="h-3.5 w-3.5" />
+              Pair a sensor to this pond
+            </Link>
+          </Button>
+        )}
       </div>
     );
   }

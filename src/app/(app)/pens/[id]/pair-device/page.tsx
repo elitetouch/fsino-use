@@ -51,7 +51,17 @@ export default function PairDevicePage({ params }: { params: Promise<{ id: strin
   // A cold room is a pen in the database and nowhere else. Every
   // word on this screen comes from the vertical so an operator
   // pairing a sensor to a vaccine fridge is never told it is a pen.
-  const { unit, unitPlural, unitsHref, hasCycles } = useVertical();
+  const { unit, unitPlural, unitsHref, hasCycles, vertical } = useVertical();
+
+  /**
+   * Which tab lights up once the unit is paired.
+   *
+   * A pond has no "pen climate" tab. Its readings land on the Water
+   * sensors tab of the Ponds screen, and naming the wrong one sends
+   * a farmer who just paired a unit looking for a screen that is
+   * not there.
+   */
+  const liveTabName = vertical === 'aquaculture' ? 'water sensors' : 'pen climate';
   const unitLower = unit.toLowerCase();
   const unitsWord = unitPlural.toLowerCase();
 
@@ -128,7 +138,7 @@ export default function PairDevicePage({ params }: { params: Promise<{ id: strin
         title={`Pair a device with this ${unitLower}`}
         description={
           hasCycles
-            ? 'Scan the QR code on the back of the unit, or type its device id. Once paired, the pen climate tab will go live.'
+            ? `Scan the QR code on the back of the unit, or type its device id. Once paired, the ${liveTabName} tab will go live.`
             : 'Scan the QR code on the back of the unit, or type its device id. Once paired, this room starts reporting its temperature and you will be alerted when it leaves its band.'
         }
       />
@@ -545,7 +555,13 @@ function HelpPanel() {
 
       <ol className="mt-4 space-y-3">
         <Step n={1} title="Device is powered on">
-          The screen should show three temperature zones. If it&rsquo;s blank, plug it in and wait 30 seconds.
+          {/* Three temperature zones are the poultry unit's LCD. A
+              pond unit reads the water, so describing the poultry
+              screen would have a fish farmer deciding their working
+              unit is faulty. */}
+          {unitNoun.toLowerCase() === 'pond'
+            ? <>The screen should light up. If it&rsquo;s blank, plug it in and wait 30 seconds.</>
+            : <>The screen should show three temperature zones. If it&rsquo;s blank, plug it in and wait 30 seconds.</>}
         </Step>
         <Step n={2} title="Connected to Wi-Fi">
           The Wi-Fi icon on the screen should be solid green. If not, tap <strong>Reset Wi-Fi</strong> on the device and join the <code className="font-mono">PENKEEP-Setup</code> hotspot from your phone first.
