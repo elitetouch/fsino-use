@@ -37,7 +37,7 @@ import { useMyPreferences, useUpdateMyPreferences } from '@/lib/use-preferences'
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 export default function NotificationsPage() {
-  const { stock, stockPlural, unit } = useVertical();
+  const { stock, stockPlural, unit, hasVaccination, alertsSent } = useVertical();
   const prefs = useMyPreferences();
   const mutate = useUpdateMyPreferences();
 
@@ -74,7 +74,7 @@ export default function NotificationsPage() {
         >
           <ToggleRow
             label={`${unit} alerts`}
-            desc="Sudden mortality, feed drop, heat stress, ammonia spike, stalled growth."
+            desc={alertsSent}
             checked={!!n.penkeep_alerts}
             onChange={(v) => flip('penkeep_alerts', v)}
           />
@@ -93,12 +93,23 @@ export default function NotificationsPage() {
             checked={!!n.daily_record_reminders}
             onChange={(v) => flip('daily_record_reminders', v)}
           />
-          <ToggleRow
-            label="Vaccination reminders"
-            desc="Heads-up when an upcoming vaccination falls due."
-            checked={!!n.vaccination_reminders}
-            onChange={(v) => flip('vaccination_reminders', v)}
-          />
+          {/*
+            * Only where the vertical actually vaccinates.
+            *
+            * A pond farm was shown this switch, on by default, for a
+            * reminder that can never fire: there is no vaccination
+            * schedule in aquaculture and the API gates the reminder
+            * to poultry. A switch that does nothing teaches farmers
+            * that the switches do not mean anything.
+            */}
+          {hasVaccination && (
+            <ToggleRow
+              label="Vaccination reminders"
+              desc="Heads-up when an upcoming vaccination falls due."
+              checked={!!n.vaccination_reminders}
+              onChange={(v) => flip('vaccination_reminders', v)}
+            />
+          )}
           <ToggleRow
             label={`${cap(stock)} weighing reminders`}
             desc="Weekly nudge to record manual weigh-ins."
@@ -109,15 +120,15 @@ export default function NotificationsPage() {
 
         <Section
           title="More alerts"
-          hint="Everything below is on the roadmap. We'll switch it on once the underlying signal is wired up."
+          hint="Two we have not built yet. Everything above is live."
         >
           <ComingSoonRow
             label="Finance reminders"
-            hint="Margin warnings: cycle cost outpacing revenue, token balance low."
+            hint="A warning when a cycle's costs start outrunning its revenue, or your token balance runs low."
           />
           <ComingSoonRow
-            label="Daily report / Weekly report"
-            hint="A bundled summary email of yesterday's records or last week's totals."
+            label="Daily and weekly summary"
+            hint="One email with yesterday's records or last week's totals, instead of checking each cycle."
           />
         </Section>
       </div>

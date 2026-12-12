@@ -226,6 +226,22 @@ export type VerticalConfig = {
    */
   hasVaccination: boolean;
   /**
+   * What the alert engine will ACTUALLY send this vertical, in the
+   * farmer's words, for the Settings description.
+   *
+   * Declared rather than written once and shared, because the
+   * backend gates its rules per vertical and this list has to match
+   * or Settings becomes a promise the app does not keep. A pond farm
+   * was told it would get "heat stress, ammonia spike": neither rule
+   * runs on a pond, since one reads a breed brooding curve and the
+   * other reads an air sensor in ppm. Low oxygen, which a pond DOES
+   * get and which is the one most likely to save a harvest, was not
+   * mentioned at all.
+   *
+   * Keep in step with app/Domain/Alerts in the API.
+   */
+  alertsSent: string;
+  /**
    * The lucide icon name for one batch of stock.
    *
    * A bird glyph was hard-coded beside every batch in the setup
@@ -306,6 +322,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasTemperatureCurve: true,
     stockDrinksWater: true,
     hasVaccination: true,
+    alertsSent: 'Sudden mortality, feed drop, heat stress, ammonia spike, stalled growth.',
     stockIcon: 'bird',
     stockPurchaseLabel: 'Birds / DOC placement',
     unitsHref: '/pens',
@@ -342,6 +359,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasTemperatureCurve: false,
     stockDrinksWater: true,
     hasVaccination: false,
+    alertsSent: 'Air temperature and humidity swings in the house, and a door left open.',
     stockIcon: 'sprout',
     stockPurchaseLabel: 'Seedlings / planting',
     unitsHref: '/pens',
@@ -378,6 +396,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasTemperatureCurve: false,
     stockDrinksWater: true,
     hasVaccination: false,
+    alertsSent: 'Temperature swings at the unit, and a door or valve left open.',
     stockIcon: 'droplets',
     stockPurchaseLabel: 'Planting inputs',
     unitsHref: '/pens',
@@ -418,6 +437,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasTemperatureCurve: false,
     stockDrinksWater: false,
     hasVaccination: false,
+    alertsSent: 'Cold room temperature going out of range, and a door left open.',
     stockIcon: 'snowflake',
     stockPurchaseLabel: 'Stock intake',
     unitsHref: '/cold-rooms',
@@ -462,6 +482,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     hasTemperatureCurve: false,
     stockDrinksWater: false,
     hasVaccination: false,
+    alertsSent: 'Sudden mortality, feed drop, stalled growth, and dissolved oxygen falling in the pond.',
     stockIcon: 'fish',
     stockPurchaseLabel: 'Fingerlings / stocking',
     unitsHref: '/pens',

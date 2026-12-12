@@ -147,6 +147,49 @@ export function ComingSoonRow({
   );
 }
 
+/**
+ * "Already on" row: a feature that needs no setting, with a link to
+ * where the farmer can see it.
+ *
+ * Added because the opposite was happening. "Show medication cost"
+ * sat here as a red Soon row reading "Vaccinations and treatments
+ * rolled into the dashboard total", which told a farmer their drug
+ * spend was NOT in their total. It always had been: vaccine and
+ * treatment are ordinary expense categories, nothing filters them
+ * out, and the Finance tab has been listing them by category all
+ * along.
+ *
+ * That is worse than a missing feature. A farmer who believes their
+ * margin is overstated stops trusting the number, and a number they
+ * do not trust is the same as no number. Where something already
+ * works, say so and point at it.
+ */
+export function AlreadyOnRow({
+  label, hint, href, linkLabel,
+}: { label: string; hint: string; href?: string; linkLabel?: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+      <div className="min-w-0 flex-1">
+        <p className="text-[0.84375rem] font-semibold text-[var(--color-brand-fg)]">{label}</p>
+        <p className="mt-0.5 text-[0.71875rem] leading-snug text-[var(--color-brand-muted)]">
+          {hint}
+          {href && linkLabel && (
+            <>
+              {' '}
+              <Link href={href} className="font-semibold text-[var(--color-brand-primary)] underline">
+                {linkLabel}
+              </Link>
+            </>
+          )}
+        </p>
+      </div>
+      <span className="rounded-full bg-[var(--color-brand-surface-soft)] px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider text-[var(--color-brand-primary)]">
+        On
+      </span>
+    </div>
+  );
+}
+
 /* ================================================================== */
 /*  Switch (controlled)                                                */
 /* ================================================================== */
