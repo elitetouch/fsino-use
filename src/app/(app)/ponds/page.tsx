@@ -4,7 +4,9 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, ClipboardCheck, Droplets, Fish, Info, Loader2, Scale } from 'lucide-react';
+import {
+  AlertTriangle, CheckCircle2, ClipboardCheck, Droplets, FileText, Fish, Info, Loader2, Scale,
+} from 'lucide-react';
 import { PageHeader } from '@/components/app/page-header';
 import { Gate } from '@/lib/access';
 import {
@@ -17,6 +19,7 @@ import {
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
 import { SampleWeighIn } from '@/components/aquaculture/sample-weigh-in';
+import { Button } from '@/components/ui/button';
 import { PondFeedEntry } from '@/components/aquaculture/pond-feed-entry';
 import { PondTreatmentEntry } from '@/components/aquaculture/pond-treatment-entry';
 import { PondMortalityEntry } from '@/components/aquaculture/pond-mortality-entry';
@@ -62,19 +65,59 @@ export default function PondsPage() {
     () => search?.get('batch') ?? null,
   );
 
+  /**
+   * Finished batches included.
+   *
+   * They were excluded, and the pen page's cycle history links
+   * every past batch here as `/ponds?batch=<id>`. So a farmer
+   * opening a completed batch from their own history landed on a
+   * page where `currentBatch` was null but the figures query still
+   * ran on the id in the URL, and the whole recording block
+   * rendered: Add feed, Record a treatment, Record fish that died.
+   *
+   * The API refuses the write (422, "This flock is not active"), so
+   * nothing bad was ever saved. The farmer just filled in a form
+   * and hit a wall.
+   */
   const flocks = useQuery({
-    queryKey: ['flocks', farmId],
-    queryFn: () => endpoints.listFlocks(),
+    queryKey: ['flocks', farmId, { includeArchived: true }],
+    queryFn: () => endpoints.listFlocks({ includeArchived: true }),
     enabled: !!farmId,
   });
 
-  const batches = useMemo(
-    () => (flocks.data?.flocks ?? []).filter((f: FlockDto) => f.isActive !== false),
+  const allBatches: FlockDto[] = useMemo(
+    () => flocks.data?.flocks ?? [],
     [flocks.data],
   );
 
+  /**
+   * Finished means archived OR marked inactive.
+   *
+   * Both fields, because the app has carried two answers to this
+   * and they disagree on a batch that is one but not the other.
+   * elitetouch/fsino-use#158 lifts this into a shared `isFinished`;
+   * whichever of the two lands second should use it.
+   */
+  const batches = useMemo(
+    () => allBatches.filter((f) => f.isActive !== false && f.archivedAt == null),
+    [allBatches],
+  );
+
   const current = selected ?? batches[0]?.id ?? null;
-  const currentBatch = batches.find((b: FlockDto) => b.id === current) ?? null;
+  // Resolved from ALL batches, so a finished one is found and can
+  // be shown as finished rather than silently half-rendered.
+  const currentBatch = allBatches.find((b: FlockDto) => b.id === current) ?? null;
+  const batchFinished = currentBatch != null
+    && (currentBatch.isActive === false || currentBatch.archivedAt != null);
+
+  // The running batches, plus the finished one being looked at, so
+  // the chip row shows where the farmer is instead of highlighting
+  // nothing. Finished batches are not listed in general: the row
+  // would grow with every cycle the pond has ever run.
+  const chipBatches: FlockDto[] = useMemo(
+    () => (batchFinished && currentBatch ? [...batches, currentBatch] : batches),
+    [batches, batchFinished, currentBatch],
+  );
 
   /**
    * Three tabs, the same three the cycle page has always had.
@@ -131,16 +174,16 @@ export default function PondsPage() {
 
       {flocks.isLoading ? (
         <Loading>Loading your stock batches</Loading>
-      ) : batches.length === 0 ? (
+      ) : batches.length === 0 && !currentBatch ? (
         <Empty>
           No stock batch yet. Add one for the pond you have stocked, and the figures here follow
           from your weigh-ins and feed records.
         </Empty>
       ) : (
         <>
-          {batches.length > 1 && (
+          {chipBatches.length > 1 && (
             <div className="flex flex-wrap gap-2">
-              {batches.map((b: FlockDto) => (
+              {chipBatches.map((b: FlockDto) => (
                 <button
                   key={b.id}
                   type="button"
@@ -159,6 +202,7 @@ export default function PondsPage() {
                   )}
                 >
                   {b.name ?? 'Unnamed batch'}
+                  {(b.isActive === false || b.archivedAt != null) && ' · finished'}
                 </button>
               ))}
             </div>
@@ -171,9 +215,10 @@ export default function PondsPage() {
               uses, so there is one close-out path and not two that
               drift apart.
 
-              Only live batches reach this list (isActive filter
-              above), so the archived case the cycle page guards
-              cannot arise here. */}
+              A finished batch gets the report link instead, the
+              same swap the cycle page makes. "Complete stock
+              batch" on something already complete is nonsense, and
+              "End early" would be refused. */}
           <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex rounded-md bg-[var(--color-brand-surface-soft)] p-0.5">
             {([
@@ -198,13 +243,30 @@ export default function PondsPage() {
             ))}
           </div>
 
-          {currentBatch && (
+          {currentBatch && (batchFinished ? (
+            <div className="flex flex-wrap items-center gap-2 self-start">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-brand-bg)] px-2.5 py-1 text-[0.6875rem] font-semibold text-[var(--color-brand-muted)]">
+                <CheckCircle2 className="h-3 w-3" />
+                {currentBatch.outcome === 'terminated' ? 'Ended early' : 'Completed'}
+              </span>
+              <Button asChild size="sm" className="h-9">
+                <Link href={`/reports?flock=${currentBatch.id}`}>
+                  <FileText className="h-3.5 w-3.5" />
+                  View full report
+                </Link>
+              </Button>
+            </div>
+          ) : (
             <CycleCloseOutActions
               cycle={currentBatch}
               unitName={figures.data?.pond?.name}
               label={currentBatch.name ?? 'This batch'}
+              /* Finishing a batch used to drop a fish farmer on the
+                 poultry cycles list. Keep them on their own screen,
+                 on whatever batch is still running. */
+              onDone={() => setSelected(null)}
             />
-          )}
+          ))}
           </div>
 
           {tab === 'water' ? (
@@ -225,7 +287,7 @@ export default function PondsPage() {
           ) : figures.isLoading ? (
             <Loading>Working out what is in the pond</Loading>
           ) : figures.data ? (
-            <PondFigures data={figures.data} cards={insights.data?.cards} />
+            <PondFigures data={figures.data} cards={insights.data?.cards} readOnly={batchFinished} />
           ) : (
             <Empty>Could not load the figures for this batch.</Empty>
           )}
@@ -238,10 +300,17 @@ export default function PondsPage() {
 function PondFigures({
   data,
   cards,
+  readOnly = false,
 }: {
   data: PondBiomassDto;
   /** The pen dashboard's cards, for the three analytical ones. */
   cards?: PenDashboardDto['cards'];
+  /**
+   * The batch is finished, so the figures are a record to read and
+   * nothing here may be written. The API refuses these writes
+   * anyway; showing the forms only walks a farmer into a 422.
+   */
+  readOnly?: boolean;
 }) {
   const { biomass, conversion, pond, batch, reconciliation, previous_batch: previous } = data;
 
@@ -266,7 +335,9 @@ function PondFigures({
         {pond && (
           <Gate perm="pens.update">
             <div className="mt-3">
-              <PondSpeciesPicker penId={pond.id} currentSpecies={pond.species} />
+              {!readOnly && (
+                <PondSpeciesPicker penId={pond.id} currentSpecies={pond.species} />
+              )}
             </div>
           </Gate>
         )}
@@ -378,6 +449,19 @@ function PondFigures({
           and the ratio below is the thing it feeds into. The old
           order put the every-day action under the every-fortnight
           one. */}
+      {readOnly ? (
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-[0.8125rem] font-semibold text-[var(--color-brand-fg)]">
+            This batch is finished
+          </p>
+          <p className="mt-1 text-[0.75rem] leading-relaxed text-[var(--color-brand-muted)]">
+            {/* Says why the forms are gone, rather than leaving a
+                farmer hunting for a button that was there before. */}
+            Nothing more can be recorded against it. Everything below is
+            how it finished, kept as it was on the day you closed it.
+          </p>
+        </div>
+      ) : (
       <div className="rounded-xl border border-border bg-card p-4">
         <Gate perm="flocks.records.create">
           <PondFeedEntry
@@ -408,6 +492,7 @@ function PondFigures({
           </div>
         </Gate>
       </div>
+      )}
 
       {/* Feed conversion. */}
       <div className="rounded-xl border border-border bg-card p-4">
@@ -512,21 +597,26 @@ function PondFigures({
           </ul>
         )}
 
-        <Gate perm="flocks.records.create">
-          <div className="mt-4 border-t border-border pt-4">
-            <SampleWeighIn
-              flockId={batch.id}
-              existingDates={data.weigh_ins.map((w) => w.date)}
-            />
-          </div>
-        </Gate>
+        {/* The weigh-in list above stays readable on a finished
+            batch; adding to it does not. This one sits far down the
+            page, which is how it survived the first pass. */}
+        {!readOnly && (
+          <Gate perm="flocks.records.create">
+            <div className="mt-4 border-t border-border pt-4">
+              <SampleWeighIn
+                flockId={batch.id}
+                existingDates={data.weigh_ins.map((w) => w.date)}
+              />
+            </div>
+          </Gate>
+        )}
       </div>
 
       {/* Last on the page, deliberately. This is the screen's undo,
           not one of its daily jobs: a farmer opens it when something
           above is wrong, which is rarer than feeding the fish. */}
       <div className="rounded-xl border border-border p-4">
-        <PondRecentEntries flockId={batch.id} />
+        <PondRecentEntries flockId={batch.id} readOnly={readOnly} />
       </div>
 
       {/* This used to point at /cycles/<id>, the poultry screen.
