@@ -35,7 +35,23 @@ import { Gate } from '@/lib/access';
 /** The event kinds that can be recorded against a pond. */
 const POND_EVENTS = new Set(['feed', 'treatment', 'weight', 'mortality', 'water']);
 
-export function PondRecentEntries({ flockId }: { readonly flockId: string }) {
+export function PondRecentEntries({
+  flockId,
+  readOnly = false,
+}: {
+  readonly flockId: string;
+  /**
+   * The batch is finished, so the list is history and the Void
+   * button must go.
+   *
+   * The API refuses to void a record on a closed cycle
+   * (farmsupport-innovation/fsino#161): changing one afterwards
+   * would make the report disagree with the close-out figures
+   * frozen beside it. Leaving the button up would walk a farmer
+   * into that refusal.
+   */
+  readonly readOnly?: boolean;
+}) {
   const [voiding, setVoiding] = useState<DailyRecordDto | null>(null);
   const qc = useQueryClient();
 
@@ -111,7 +127,7 @@ export function PondRecentEntries({ flockId }: { readonly flockId: string }) {
                 minutes); "can change a record" is the nearest client
                 permission and keeps the button away from view-only
                 staff. */}
-            {r.correctionOfId == null && (
+            {r.correctionOfId == null && !readOnly && (
               <Gate perm="flocks.records.update">
                 <button
                   type="button"
