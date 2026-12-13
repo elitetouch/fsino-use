@@ -5,6 +5,7 @@ import {
 } from '@/components/settings/primitives';
 import { useVertical } from '@/lib/vertical';
 import { PushDeviceCard } from '@/components/settings/push-device-card';
+import { PushDeviceList } from '@/components/settings/push-device-list';
 import { useMyPreferences, useUpdateMyPreferences } from '@/lib/use-preferences';
 
 /**
@@ -116,6 +117,20 @@ export default function NotificationsPage() {
             checked={!!n.bird_weighing_reminders}
             onChange={(v) => flip('bird_weighing_reminders', v)}
           />
+        </Section>
+
+        {/*
+          * Placed AFTER the per-alert switches, not beside the card
+          * at the top. The question "which of my devices can get
+          * these?" only occurs once you have decided which alerts
+          * you want, and putting a list of fourteen devices above
+          * the switches buries the thing most people came for.
+          */}
+        <Section
+          title="Devices that get your alerts"
+          hint="Every browser and phone you have signed in on. Remove any you no longer use."
+        >
+          <PushDeviceList />
         </Section>
 
         <Section
