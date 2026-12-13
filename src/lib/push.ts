@@ -275,6 +275,92 @@ export type PushReceipt =
   | { kind: 'silent' };
 
 /**
+ * Can the worker actually running on this device send receipts?
+ *
+ * WHY A TIMEOUT ALONE IS NOT AN ANSWER. A new service worker does
+ * not take over while the app is open. It installs, then sits in
+ * waiting until every window of the app closes, or until something
+ * sends it SKIP_WAITING. So for a long stretch after any deploy, a
+ * page running NEW code is talking to an OLD worker.
+ *
+ * That worker predates receipts and will never send one. The page
+ * waits, times out, and reports that the push never arrived, which
+ * is a different problem with a different fix and in this case is
+ * simply false. Someone chasing a missing notification would be sent
+ * looking in exactly the wrong place.
+ *
+ * Resolves false rather than throwing: a failed handshake means we
+ * cannot trust a silent result, which is the same conclusion as a
+ * worker that answered "no".
+ */
+export function workerSupportsReceipts(timeoutMs = 1500): Promise<boolean> {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return Promise.resolve(false);
+  }
+
+  const controller = navigator.serviceWorker.controller;
+
+  // No controller means no worker is driving this page at all, so
+  // there is nothing that could have shown a notification either.
+  if (!controller) return Promise.resolve(false);
+
+  return new Promise((resolve) => {
+    let settled = false;
+
+    const finish = (value: boolean) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      navigator.serviceWorker.removeEventListener('message', onMessage);
+      resolve(value);
+    };
+
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { source?: string; kind?: string; receipts?: boolean } | undefined;
+
+      if (data?.source === 'fsi-push' && data.kind === 'pong') {
+        finish(data.receipts === true);
+      }
+    };
+
+    const timer = setTimeout(() => finish(false), timeoutMs);
+
+    navigator.serviceWorker.addEventListener('message', onMessage);
+
+    try {
+      controller.postMessage({ type: 'FSI_PING' });
+    } catch {
+      finish(false);
+    }
+  });
+}
+
+/**
+ * Activate a waiting worker and reload, so the device stops running
+ * last week's code.
+ *
+ * Returns false when there is nothing waiting, so the caller can say
+ * something truthful rather than offering a button that does
+ * nothing.
+ */
+export async function activateWaitingWorker(): Promise<boolean> {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return false;
+
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    const waiting = registration?.waiting;
+
+    if (!waiting) return false;
+
+    waiting.postMessage({ type: 'SKIP_WAITING' });
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Listen for the worker's receipt for one tag.
  *
  * Start this BEFORE sending, not after. A local push service can

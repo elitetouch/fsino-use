@@ -62,6 +62,19 @@ function loadWorker() {
     { log: noop, warn: noop, error: noop, info: noop },
   );
 
+  /** Send the worker a message the way a page would, and collect replies. */
+  function message(data: unknown) {
+    const replies: unknown[] = [];
+
+    handlers.message?.({
+      data,
+      source: { postMessage: (m: unknown) => void replies.push(m) },
+      waitUntil: () => undefined,
+    });
+
+    return replies;
+  }
+
   /** Fire the push event the way the browser would, and settle it. */
   async function pushRaw(data: unknown) {
     const waits: Array<Promise<unknown>> = [];
@@ -76,7 +89,7 @@ function loadWorker() {
 
   const push = (payload: unknown) => pushRaw({ json: () => payload });
 
-  return { push, pushRaw, shown, posted, showNotification };
+  return { push, pushRaw, message, shown, posted, showNotification };
 }
 
 describe('the service worker push handler', () => {
@@ -176,5 +189,27 @@ describe('the service worker push handler', () => {
 
     expect(worker.shown).toHaveLength(1);
     expect(worker.shown[0].title).toBe('Farm Support Innovation');
+  });
+});
+
+describe('the service worker capability handshake', () => {
+  it('answers a ping so the page can tell it apart from an old worker', () => {
+    // A page that gets no answer is talking to a worker from before
+    // receipts existed, and must say "update this app" rather than
+    // "the push never arrived". Those have different fixes.
+    const worker = loadWorker();
+
+    expect(worker.message({ type: 'FSI_PING' })).toEqual([
+      { source: 'fsi-push', kind: 'pong', receipts: true },
+    ]);
+  });
+
+  it('ignores messages that are not a ping', () => {
+    const worker = loadWorker();
+
+    expect(worker.message({ type: 'FSM_PREWARM', paths: [] })).toEqual([]);
+    expect(worker.message({ type: 'SOMETHING_ELSE' })).toEqual([]);
+    expect(worker.message(null)).toEqual([]);
+    expect(worker.message('a string')).toEqual([]);
   });
 });
