@@ -713,6 +713,23 @@ self.addEventListener('message', (event) => {
   if (data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+  /**
+   * Capability handshake, so a page can tell an old worker from a
+   * push that never arrived.
+   *
+   * A new worker does not activate while the app is open: it sits in
+   * waiting until every window closes, or until SKIP_WAITING. So for
+   * a long stretch after any deploy, a page running NEW code is
+   * talking to an OLD worker. The page gets no delivery receipt,
+   * because the worker predates receipts, and concludes the push
+   * never arrived. That reads as a broken notification system when
+   * nothing is broken at all.
+   *
+   * A page that gets no pong knows to say "reload this app" instead.
+   */
+  if (data.type === 'FSI_PING') {
+    event.source?.postMessage({ source: 'fsi-push', kind: 'pong', receipts: true });
+  }
   if (data.type === 'FSM_PREWARM') {
     event.waitUntil(prewarm(data.paths));
   }

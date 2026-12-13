@@ -5,7 +5,8 @@ import { BellRing, BellOff, Loader2, Send, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { endpoints, apiErrorMessage } from '@/lib/api';
 import {
-  enablePush, disablePush, getPushState, primeVapidKey, currentDeviceIdentifier, awaitPushReceipt, type PushState,
+  enablePush, disablePush, getPushState, primeVapidKey, currentDeviceIdentifier, awaitPushReceipt, workerSupportsReceipts,
+  activateWaitingWorker, type PushState,
 } from '@/lib/push';
 
 /**
@@ -27,6 +28,14 @@ export function PushDeviceCard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  /**
+   * True once we know this device is running a worker too old to
+   * report delivery. Drives the update button below: without a way
+   * to act on it, "your app is out of date" is just another dead
+   * end.
+   */
+  const [stale, setStale] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -114,10 +123,33 @@ export function PushDeviceCard() {
    * cannot be read, since "we tested something" still beats
    * refusing to test at all.
    */
+  /**
+   * Take the waiting worker live, then reload onto it.
+   *
+   * A worker that has installed but not activated stays waiting
+   * until every window of the app closes. Telling a farmer to
+   * "close all tabs" is a instruction people get wrong; this does it
+   * for them.
+   */
+  const onUpdate = async () => {
+    setBusy(true);
+    const activated = await activateWaitingWorker();
+
+    if (!activated) {
+      // Nothing waiting. A reload still picks up a new worker if one
+      // is published, so it is not a wasted trip, but say what is
+      // actually happening rather than promising an update.
+      setError('No update is waiting on this device. Reloading to check for one.');
+    }
+
+    window.location.reload();
+  };
+
   const onTest = async () => {
     setBusy(true);
     setError(null);
     setNotice(null);
+    setStale(false);
     try {
       const identifier = await currentDeviceIdentifier();
 
@@ -178,12 +210,33 @@ export function PushDeviceCard() {
       } else if (result.kind === 'failed') {
         setError(`This device received the test but could not show it: ${result.error}`);
       } else {
-        setError(
-          'Sent, but this device never received it. The notification was accepted for delivery '
-            + 'and did not arrive, which usually means the browser was not reachable. Try again '
-            + 'with the app open, and if it keeps happening turn notifications off and on to '
-            + 'renew this device.',
-        );
+        /*
+         * Silence has two causes and they are not the same problem.
+         *
+         * A new worker does not take over while the app is open, so
+         * for a long stretch after any deploy a page running new code
+         * is talking to a worker that predates receipts. It will
+         * never answer. Reporting "the push never arrived" there
+         * sends someone hunting a delivery fault that does not
+         * exist, and this is the COMMON case right after a release,
+         * not an edge one.
+         */
+        const canReport = await workerSupportsReceipts();
+
+        if (canReport) {
+          setError(
+            'Sent, but this device never received it. The notification was accepted for delivery '
+              + 'and did not arrive, which usually means the browser was not reachable. Try again '
+              + 'with the app open, and if it keeps happening turn notifications off and on to '
+              + 'renew this device.',
+          );
+        } else {
+          setStale(true);
+          setError(
+            'This device is running an older version of the app, which cannot confirm whether a '
+              + 'notification arrived. Update it, then send another test.',
+          );
+        }
       }
     } catch (e) {
       setError(apiErrorMessage(e, "Couldn't send the test notification."));
@@ -265,6 +318,18 @@ export function PushDeviceCard() {
               <Button size="sm" variant="outline" onClick={onTest} disabled={busy}>
                 <Send className="h-3.5 w-3.5" />
                 Send a test
+              </Button>
+            )}
+
+            {/*
+              * Only once we know the worker is too old to report.
+              * "Your app is out of date" with nothing to press is
+              * another dead end, which is the thing this whole
+              * change exists to stop.
+              */}
+            {stale && (
+              <Button size="sm" variant="primary" onClick={onUpdate} disabled={busy}>
+                Update this device
               </Button>
             )}
           </div>

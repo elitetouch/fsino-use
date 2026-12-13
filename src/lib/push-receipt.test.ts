@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { awaitPushReceipt } from './push';
+import { awaitPushReceipt, workerSupportsReceipts } from './push';
 
 /**
  * The gap these tests close.
@@ -23,13 +23,29 @@ import { awaitPushReceipt } from './push';
 
 type Listener = (event: MessageEvent) => void;
 
-function stubServiceWorker() {
+function stubServiceWorker(options: { controller?: boolean; answersPing?: boolean } = {}) {
   const listeners = new Set<Listener>();
+  const { controller = true, answersPing = true } = options;
+
+  const post = (data: unknown) => {
+    for (const fn of listeners) fn({ data } as MessageEvent);
+  };
 
   const navigatorStub = {
     serviceWorker: {
       addEventListener: (_type: string, fn: Listener) => void listeners.add(fn),
       removeEventListener: (_type: string, fn: Listener) => void listeners.delete(fn),
+      controller: controller
+        ? {
+            postMessage: (msg: { type?: string }) => {
+              // An old worker has no FSI_PING branch, so it simply
+              // ignores the message and never replies.
+              if (msg?.type === 'FSI_PING' && answersPing) {
+                post({ source: 'fsi-push', kind: 'pong', receipts: true });
+              }
+            },
+          }
+        : null,
     },
   };
 
@@ -37,9 +53,7 @@ function stubServiceWorker() {
 
   return {
     /** Simulate the worker posting a receipt to this page. */
-    post(data: unknown) {
-      for (const fn of listeners) fn({ data } as MessageEvent);
-    },
+    post,
     get listenerCount() {
       return listeners.size;
     },
@@ -151,5 +165,56 @@ describe('awaitPushReceipt', () => {
     vi.stubGlobal('navigator', {});
 
     await expect(awaitPushReceipt('push-test')).resolves.toEqual({ kind: 'silent' });
+  });
+});
+
+describe('workerSupportsReceipts', () => {
+  it('is true when the active worker answers the handshake', async () => {
+    stubServiceWorker({ answersPing: true });
+
+    await expect(workerSupportsReceipts()).resolves.toBe(true);
+  });
+
+  it('is false when the active worker predates receipts', async () => {
+    /*
+     * THE FALSE NEGATIVE THIS EXISTS TO STOP.
+     *
+     * A new service worker does not take over while the app is open:
+     * it installs and waits until every window closes. So right
+     * after any deploy, a page running new code is talking to an old
+     * worker that will never send a receipt.
+     *
+     * Without this check the page times out and reports that the
+     * push never arrived, sending someone to hunt a delivery fault
+     * that does not exist. This is the COMMON case after a release,
+     * not an edge one.
+     */
+    vi.useFakeTimers();
+    stubServiceWorker({ answersPing: false });
+
+    const supported = workerSupportsReceipts(1500);
+    await vi.advanceTimersByTimeAsync(1500);
+
+    await expect(supported).resolves.toBe(false);
+  });
+
+  it('is false when no worker controls the page', async () => {
+    stubServiceWorker({ controller: false });
+
+    await expect(workerSupportsReceipts()).resolves.toBe(false);
+  });
+
+  it('is false, not a throw, where there is no service worker at all', async () => {
+    vi.stubGlobal('navigator', {});
+
+    await expect(workerSupportsReceipts()).resolves.toBe(false);
+  });
+
+  it('stops listening once it has an answer', async () => {
+    const sw = stubServiceWorker({ answersPing: true });
+
+    await workerSupportsReceipts();
+
+    expect(sw.listenerCount).toBe(0);
   });
 });
