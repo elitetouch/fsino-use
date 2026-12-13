@@ -137,6 +137,27 @@ export type PushDeviceDto = {
   platform: 'web' | 'android' | 'ios' | null;
   device_label: string | null;
   last_used_at: string | null;
+  /**
+   * When this device last OPENED the app, as opposed to when we last
+   * delivered to it.
+   *
+   * These diverge further than they look. A push endpoint keeps
+   * accepting notifications long after anybody stops using the
+   * browser that made it, so last_used_at says "today" for a profile
+   * last opened in March. Showing that to a farmer trying to find
+   * their old phone in a list of fourteen would mark every row as
+   * current.
+   */
+  last_seen_at: string | null;
+  /**
+   * True for the device making the request.
+   *
+   * The server has to tell us: the endpoint is addressing material
+   * and is never sent back, so a browser cannot match its own row
+   * among fourteen similar names. Only set when the caller passes
+   * its identifier, and never guessed.
+   */
+  isCurrent: boolean;
   created_at: string;
 };
 
@@ -337,8 +358,10 @@ export const endpoints = {
   getVapidKey: () =>
     unwrap<{ publicKey: string; enabled: boolean }>(api.get('/push/vapid-key')),
 
-  listPushDevices: () =>
-    unwrap<{ subscriptions: PushDeviceDto[] }>(api.get('/push/subscriptions')),
+  listPushDevices: (identifier?: string) =>
+    unwrap<{ subscriptions: PushDeviceDto[] }>(
+      api.get('/push/subscriptions', identifier ? { params: { identifier } } : undefined),
+    ),
 
   registerPushDevice: (payload: {
     transport: 'webpush' | 'fcm';
@@ -351,8 +374,18 @@ export const endpoints = {
   unregisterPushDevice: (identifier: string) =>
     api.delete('/push/subscriptions', { data: { identifier } }),
 
-  sendTestPush: () =>
-    unwrap<{ delivered: number }>(api.post('/push/test')),
+  /**
+   * Test THIS device by default, by naming its own endpoint.
+   *
+   * Without the identifier the API still fans out to every device
+   * the user owns, which is what produced "Test sent to 14 devices"
+   * on a page whose every other control says "this device".
+   */
+  sendTestPush: (payload?: { identifier?: string; scope?: 'device' | 'all' }) =>
+    unwrap<{ delivered: number; scope: 'device' | 'all' }>(api.post('/push/test', payload ?? {})),
+
+  /** Remove a device you are not holding, from the device list. */
+  forgetPushDevice: (id: string) => api.delete(`/push/subscriptions/${id}`),
 
   profile: () => unwrap<AppUserDto>(api.get('/profile')),
 

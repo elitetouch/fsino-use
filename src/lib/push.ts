@@ -256,6 +256,32 @@ export async function enablePush(): Promise<void> {
 }
 
 /**
+ * This device's own push endpoint, or null if it has none.
+ *
+ * The endpoint IS the device's identity as far as the server is
+ * concerned, and the browser is the only thing that knows it. Needed
+ * so "Send a test" can name the device the farmer is holding instead
+ * of every device on the account, and so the device list can mark
+ * which row is this one.
+ */
+export async function currentDeviceIdentifier(): Promise<string | null> {
+  const support = checkPushSupport();
+  if (!support.supported) return null;
+
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+
+    return subscription?.endpoint ?? null;
+  } catch {
+    // Not being able to read it is not an error worth surfacing: the
+    // caller falls back to testing every device, which still answers
+    // a useful question.
+    return null;
+  }
+}
+
+/**
  * Turn push off for this device.
  *
  * Unsubscribes locally AND revokes server-side. Doing only one leaves

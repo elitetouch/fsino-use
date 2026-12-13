@@ -5,7 +5,7 @@ import { BellRing, BellOff, Loader2, Send, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { endpoints, apiErrorMessage } from '@/lib/api';
 import {
-  enablePush, disablePush, getPushState, primeVapidKey, type PushState,
+  enablePush, disablePush, getPushState, primeVapidKey, currentDeviceIdentifier, type PushState,
 } from '@/lib/push';
 
 /**
@@ -100,17 +100,43 @@ export function PushDeviceCard() {
    * never reached the backend, which no amount of local state can tell
    * you.
    */
+  /**
+   * Test THIS device, which is what the rest of this card promises.
+   *
+   * It used to call the API with no identifier, which fans out to
+   * every device on the account. A farmer pressed it on their phone
+   * and read "Test sent to 14 devices", which answers a question
+   * they did not ask: the phone in their hand might be the one of
+   * the fourteen that is broken, and a success count cannot tell
+   * them that.
+   *
+   * Falls back to the fan-out only when this device's own endpoint
+   * cannot be read, since "we tested something" still beats
+   * refusing to test at all.
+   */
   const onTest = async () => {
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
-      const { delivered } = await endpoints.sendTestPush();
-      setNotice(
-        delivered > 0
-          ? `Test sent to ${delivered} device${delivered === 1 ? '' : 's'}. It should arrive in a few seconds.`
-          : 'The server accepted it but found no registered device. Try turning notifications off and on again.',
+      const identifier = await currentDeviceIdentifier();
+      const { delivered, scope } = await endpoints.sendTestPush(
+        identifier ? { identifier } : undefined,
       );
+
+      if (scope === 'device') {
+        setNotice(
+          delivered > 0
+            ? 'Test sent to this device. It should arrive in a few seconds.'
+            : 'This device did not accept the test. Turn notifications off and on again to renew it.',
+        );
+      } else {
+        setNotice(
+          delivered > 0
+            ? `Test sent to all ${delivered} of your devices. It should arrive in a few seconds.`
+            : 'The server accepted it but found no registered device. Try turning notifications off and on again.',
+        );
+      }
     } catch (e) {
       setError(apiErrorMessage(e, "Couldn't send the test notification."));
     } finally {
