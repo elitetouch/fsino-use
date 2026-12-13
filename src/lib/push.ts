@@ -256,6 +256,69 @@ export async function enablePush(): Promise<void> {
 }
 
 /**
+ * What the service worker reported about a push we just sent.
+ *
+ *   'created' - it reached this device and the notification object
+ *               was built. Anything still missing from the screen is
+ *               the operating system's display settings.
+ *   'failed'  - it reached this device and showNotification rejected.
+ *   'silent'  - nothing came back in time. The push never arrived.
+ *
+ * Those three used to be indistinguishable. The server says
+ * "delivered" when the push service returns 2xx, which is three
+ * steps short of a farmer's screen, so a test that vanished looked
+ * exactly like a test that worked.
+ */
+export type PushReceipt =
+  | { kind: 'created' }
+  | { kind: 'failed'; error: string }
+  | { kind: 'silent' };
+
+/**
+ * Listen for the worker's receipt for one tag.
+ *
+ * Start this BEFORE sending, not after. A local push service can
+ * come back faster than an awaited HTTP response resolves, and a
+ * listener attached afterwards would miss its own receipt and report
+ * a false 'silent'.
+ *
+ * The returned promise always resolves, never rejects: a diagnostic
+ * that can throw turns a working notification into an error message.
+ */
+export function awaitPushReceipt(tag: string, timeoutMs = 8000): Promise<PushReceipt> {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return Promise.resolve({ kind: 'silent' });
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+
+    const finish = (receipt: PushReceipt) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      navigator.serviceWorker.removeEventListener('message', onMessage);
+      resolve(receipt);
+    };
+
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as
+        | { source?: string; kind?: string; tag?: string; error?: string }
+        | undefined;
+
+      if (data?.source !== 'fsi-push' || data.tag !== tag) return;
+
+      if (data.kind === 'created') finish({ kind: 'created' });
+      if (data.kind === 'failed') finish({ kind: 'failed', error: data.error ?? 'Unknown error' });
+    };
+
+    const timer = setTimeout(() => finish({ kind: 'silent' }), timeoutMs);
+
+    navigator.serviceWorker.addEventListener('message', onMessage);
+  });
+}
+
+/**
  * This device's own push endpoint, or null if it has none.
  *
  * The endpoint IS the device's identity as far as the server is

@@ -758,37 +758,104 @@ async function showPush(event) {
 
   const title = payload.title || 'Farm Support Innovation';
   const url = payload.url || '/';
+  const tag = payload.tag || 'fsi-general';
 
-  await self.registration.showNotification(title, {
-    body: payload.body || 'Open the app to see what changed.',
-    // Full-colour mark on a white circle. The raw logo is transparent,
-    // so on a dark notification shade the dark-green strokes vanished
-    // into the background — the circle is what guarantees contrast in
-    // both light and dark mode. Text lockup removed: at this size it is
-    // sub-pixel noise, and dropping it lets the mark render far larger.
-    icon: '/notification-icon.png',
+  /**
+   * A test exists to be noticed. Everything else does not.
+   *
+   * renotify:false below is right for real alerts, but combined with
+   * a fixed tag it made the test button silent on every press after
+   * the first: the new notification replaced the old one in place,
+   * with no banner and no sound, and the farmer concluded push was
+   * broken. For a test, re-alerting IS the feature.
+   */
+  const isTest = payload.data?.kind === 'test';
 
-    // MUST be a bold monochrome silhouette, not the logo. Android
-    // discards colour and masks the badge using only the alpha channel,
-    // so the detailed logo (cloud + animals + wifi + two lines of text)
-    // flattened into one white blob at 24dp. This is the signal mark
-    // alone, which is the one element that survives that treatment.
-    badge: '/badge.png',
-    tag: payload.tag || 'fsi-general',
+  try {
+    await self.registration.showNotification(title, {
+      body: payload.body || 'Open the app to see what changed.',
+      // Full-colour mark on a white circle. The raw logo is transparent,
+      // so on a dark notification shade the dark-green strokes vanished
+      // into the background — the circle is what guarantees contrast in
+      // both light and dark mode. Text lockup removed: at this size it is
+      // sub-pixel noise, and dropping it lets the mark render far larger.
+      icon: '/notification-icon.png',
 
-    // Replace a same-tag notification silently. Re-alerting the device
-    // (vibrate + sound) for what is the SAME ongoing problem is how a
-    // useful alert becomes one the farmer swipes away on reflex.
-    renotify: false,
+      // MUST be a bold monochrome silhouette, not the logo. Android
+      // discards colour and masks the badge using only the alpha channel,
+      // so the detailed logo (cloud + animals + wifi + two lines of text)
+      // flattened into one white blob at 24dp. This is the signal mark
+      // alone, which is the one element that survives that treatment.
+      badge: '/badge.png',
+      tag: tag,
 
-    // High/critical stay until acknowledged — a farmer asleep when birds
-    // start dying should still find it in the morning.
-    requireInteraction: payload.requireInteraction === true,
+      // Replace a same-tag notification silently. Re-alerting the device
+      // (vibrate + sound) for what is the SAME ongoing problem is how a
+      // useful alert becomes one the farmer swipes away on reflex.
+      // A test is the exception: see isTest above.
+      renotify: isTest,
 
-    // Carried through to notificationclick, which is a separate event
-    // with no access to this scope.
-    data: { url, ...(payload.data || {}) },
-  });
+      // High/critical stay until acknowledged — a farmer asleep when birds
+      // start dying should still find it in the morning.
+      requireInteraction: payload.requireInteraction === true,
+
+      // Carried through to notificationclick, which is a separate event
+      // with no access to this scope.
+        data: { url, ...(payload.data || {}) },
+    });
+
+    await reportToPages({ kind: 'created', tag, test: isTest });
+  } catch (error) {
+    // showNotification rejected. Rare, but when it happens there is
+    // currently no trace anywhere: the push succeeded, the farmer saw
+    // nothing, and every log on our side says delivered.
+    await reportToPages({
+      kind: 'failed',
+      tag,
+      test: isTest,
+      error: String(error?.message ?? error),
+    });
+  }
+}
+
+/**
+ * Tell any open page what just happened to a push.
+ *
+ * WHY THIS EXISTS. "Delivered" on the server means the push service
+ * returned 2xx. That is the last thing we could honestly say, and it
+ * is three steps short of the farmer's screen: the push service still
+ * has to reach the browser, the browser has to wake this worker, and
+ * the operating system has to agree to draw it.
+ *
+ * Someone pressed Send a test, read "Test sent to this device", and
+ * nothing arrived. Every log we had said success. Finding out why
+ * meant reading macOS notification preferences out of a plist, which
+ * is not a thing a farmer can do.
+ *
+ * A page that hears 'created' knows the push reached this device and
+ * the notification object was built, so anything still missing is the
+ * operating system's display settings. A page that hears nothing at
+ * all knows the push never arrived. Those are different problems with
+ * different fixes, and until now they looked identical.
+ *
+ * Deliberately postMessage and not a fetch: the worker holds no auth
+ * token, and a receipt endpoint would need one. The page that pressed
+ * the button is open by definition, so it is the right listener.
+ */
+async function reportToPages(detail) {
+  try {
+    const pages = await self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true,
+    });
+
+    for (const page of pages) {
+      page.postMessage({ source: 'fsi-push', ...detail });
+    }
+  } catch {
+    // A receipt is a diagnostic. Never let failing to send one turn a
+    // notification that DID display into a failed push event.
+  }
 }
 
 // -------------------- NOTIFICATION CLICK --------------------
