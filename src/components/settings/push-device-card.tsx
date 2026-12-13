@@ -5,7 +5,7 @@ import { BellRing, BellOff, Loader2, Send, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { endpoints, apiErrorMessage } from '@/lib/api';
 import {
-  enablePush, disablePush, getPushState, primeVapidKey, currentDeviceIdentifier, type PushState,
+  enablePush, disablePush, getPushState, primeVapidKey, currentDeviceIdentifier, awaitPushReceipt, type PushState,
 } from '@/lib/push';
 
 /**
@@ -120,21 +120,69 @@ export function PushDeviceCard() {
     setNotice(null);
     try {
       const identifier = await currentDeviceIdentifier();
+
+      /*
+       * Listening starts BEFORE the send. The worker can report back
+       * faster than the HTTP response resolves, and a listener
+       * attached afterwards would miss its own receipt and report
+       * that nothing arrived.
+       */
+      const receipt = awaitPushReceipt('push-test');
+
       const { delivered, scope } = await endpoints.sendTestPush(
         identifier ? { identifier } : undefined,
       );
 
-      if (scope === 'device') {
+      if (delivered === 0) {
         setNotice(
-          delivered > 0
-            ? 'Test sent to this device. It should arrive in a few seconds.'
-            : 'This device did not accept the test. Turn notifications off and on again to renew it.',
-        );
-      } else {
-        setNotice(
-          delivered > 0
-            ? `Test sent to all ${delivered} of your devices. It should arrive in a few seconds.`
+          scope === 'device'
+            ? 'This device did not accept the test. Turn notifications off and on again to renew it.'
             : 'The server accepted it but found no registered device. Try turning notifications off and on again.',
+        );
+
+        return;
+      }
+
+      if (scope !== 'device') {
+        // Fan-out. The receipt only speaks for this device, so it
+        // cannot answer for the others and claiming otherwise would
+        // be worse than saying nothing.
+        setNotice(`Test sent to all ${delivered} of your devices. It should arrive in a few seconds.`);
+
+        return;
+      }
+
+      /*
+       * "Sent" was never the answer the farmer wanted.
+       *
+       * The server reports delivered when the push service returns
+       * 2xx, which is three steps short of their screen: the push
+       * service still has to reach the browser, the browser has to
+       * wake the worker, and the operating system has to agree to
+       * draw it. Someone read "Test sent to this device", saw
+       * nothing, and every log we had said success.
+       *
+       * These three outcomes have different fixes, and until the
+       * worker started reporting back they were indistinguishable.
+       */
+      setNotice('Sent. Waiting for this device to confirm it arrived…');
+
+      const result = await receipt;
+
+      if (result.kind === 'created') {
+        setNotice(
+          'It arrived and this device built the notification. If you still cannot see it, '
+            + 'your notifications are being blocked outside the browser: check this app in your '
+            + "computer or phone's notification settings.",
+        );
+      } else if (result.kind === 'failed') {
+        setError(`This device received the test but could not show it: ${result.error}`);
+      } else {
+        setError(
+          'Sent, but this device never received it. The notification was accepted for delivery '
+            + 'and did not arrive, which usually means the browser was not reachable. Try again '
+            + 'with the app open, and if it keeps happening turn notifications off and on to '
+            + 'renew this device.',
         );
       }
     } catch (e) {
