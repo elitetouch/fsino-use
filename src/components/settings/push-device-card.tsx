@@ -5,7 +5,7 @@ import { BellRing, BellOff, Loader2, Send, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { endpoints, apiErrorMessage } from '@/lib/api';
 import {
-  enablePush, disablePush, getPushState, primeVapidKey, currentDeviceIdentifier, awaitPushReceipt, workerSupportsReceipts,
+  enablePush, disablePush, getPushState, primeVapidKey, currentDeviceFingerprint, awaitPushReceipt, workerSupportsReceipts,
   activateWaitingWorker, type PushState,
 } from '@/lib/push';
 
@@ -151,7 +151,7 @@ export function PushDeviceCard() {
     setNotice(null);
     setStale(false);
     try {
-      const identifier = await currentDeviceIdentifier();
+      const fingerprint = await currentDeviceFingerprint();
 
       /*
        * Listening starts BEFORE the send. The worker can report back
@@ -162,7 +162,7 @@ export function PushDeviceCard() {
       const receipt = awaitPushReceipt('push-test');
 
       const { delivered, scope } = await endpoints.sendTestPush(
-        identifier ? { identifier } : undefined,
+        fingerprint ? { fingerprint } : undefined,
       );
 
       if (delivered === 0) {

@@ -6,7 +6,7 @@ import { Laptop, Smartphone, Tablet, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { apiErrorMessage, endpoints, type PushDeviceDto } from '@/lib/api';
-import { currentDeviceIdentifier } from '@/lib/push';
+import { currentDeviceFingerprint } from '@/lib/push';
 
 /**
  * Every device signed in to this account that can receive alerts.
@@ -36,18 +36,17 @@ export function PushDeviceList() {
   const [error, setError] = useState<string | null>(null);
 
   const devices = useQuery({
-    // Keyed on the identifier: the isCurrent flags are only correct
-    // for the device that asked, so a cached list from before the
-    // endpoint was known must not be reused.
-    queryKey: ['push-devices', thisDevice],
-    queryFn: () => endpoints.listPushDevices(thisDevice ?? undefined),
+    // The list is the same for every device now, so it does not key
+    // on which one is asking. Matching happens below, in the browser.
+    queryKey: ['push-devices'],
+    queryFn: () => endpoints.listPushDevices(),
   });
 
   useEffect(() => {
     let cancelled = false;
 
-    void currentDeviceIdentifier().then((id) => {
-      if (!cancelled) setThisDevice(id);
+    void currentDeviceFingerprint().then((fp) => {
+      if (!cancelled) setThisDevice(fp);
     });
 
     return () => {
@@ -106,7 +105,7 @@ export function PushDeviceList() {
 
       <ul>
         {list.map((device) => {
-          const isThis = device.isCurrent;
+          const isThis = thisDevice !== null && device.fingerprint === thisDevice;
 
           return (
             <li

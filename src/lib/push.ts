@@ -405,7 +405,43 @@ export function awaitPushReceipt(tag: string, timeoutMs = 8000): Promise<PushRec
 }
 
 /**
+ * This device's own endpoint, hashed, or null if it has none.
+ *
+ * WHY A HASH AND NOT THE ENDPOINT. A push endpoint is a capability:
+ * whoever holds it can send notifications to this device
+ * indefinitely, with no further credential. We used to hand it to
+ * the server as a query parameter so it could mark which row was
+ * this device, which wrote it into access logs, into any proxy in
+ * front of them, and into browser history.
+ *
+ * None of that was necessary. The server stores the same SHA-256, so
+ * sending the hash identifies the device just as well and the
+ * endpoint itself never leaves here.
+ *
+ * SubtleCrypto needs a secure context, which push already requires,
+ * so there is no case where push works and this does not.
+ */
+export async function currentDeviceFingerprint(): Promise<string | null> {
+  const endpoint = await currentDeviceIdentifier();
+  if (endpoint === null) return null;
+  try {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint));
+
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  } catch {
+    // Better to lose the badge than to fall back to sending the
+    // endpoint, which is the thing this exists to avoid.
+    return null;
+  }
+}
+
+/**
  * This device's own push endpoint, or null if it has none.
+ *
+ * Kept internal to this module wherever possible. Prefer
+ * currentDeviceFingerprint for anything that leaves the browser.
  *
  * The endpoint IS the device's identity as far as the server is
  * concerned, and the browser is the only thing that knows it. Needed

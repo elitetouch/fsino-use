@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { awaitPushReceipt, workerSupportsReceipts } from './push';
+import { createHash } from 'node:crypto';
+
+import { awaitPushReceipt, currentDeviceFingerprint, workerSupportsReceipts } from './push';
 
 /**
  * The gap these tests close.
@@ -216,5 +218,67 @@ describe('workerSupportsReceipts', () => {
     await workerSupportsReceipts();
 
     expect(sw.listenerCount).toBe(0);
+  });
+});
+
+/**
+ * iOS decides whether push is possible at all from whether the app
+ * is installed to the Home Screen, which is read off window.navigator
+ * rather than the global. Stubbing one and not the other throws.
+ */
+function stubBrowser(getSubscription: () => Promise<{ endpoint: string } | null>) {
+  const navigatorStub = {
+    userAgent: 'Mozilla/5.0 (Macintosh) Chrome/131 Safari/537.36',
+    standalone: false,
+    serviceWorker: { ready: Promise.resolve({ pushManager: { getSubscription } }) },
+  };
+
+  vi.stubGlobal('navigator', navigatorStub);
+  vi.stubGlobal('window', {
+    PushManager: class {},
+    Notification: class {},
+    navigator: navigatorStub,
+    matchMedia: () => ({ matches: false }),
+  });
+}
+
+describe('currentDeviceFingerprint', () => {
+  /**
+   * A push endpoint is a capability: whoever holds it can send
+   * notifications to that device indefinitely, with no further
+   * credential.
+   *
+   * It used to be handed to the server as a query parameter so the
+   * device list could mark which row was this one. Query strings
+   * land in access logs, in any proxy in front of them, and in
+   * browser history, so the one secret protecting a farmer's phone
+   * was being copied into places nobody treats as a secret store.
+   *
+   * The hash identifies the device just as well, because the server
+   * already stores the same one.
+   */
+  it('hashes the endpoint rather than returning it', async () => {
+    const endpoint = 'https://fcm.googleapis.com/fcm/send/abc123';
+
+    // Known-good SHA-256, so this pins the exact value the server
+    // compares against. A mismatch here silently costs every farmer
+    // the "this one" badge.
+    const expected = createHash('sha256').update(endpoint).digest('hex');
+
+
+    stubBrowser(async () => ({ endpoint }));
+
+    const fingerprint = await currentDeviceFingerprint();
+
+    expect(fingerprint).toBe(expected);
+    expect(fingerprint).not.toContain('fcm.googleapis.com');
+    expect(fingerprint).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('returns null rather than the endpoint when there is no subscription', async () => {
+
+    stubBrowser(async () => null);
+
+    await expect(currentDeviceFingerprint()).resolves.toBeNull();
   });
 });
