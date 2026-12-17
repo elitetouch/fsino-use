@@ -43,3 +43,44 @@ export function flocksKey(farmId: string | null | undefined, opts: FlocksQueryOp
     },
   ] as const;
 }
+
+export type SalesQueryOpts = {
+  flockId?: string;
+  needsPricing?: boolean;
+  perPage?: number;
+};
+
+/**
+ * Key for the sales list.
+ *
+ * farmId is always included, for the same reason it is on the flocks
+ * key, and because the sales page was the one call site still leaving
+ * it out.
+ *
+ * The request carries no farm of its own: an interceptor attaches
+ * X-Farm-ID from whichever farm is current, and the API scopes the
+ * rows to it. So the server was always right. The cache was not. Keyed
+ * as plain ['sales'], one farm's sales and another's shared an entry,
+ * and switching farms showed the previous farm's sales until a
+ * refetch landed. A farmer who keeps a poultry farm and a fish farm
+ * saw the wrong farm's money.
+ *
+ * That is the rule at the top of this file: if two requests can return
+ * different data, they must not share a key. A header is still part
+ * of the request.
+ *
+ * The 'sales' prefix is kept, so the existing
+ * invalidateQueries({ queryKey: ['sales'] }) calls still match every
+ * farm's entry through React Query's prefix matching.
+ */
+export function salesKey(farmId: string | null | undefined, opts: SalesQueryOpts = {}) {
+  return [
+    'sales',
+    farmId ?? null,
+    {
+      flockId: opts.flockId ?? null,
+      needsPricing: opts.needsPricing ?? false,
+      perPage: opts.perPage ?? null,
+    },
+  ] as const;
+}
