@@ -14,7 +14,7 @@ import { Gate } from '@/lib/access';
 import { apiErrorMessage, endpoints, type SaleRow } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { flocksKey } from '@/lib/query-keys';
+import { flocksKey, salesKey } from '@/lib/query-keys';
 import { useCurrentFarmId } from '@/lib/farm-context';
 
 /**
@@ -44,7 +44,7 @@ export default function SalesPage() {
   const [logOpen, setLogOpen] = useState(false);
 
   const list = useQuery({
-    queryKey: ['sales'],
+    queryKey: salesKey(farmId, { perPage: 200 }),
     queryFn: () => endpoints.listSales({ per_page: 200 }),
   });
 
