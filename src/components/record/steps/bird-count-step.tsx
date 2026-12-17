@@ -3,7 +3,7 @@
 import { capitaliseNoun, useVertical } from '@/lib/vertical';
 import { useStockIcon } from '@/components/app/stock-icon';
 import { useMemo, useState } from 'react';
-import { Bird, Loader2, Pencil } from 'lucide-react';
+import { Loader2, Pencil } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { apiErrorMessage, endpoints, type DailyRecordDto, type DailyRecordGuidance, type MyPreferencesDto } from '@/lib/api';
@@ -573,7 +573,6 @@ function BirdCountEditView({
 }) {
   const { stock, stockPlural } = useVertical();
   const stockWord = stock.toLowerCase();
-  const StockGlyph = useStockIcon();
   const perms = usePermissions();
   const qc = useQueryClient();
   const canEditCounts = perms.isOwner || perms.isManager;

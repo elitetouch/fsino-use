@@ -4,7 +4,6 @@ import { use, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { AxiosError } from 'axios';
 import {
   ArrowLeft, Calendar, MapPin, Plus, CheckCircle2, FileText,
 } from 'lucide-react';
@@ -45,7 +44,7 @@ type Tab = 'results' | 'climate' | 'finance';
  */
 export default function CycleDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { unit: unitNoun, cycle: cycleNoun, run: runNoun, stockPlural } = useVertical();
+  const { unit: unitNoun, cycle: cycleNoun, run: runNoun } = useVertical();
   const unitWord = unitNoun.toLowerCase();
   const cycleWord = (cycleNoun ?? 'cycle').toLowerCase();
   const farmId = useCurrentFarmId();
@@ -80,7 +79,12 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
 
   const cycle = (flocks.data?.flocks ?? []).find((f) => f.id === id);
   const pen: PenDto | undefined = (pens.data?.pens ?? []).find((p) => p.id === cycle?.penId);
-  const allCycles: FlockDto[] = flocks.data?.flocks ?? [];
+  /*
+   * Memoised because `?? []` builds a NEW array every render while the
+   * query has no data, and that reference is a dependency of the memo
+   * below, so the memo never memoised.
+   */
+  const allCycles: FlockDto[] = useMemo(() => flocks.data?.flocks ?? [], [flocks.data?.flocks]);
 
   /**
    * "Cycle 3 (2026)": the third batch placed in THIS pen, started

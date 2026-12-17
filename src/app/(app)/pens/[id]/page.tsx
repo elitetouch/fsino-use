@@ -259,7 +259,7 @@ function Figure({
   );
 }
 
-function PenStatusCard({ pen, active }: { pen: PenDto; active?: FlockDto }) {
+function PenStatusCard({ active }: { pen: PenDto; active?: FlockDto }) {
   const { unit, stockPlural, cycle } = useVertical();
   const occupied = !!active;
   return (

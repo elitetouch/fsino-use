@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
-  Wallet, Bird, Plus, RefreshCw, CheckCircle2, XCircle, Clock,
+  Bird, Plus, RefreshCw, CheckCircle2, XCircle, Clock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/app/page-header';

@@ -232,11 +232,13 @@ function BandEditor({
       // Not a blanket success tick. A band the device never
       // acknowledged is not in force, and the operator has to know
       // that before they walk away believing the room is watched.
-      res.pushed_to_device
-        ? toast.success('Band saved and sent to the device.')
-        : toast.warning(
-            'Band saved, but the device has not confirmed it. It will keep using its old band until it does.',
-          );
+      if (res.pushed_to_device) {
+        toast.success('Band saved and sent to the device.');
+      } else {
+        toast.warning(
+          'Band saved, but the device has not confirmed it. It will keep using its old band until it does.',
+        );
+      }
     },
     onError: () => toast.error('Could not save the band.'),
   });

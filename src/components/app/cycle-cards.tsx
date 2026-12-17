@@ -134,7 +134,7 @@ export function BreedSummaryCard({ flock }: { flock: FlockDto }) {
  *     ("did you really log 0.4 kg/bird?") rather than excellent.
  *   - Below the gauge: "Low" / "High" labels flank the bar, not
  *     "Lower is better / Higher is worse" sitting beneath it.
- *   - Replaces vertical bar charts (DailyBars) with the figma's
+ *   - Replaces vertical bar charts (the since-removed DailyBars) with the figma's
  *     horizontal pill grid: each day is a date label + a beige pill
  *     containing the value, all 5 columns flowing across.
  *   - Twice-a-day pref splits into "Morning feed amount" + "Evening
@@ -617,7 +617,7 @@ function capitalizeFirst(s: string): string {
  *
  *   ✓ Learn more                                            Edit record ›
  *
- * Critical deltas vs the previous DailyBars treatment:
+ * Critical deltas vs the previous bar-chart treatment (DailyBars, since removed):
  *
  *   - Bar chart REMOVED. Figma is a pill grid identical to the feed
  *     card; bars made the row taller and the values harder to scan.
@@ -637,7 +637,7 @@ export function WaterConsumptionCard({
   data?: WaterCardDto | null;
   onEdit?: () => void;
 }) {
-  const { stock, stockPlural } = useVertical();
+  const { stock } = useVertical();
   const avg = data?.summary.avgMlPerBirdPerDay ?? null;
   const series = data?.series;
   const isTwiceADay = series?.mode === 'expert';
@@ -845,7 +845,7 @@ function WaterLearnMoreBody({ avg }: { avg: number | null }) {
  *
  *   ✓ Learn more                                      Edit record ›
  *
- * Critical deltas vs the previous DailyBars treatment:
+ * Critical deltas vs the previous bar-chart treatment (DailyBars, since removed):
  *   - Beige pill grid (no bars). Matches Feed/Water visual rhythm.
  *   - Black pill in header (figma "2,1%" is black, not coloured by rating).
  *   - Worst day in the visible window is rendered red to draw the eye —
@@ -2601,54 +2601,6 @@ function CardHeader({
   );
 }
 
-function DailyBars({
-  items,
-  unit,
-  tone,
-}: {
-  items: Array<{ date: string; value: number | null }>;
-  unit: string;
-  tone: 'sky' | 'rose' | 'mint';
-}) {
-  const max = Math.max(...items.map((x) => x.value ?? 0), 1);
-  const barClass = {
-    sky:  'from-sky-400 to-sky-600',
-    rose: 'from-rose-400 to-rose-600',
-    mint: 'from-[var(--color-brand-primary)] to-[var(--color-brand-primary-deep)]',
-  }[tone];
-  return (
-    // Tighter gap on phones (gap-1) widens each column so the value
-    // label ("120L", "1.2kg") doesn't get squeezed. sm+ relaxes back
-    // to gap-1.5. min-w-0 on every cell + truncate on the labels stops
-    // an outlier like "12,000L" from blowing out the column width.
-    <div className="grid grid-cols-5 gap-1 sm:gap-1.5">
-      {items.map((d) => {
-        const v = d.value ?? 0;
-        const h = v > 0 ? Math.max(8, Math.round((v / max) * 64)) : 4;
-        return (
-          <div key={d.date} className="flex min-w-0 flex-col items-center">
-            <div className="relative flex h-16 w-full items-end justify-center">
-              <div
-                className={cn(
-                  'w-full rounded bg-gradient-to-b',
-                  v > 0 ? barClass : 'from-[var(--color-brand-input-border)] to-[var(--color-brand-input-border)]',
-                )}
-                style={{ height: `${h}px` }}
-              />
-            </div>
-            <p className="mt-1 w-full truncate text-center text-[0.625rem] font-semibold text-[var(--color-brand-fg)]">
-              {d.value == null ? '—' : `${fmtCompact(v)}${unit}`}
-            </p>
-            <p className="w-full truncate text-center text-[0.5625rem] text-[var(--color-brand-muted-soft)]">
-              {shortDate(d.date)}
-            </p>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 // ────────────── HELPERS ──────────────
 
 
@@ -2688,10 +2640,6 @@ function recentDailyPoints(
   }
   const daily = series.daily ?? [];
   return daily.slice(-n);
-}
-
-function firstInsight(card?: { insights?: string[] } | null): string | undefined {
-  return card?.insights?.[0];
 }
 
 /**

@@ -104,7 +104,6 @@ export default function SubscriptionPage() {
   }, [prices.data]);
 
   const totalBalance = (balances.data?.balances ?? []).reduce((s, b) => s + b.balance, 0);
-  const primaryCurrency = prices.data?.prices?.[0]?.currency ?? 'NGN';
 
   function openBuyFor(tier: TokenTier) {
     setBuyDefaults({ tier, tokenType: 'broiler' });

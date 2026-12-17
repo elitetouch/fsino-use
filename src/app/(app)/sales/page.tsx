@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
-  AlertTriangle, Bird, Check, Coins, Loader2, Plus, Search, TrendingUp, X,
+  AlertTriangle, Check, Coins, Loader2, Plus, Search, TrendingUp, X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/app/page-header';

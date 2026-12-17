@@ -492,7 +492,7 @@ function parseClause(
   // that: on an intake or a move it is a room, on a dispatch it is
   // the customer. A write-off has neither, so nothing is captured.
   const destination = direction === 'discard' ? null : readDestination(source);
-  const label = readLabel(source, lotTokens, destination);
+  const label = readLabel(source, lotTokens);
 
   // A clause with a verb but no quantity, no label and no destination
   // is a verb on its own — "dispatched" with nothing after it. Nothing
@@ -589,11 +589,7 @@ function readDestination(clause: string): string | null {
  * text rather than the raw input even though the raw input reads
  * better.
  */
-function readLabel(
-  clause: string,
-  lotTokens: readonly string[],
-  destination: string | null,
-): string | null {
+function readLabel(clause: string, lotTokens: readonly string[]): string | null {
   let rest = clause;
 
   // The destination tail goes first, while its text is still attached

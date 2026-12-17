@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Gate } from '@/lib/access';
-import { endpoints, type FlockFinanceDto, type ExpenseCategory } from '@/lib/api';
+import { endpoints, type FlockFinanceDto } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 /**

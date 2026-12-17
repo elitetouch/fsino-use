@@ -55,7 +55,13 @@ export default function ReportsPage() {
     enabled: !!farmId,
   });
 
-  const flockList = flocks.data?.flocks ?? [];
+  /*
+   * Memoised because `?? []` builds a NEW array every render when
+   * the query has no data yet. That reference is a dependency of the
+   * useMemo below, so the memo never memoised: every render re-ran a
+   * slice and a sort over the full cycle list.
+   */
+  const flockList = useMemo(() => flocks.data?.flocks ?? [], [flocks.data?.flocks]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const activeFlock = useMemo<FlockDto | undefined>(() => {

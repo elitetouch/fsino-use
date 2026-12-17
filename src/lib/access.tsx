@@ -29,7 +29,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { ShieldOff, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { endpoints, type FarmDto } from './api';
+import { type FarmDto } from './api';
 import { useCurrentFarmId } from './farm-context';
 import { listFarmsOffline } from './offline/farms';
 import { normalisePermissions, type FarmRole } from './permissions';
