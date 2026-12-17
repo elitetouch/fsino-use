@@ -108,11 +108,22 @@ export default function HomePage() {
   //
   // Only fires once we know there is no active cycle, so a farm that is
   // mid-cycle — the normal case — never pays for the extra request.
-  const hasNoActiveCycle = flocks.isSuccess && (flocks.data?.flocks ?? []).length === 0;
+  /*
+   * Always fetched, not only when there is no active cycle.
+   *
+   * The cycle picker numbers each pen's cycles, and numbering needs
+   * the finished ones: leave them out and a pen on its third flock
+   * calls that flock "Cycle 1", renaming a batch the farmer already
+   * has written down. This was feeding the picker the active-only
+   * list above.
+   *
+   * Same query key as the cycle and reports pages, so React Query
+   * serves all three from one cache entry.
+   */
   const history = useQuery({
     queryKey: flocksKey(currentFarmId, { includeArchived: true }),
     queryFn: () => endpoints.listFlocks({ includeArchived: true }),
-    enabled: !!currentFarmId && hasNoActiveCycle,
+    enabled: !!currentFarmId,
   });
   const completedCount = (history.data?.flocks ?? []).filter((f) => f.archivedAt != null).length;
 
@@ -217,7 +228,7 @@ export default function HomePage() {
         </div>
         {(flocks.data?.flocks ?? []).length > 0 && (
           <CyclePicker
-            cycles={flocks.data?.flocks ?? []}
+            cycles={history.data?.flocks ?? flocks.data?.flocks ?? []}
             pens={pens.data?.pens ?? []}
             currentCycleId={cycle?.id}
           />
