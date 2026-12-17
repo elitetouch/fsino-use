@@ -64,6 +64,13 @@ export function CorrectDailyRecordDialog({
     setDesiredQty(record.quantity !== null ? String(record.quantity) : '');
     setDesiredAmount(record.amount !== null ? String(record.amount) : '');
     setReason('');
+    // Keyed on the ID on purpose, and NOT on `record` itself, which is
+    // what the exhaustive-deps rule asks for here. `record` is a fresh
+    // object on every refetch, so depending on it would re-seed these
+    // fields mid-edit and silently throw away a correction the farmer
+    // was part-way through typing. Re-seed only when a DIFFERENT record
+    // opens, which is what the ID changing means.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [record?.id]);
 
   const correct = useMutation({

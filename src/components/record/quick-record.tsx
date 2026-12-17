@@ -476,8 +476,7 @@ export function QuickRecord({
   const finance = qc.getQueryData<FlockFinanceDto>(['flock-finance', flockId]) ?? null;
   const impact = useMemo(
     () => moneyImpact(kept, { currentBirds, finance }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [kept, currentBirds, finance],
+      [kept, currentBirds, finance],
   );
   /**
    * What this flock is due around now, for the "did you mean" row.

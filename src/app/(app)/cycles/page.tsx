@@ -48,7 +48,12 @@ export default function CyclesPage() {
     enabled: !!farmId,
   });
 
-  const all = flocks.data?.flocks ?? [];
+  /*
+   * Memoised because `?? []` builds a NEW array every render while the
+   * query has no data, and that reference is a dependency of the memo
+   * below, so the memo never memoised.
+   */
+  const all = useMemo(() => flocks.data?.flocks ?? [], [flocks.data?.flocks]);
 
   /**
    * Numbered from the WHOLE list, before any filtering.

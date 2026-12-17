@@ -5,8 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   AlertTriangle, BellOff, Check, ChevronDown, ChevronUp, Loader2,
-  ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, X,
-} from 'lucide-react';
+  ShieldCheck, ThumbsDown, ThumbsUp, TriangleAlert, } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { apiErrorMessage, endpoints, type FlockAlertDto } from '@/lib/api';
 import { cn } from '@/lib/utils';

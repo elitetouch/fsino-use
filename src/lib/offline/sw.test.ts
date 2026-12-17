@@ -184,7 +184,6 @@ function load(): SwHarness {
     registration: { showNotification: async () => {} },
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval
   const factory = new Function(
     'self', 'caches', 'fetch', 'console', 'Response', 'Request', 'URL', 'Map', 'Headers',
     SOURCE,

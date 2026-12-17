@@ -232,8 +232,6 @@ function DetailsBlock({ farm, canEdit }: { farm: FarmDto; canEdit: boolean }) {
   const {
     capacityLabel,
     capacityUnit,
-    cyclePlural,
-    stockIcon,
     usesTokens,
   } = useVertical();
   const qc = useQueryClient();

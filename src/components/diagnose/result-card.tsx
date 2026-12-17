@@ -247,8 +247,7 @@ function WhatItLookedAt({ image }: { image: string }) {
 
       {open && (
         <div className="px-4 pb-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {/* Height-capped on desktop, full width on a phone.
+            {/* Height-capped on desktop, full width on a phone.
               At its natural size the heatmap rendered ~700px tall in a
               two-column layout and left a hole under the other column —
               the exact whitespace this layout exists to remove. The cap
