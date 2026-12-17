@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Check, Bird } from 'lucide-react';
 import type { FlockDto, PenDto } from '@/lib/api';
+import { cycleLabel } from '@/lib/cycle-label';
 import { fmtDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { productionLabelFor, useVertical } from '@/lib/vertical';
@@ -26,7 +27,7 @@ export function CyclePicker({
   pens: PenDto[];
   currentCycleId?: string;
 }) {
-  const { vertical, stockPlural, cycle: cycleNoun } = useVertical();
+  const { vertical, stockPlural, cycle: cycleNoun, run: runNoun } = useVertical();
   const cycleWord = (cycleNoun ?? 'cycle').toLowerCase();
   const stockPluralWord = stockPlural.toLowerCase();
   const [open, setOpen] = useState(false);
@@ -115,7 +116,7 @@ export function CyclePicker({
       >
         <Bird className="h-4 w-4 text-[var(--color-brand-accent-strong)]" strokeWidth={2.2} />
         <span className="text-[0.8125rem] font-semibold tracking-tight">
-          {current ? cycleLabel(current, cycles) : 'Select cycle'}
+          {current ? cycleLabel(current, cycles, runNoun ?? cycleNoun ?? 'Cycle') : 'Select cycle'}
         </span>
         <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
       </button>
@@ -146,7 +147,7 @@ export function CyclePicker({
                     <p className="px-2.5 pb-0.5 pt-2 text-[0.625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-muted-soft)]">
                       {pen ? pen.name : 'Unassigned'}
                     </p>
-                    {items.map((c, i) => {
+                    {items.map((c) => {
                       const active = c.id === current?.id;
                       return (
                         <Link
@@ -163,7 +164,7 @@ export function CyclePicker({
                           </span>
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-semibold text-[var(--color-brand-fg)]">
-                              Cycle {cycleOrdinal(c, items, i)} · {c.breed}
+                              {cycleLabel(c, cycles, runNoun ?? cycleNoun ?? 'Cycle')}
                             </p>
                             <p className="truncate text-[0.6875rem] text-[var(--color-brand-muted)]">
                               {productionLabelFor(vertical, c.productionType)
@@ -195,14 +196,5 @@ export function CyclePicker({
       )}
     </div>
   );
-}
-
-function cycleLabel(c: FlockDto, all: FlockDto[]): string {
-  const idx = all.findIndex((x) => x.id === c.id);
-  return `Cycle ${idx + 1} · ${c.breed}`;
-}
-
-function cycleOrdinal(c: FlockDto, items: FlockDto[], i: number): number {
-  return i + 1;
 }
 
