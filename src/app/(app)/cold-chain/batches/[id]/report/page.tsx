@@ -9,6 +9,7 @@ import { endpoints } from '@/lib/api';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
 import { mins, money } from '@/lib/cold-chain-format';
+import { FARM_TIME_ZONE } from '@/lib/format';
 
 /**
  * One consignment's exposure history — the document this vertical is
@@ -142,8 +143,8 @@ export default function BatchReportPage({ params }: { params: Promise<{ id: stri
                     </div>
                     <p className="mt-1 text-[12px] text-[var(--color-brand-muted)]">
                       {e.room ? `${e.room} · ` : ''}
-                      {e.started_at ? new Date(e.started_at).toLocaleString() : '—'}
-                      {e.ended_at ? ` to ${new Date(e.ended_at).toLocaleTimeString()}` : ''}
+                      {e.started_at ? new Date(e.started_at).toLocaleString('en-GB', { timeZone: FARM_TIME_ZONE }) : '—'}
+                      {e.ended_at ? ` to ${new Date(e.ended_at).toLocaleTimeString('en-GB', { timeZone: FARM_TIME_ZONE })}` : ''}
                     </p>
                     {e.acknowledged_at && (
                       <p className="mt-1 text-[12px] text-emerald-700">

@@ -14,6 +14,7 @@ import {
 } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { useVertical } from '@/lib/vertical';
+import { FARM_TIME_ZONE } from '@/lib/format';
 
 /**
  * Contact us — three ways to reach FS Innovation, in the order most
@@ -304,7 +305,7 @@ function ThreadRow({ thread }: { thread: SupportThreadDto }) {
         </p>
         <p className="mt-0.5 text-[0.71875rem] text-[var(--color-brand-muted)]">
           {thread.messagesCount ?? 0} message{(thread.messagesCount ?? 0) === 1 ? '' : 's'}
-          {thread.lastMessageAt ? ` · last activity ${new Date(thread.lastMessageAt).toLocaleDateString()}` : ''}
+          {thread.lastMessageAt ? ` · last activity ${new Date(thread.lastMessageAt).toLocaleDateString('en-GB', { timeZone: FARM_TIME_ZONE })}` : ''}
         </p>
       </div>
     </li>

@@ -5,6 +5,7 @@ import { Check, Plus, Lock } from 'lucide-react';
 import type { DailyRecordDto } from '@/lib/api';
 import { readUser } from '@/lib/auth';
 import { cn } from '@/lib/utils';
+import { FARM_TIME_ZONE } from '@/lib/format';
 
 /* ================================================================== */
 /*  useEntryChoice — picker / form state machine for each step          */
@@ -257,7 +258,8 @@ export function EntryPicker({
 function fmtClock(iso: string | null | undefined): string {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleTimeString(undefined, {
+    return new Date(iso).toLocaleTimeString('en-GB', {
+      timeZone: FARM_TIME_ZONE,
       hour: 'numeric',
       minute: '2-digit',
     });

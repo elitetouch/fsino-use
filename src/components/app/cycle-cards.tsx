@@ -15,6 +15,7 @@ import type {
 import { useAddFarmExtraVaccination } from '@/lib/use-farm-extra-vaccinations';
 import { cn } from '@/lib/utils';
 import { capitaliseNoun, productionDescriptionFor, useVertical } from '@/lib/vertical';
+import { FARM_TIME_ZONE } from '@/lib/format';
 
 /**
  * Cards shown on the cycle-results dashboard. Each one consumes a
@@ -2696,7 +2697,7 @@ function fcrEmptyStateCopy(data: FeedCardDto | null | undefined, stock: string):
 
 function shortDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return new Date(iso).toLocaleDateString('en-GB', { timeZone: FARM_TIME_ZONE, month: 'short', day: 'numeric' });
   } catch {
     return iso;
   }

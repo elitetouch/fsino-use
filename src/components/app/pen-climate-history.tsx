@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, Download, Filter, Loader2 } from 'lucide-rea
 import { Button } from '@/components/ui/button';
 import { apiErrorMessage, endpoints, type FlockClimateReadingRow, type PenClimateStation } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { FARM_TIME_ZONE } from '@/lib/format';
 
 /**
  * Pen climate — history table.
@@ -359,7 +360,7 @@ function FilterField({ label, children }: { label: string; children: React.React
 
 function fmtDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    return new Date(iso).toLocaleDateString('en-GB', { timeZone: FARM_TIME_ZONE, month: 'short', day: 'numeric', year: 'numeric' });
   } catch {
     return iso;
   }
@@ -368,7 +369,7 @@ function fmtDate(iso: string): string {
 function fmtDateTime(iso: string): string {
   try {
     const d = new Date(iso);
-    return `${d.toLocaleDateString(undefined, { month: 'short', day: '2-digit' })} · ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+    return `${d.toLocaleDateString('en-GB', { timeZone: FARM_TIME_ZONE, month: 'short', day: '2-digit' })} · ${d.toLocaleTimeString('en-GB', { timeZone: FARM_TIME_ZONE, hour: '2-digit', minute: '2-digit' })}`;
   } catch {
     return iso;
   }
