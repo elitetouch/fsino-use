@@ -150,14 +150,14 @@ export type PushDeviceDto = {
    */
   last_seen_at: string | null;
   /**
-   * True for the device making the request.
+   * SHA-256 of this row's push endpoint.
    *
-   * The server has to tell us: the endpoint is addressing material
-   * and is never sent back, so a browser cannot match its own row
-   * among fourteen similar names. Only set when the caller passes
-   * its identifier, and never guessed.
+   * How a browser recognises its own row among fourteen similar
+   * names, without anything sensitive travelling in either
+   * direction. The endpoint itself is a capability and is never
+   * sent; the browser hashes its own and compares.
    */
-  isCurrent: boolean;
+  fingerprint: string;
   created_at: string;
 };
 
@@ -358,10 +358,16 @@ export const endpoints = {
   getVapidKey: () =>
     unwrap<{ publicKey: string; enabled: boolean }>(api.get('/push/vapid-key')),
 
-  listPushDevices: (identifier?: string) =>
-    unwrap<{ subscriptions: PushDeviceDto[] }>(
-      api.get('/push/subscriptions', identifier ? { params: { identifier } } : undefined),
-    ),
+  /**
+   * No parameters, deliberately.
+   *
+   * This used to pass the device's push endpoint as a query
+   * parameter. That endpoint is a capability, and query strings end
+   * up in access logs, proxy logs and browser history. Each row now
+   * carries a fingerprint the browser matches locally instead.
+   */
+  listPushDevices: () =>
+    unwrap<{ subscriptions: PushDeviceDto[] }>(api.get('/push/subscriptions')),
 
   registerPushDevice: (payload: {
     transport: 'webpush' | 'fcm';
@@ -375,13 +381,13 @@ export const endpoints = {
     api.delete('/push/subscriptions', { data: { identifier } }),
 
   /**
-   * Test THIS device by default, by naming its own endpoint.
+   * Test THIS device by default, named by its fingerprint.
    *
-   * Without the identifier the API still fans out to every device
-   * the user owns, which is what produced "Test sent to 14 devices"
-   * on a page whose every other control says "this device".
+   * Without it the API fans out to every device the user owns,
+   * which is what produced "Test sent to 14 devices" on a page
+   * whose every other control says "this device".
    */
-  sendTestPush: (payload?: { identifier?: string; scope?: 'device' | 'all' }) =>
+  sendTestPush: (payload?: { fingerprint?: string; scope?: 'device' | 'all' }) =>
     unwrap<{ delivered: number; scope: 'device' | 'all' }>(api.post('/push/test', payload ?? {})),
 
   /** Remove a device you are not holding, from the device list. */
