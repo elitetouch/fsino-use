@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Check, Bird } from 'lucide-react';
 import type { FlockDto, PenDto } from '@/lib/api';
+import { cycleOrdinal } from '@/lib/cycle-ordinal';
 import { fmtDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { productionLabelFor, useVertical } from '@/lib/vertical';
@@ -146,7 +147,7 @@ export function CyclePicker({
                     <p className="px-2.5 pb-0.5 pt-2 text-[0.625rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-muted-soft)]">
                       {pen ? pen.name : 'Unassigned'}
                     </p>
-                    {items.map((c, i) => {
+                    {items.map((c) => {
                       const active = c.id === current?.id;
                       return (
                         <Link
@@ -163,7 +164,7 @@ export function CyclePicker({
                           </span>
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-semibold text-[var(--color-brand-fg)]">
-                              Cycle {cycleOrdinal(c, items, i)} · {c.breed}
+                              Cycle {cycleOrdinal(c, cycles)} · {c.breed}
                             </p>
                             <p className="truncate text-[0.6875rem] text-[var(--color-brand-muted)]">
                               {productionLabelFor(vertical, c.productionType)
@@ -198,11 +199,6 @@ export function CyclePicker({
 }
 
 function cycleLabel(c: FlockDto, all: FlockDto[]): string {
-  const idx = all.findIndex((x) => x.id === c.id);
-  return `Cycle ${idx + 1} · ${c.breed}`;
-}
-
-function cycleOrdinal(c: FlockDto, items: FlockDto[], i: number): number {
-  return i + 1;
+  return `Cycle ${cycleOrdinal(c, all)} · ${c.breed}`;
 }
 
