@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { flocksKey } from '@/lib/query-keys';
 import { capitaliseNoun, productionLabelFor, useVertical } from '@/lib/vertical';
 import { useStockIcon } from '@/components/app/stock-icon';
+import { FARM_TIME_ZONE } from '@/lib/format';
 
 /**
  * Reports page — accuracy-first cycle report a bank / co-op officer
@@ -1233,7 +1234,7 @@ function prettyEventType(slug: string, stock: string): string {
 function fmtDate(iso: string | null | undefined): string {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
+    return new Date(iso).toLocaleDateString('en-GB', { timeZone: FARM_TIME_ZONE, day: '2-digit', month: 'short', year: 'numeric' });
   } catch { return iso; }
 }
 
