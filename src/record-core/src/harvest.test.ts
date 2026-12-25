@@ -184,3 +184,153 @@ describe('which farms may record a harvest', () => {
     expect(greenhouse.has('water')).toBe(true);
   });
 });
+
+describe('the words a Nigerian grower actually uses', () => {
+  it('reads a bare "pepper", which was filed as eggs', () => {
+    /**
+     * THE SINGLE MOST COMMON THING A GROWER TYPES, and until now
+     * "harvested 12 crates of pepper" came back as 360 eggs. The
+     * specific peppers were in the vocabulary and the plain word
+     * was not, which is the kind of gap that looks complete from
+     * the inside.
+     */
+    const field = only('harvested 12 crates of pepper today');
+
+    expect(field.kind).toBe('harvest');
+    expect(field.value).toBe(12);
+    expect(field.detail?.cropSlug).toBe('pepper');
+  });
+
+  it('does not guess which pepper was meant', () => {
+    // The grower did not say. Inventing sweet_pepper or hot_pepper
+    // would put a precise-looking crop on a harvest nobody
+    // classified, and the specific words still win when used.
+    expect(only('picked 8 crates of tatashe').detail?.cropSlug).toBe('sweet_pepper');
+    expect(only('picked 8 crates of rodo').detail?.cropSlug).toBe('hot_pepper');
+    expect(only('picked 8 crates of pepper').detail?.cropSlug).toBe('pepper');
+  });
+
+  it('knows a garden egg is not an egg', () => {
+    /**
+     * A garden egg is an aubergine. The word contains "egg", so
+     * "harvested 3 bags of garden egg" was filed as THREE EGGS:
+     * a whole picking recorded as a number that reads like a bad
+     * morning in a layer house.
+     */
+    for (const text of [
+      'harvested 3 bags of garden egg',
+      'harvested 9 baskets of garden eggs',
+      'picked 4 crates of eggplant',
+    ]) {
+      const field = only(text);
+      expect(field.kind, text).toBe('harvest');
+      expect(field.detail?.cropSlug, text).toBe('garden_egg');
+    }
+  });
+
+  it('reads the fruit and root crops that fell into poultry buckets', () => {
+    // Every one of these was being filed as eggs, feed or bird
+    // weight, because an unknown crop word falls through to
+    // whichever poultry rule happens to match the container.
+    const expected: ReadonlyArray<readonly [string, string]> = [
+      ['picked 11 crates of mango', 'mango'],
+      ['harvested 7 bags of pineapple', 'pineapple'],
+      ['harvested 5 baskets of carrot', 'carrot'],
+      ['picked 4 bags of ginger', 'ginger'],
+      ['picked 30 kg of sweet potato', 'sweet_potato'],
+      ['harvested 2 bags of irish potato', 'irish_potato'],
+      ['harvested 6 bags of egusi', 'melon'],
+    ];
+
+    for (const [text, slug] of expected) {
+      const field = only(text);
+      expect(field.kind, text).toBe('harvest');
+      expect(field.detail?.cropSlug, text).toBe(slug);
+    }
+  });
+});
+
+describe('a crop that is also the feed', () => {
+  it('leaves a bare bag of maize as feed, which is the regression', () => {
+    /**
+     * THE REGRESSION THIS PINS, which shipped.
+     *
+     * Teaching the parser crops made a bare container phrase
+     * enough to read a harvest, so "2 bags of maize" became a
+     * harvest of maize on a POULTRY farm, where maize is the
+     * feed.
+     *
+     * Worse than a mislabel: enabledKinds declines a harvest on
+     * poultry, so the feed record was not saved at all, it was
+     * refused with a "not tracked" reason. Every existing farm is
+     * poultry, so this was the most expensive thing the crop
+     * vocabulary broke.
+     */
+    for (const text of ['2 bags of maize', '2 bags of corn', 'gave 2 bags of maize']) {
+      const field = only(text);
+      expect(field.kind, text).toBe('feed');
+      expect(field.value, text).toBe(2);
+    }
+  });
+
+  it('still reads one when the farmer says they picked it', () => {
+    // An explicit picking verb settles what a bare phrase cannot.
+    const field = only('harvested 20 bags of maize');
+
+    expect(field.kind).toBe('harvest');
+    expect(field.detail?.cropSlug).toBe('maize');
+  });
+
+  it('does not make an unambiguous crop wait for a verb', () => {
+    // Nobody feeds cucumbers to birds, so "3 baskets of cucumber"
+    // reads without one. That is how a grower talks.
+    expect(only('3 baskets of cucumber').kind).toBe('harvest');
+    expect(only('12 crates of pepper').kind).toBe('harvest');
+  });
+});
+
+describe('two crops in one sentence', () => {
+  it('records both, instead of dropping the second', () => {
+    /**
+     * A grower with mixed beds says this every picking day, and
+     * one-per-kind kept the tomatoes and pushed the pepper into
+     * the leftover note: a whole crop missing from the cycle's
+     * yield.
+     *
+     * Money already had this exception, deduped per category.
+     * A harvest gets it per crop.
+     */
+    const fields = parseQuickRecord(
+      'harvested 40 crates of tomatoes and 12 baskets of pepper',
+      {},
+    ).fields ?? [];
+
+    expect(fields).toHaveLength(2);
+    expect(fields.map((f) => f.detail?.cropSlug).sort()).toEqual(['pepper', 'tomato']);
+    expect(fields.map((f) => f.value).sort((a, b) => a - b)).toEqual([12, 40]);
+  });
+
+  it('still treats a repeat of the same crop as one record', () => {
+    /**
+     * The original rule's whole point, and it must survive. A
+     * second clause naming the same crop is a correction or a
+     * dictation repeat, and summing them into 90 crates would be
+     * the worst available guess.
+     */
+    const fields = parseQuickRecord(
+      'harvested 40 crates of tomatoes and 50 crates of tomatoes',
+      {},
+    ).fields ?? [];
+
+    expect(fields).toHaveLength(1);
+    expect(fields[0]!.value).toBe(40);
+  });
+
+  it('does not let a crop clause cost a poultry sentence its parts', () => {
+    // The dedupe change must not alter anything that was already
+    // working, which is most of what the app records.
+    const fields = parseQuickRecord('15 birds died and 2 bags of feed', {}).fields ?? [];
+
+    expect(fields.map((f) => f.kind)).toEqual(['dead', 'feed']);
+  });
+});

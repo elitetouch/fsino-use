@@ -38,6 +38,7 @@ import {
   BUY_VERBS,
   EXPENSE_CATEGORIES,
   CROPS,
+  FEED_AMBIGUOUS_CROPS,
   HARVEST_VERBS,
   PRODUCE_ITEMS,
   SALE_VERBS,
@@ -802,7 +803,27 @@ function readCrop(clause: string): { slug: string; label: string } | null {
  * comparison and the ordering it depends on is three calls away.
  */
 function isHarvestClause(clause: string): boolean {
-  if (readCrop(clause) === null) return false;
+  const crop = readCrop(clause);
+  if (crop === null) return false;
+
+  /**
+   * A crop that is also the feed needs the farmer to say they
+   * picked it.
+   *
+   * "2 bags of maize" on a poultry farm is feed, and reading it
+   * as a harvest did not merely mislabel it: enabledKinds
+   * declines a harvest on poultry, so the feed record was refused
+   * outright with a "not tracked" reason rather than saved. Every
+   * existing farm is poultry, so this was the most expensive
+   * thing the crop vocabulary broke.
+   *
+   * An explicit picking verb settles it. "Harvested 20 bags of
+   * maize" is a harvest; "2 bags of maize" is feed, exactly as it
+   * was before crops existed.
+   */
+  if (FEED_AMBIGUOUS_CROPS.has(crop.slug) && !HARVEST_VERBS.test(clause)) {
+    return false;
+  }
 
   // A price makes it a sale, which isProduceSaleClause took first.
   if (SALE_VERBS.test(clause) && readMoney(clause) !== undefined) return false;
@@ -1248,6 +1269,23 @@ export function parseQuickRecord(
   // category instead, so a genuine repeat of the same category is
   // still read as a repeat.
   const spent = new Set<string>();
+  /**
+   * A HARVEST IS THE SECOND EXCEPTION, FOR THE SAME REASON.
+   *
+   * "Harvested 40 crates of tomatoes and 12 baskets of pepper" is
+   * two different pickings, exactly as feed for 45,000 and fuel
+   * for 15,000 is two different costs. One-per-kind kept the
+   * tomatoes and pushed the pepper into the leftover note, which
+   * is a whole crop missing from the cycle's yield. A grower with
+   * mixed beds says that sentence every picking day.
+   *
+   * Deduped per CROP rather than per clause, so "40 crates of
+   * tomatoes and 50 crates of tomatoes" is still read as one
+   * record. That is the original rule's whole point: a second
+   * clause naming the same thing is a correction or a dictation
+   * repeat, and summing them would be the worst available guess.
+   */
+  const picked = new Set<string>();
 
   for (const clause of clauses) {
     const trimmed = clause.trim();
@@ -1272,8 +1310,21 @@ export function parseQuickRecord(
       ? classifyByAlias(trimmed, ctx.aliases)
       : null;
     const kind = known ?? scheduled ?? learned;
+    if (kind === null) {
+      unmatched.push(trimmed);
+      continue;
+    }
+
     const category = kind === 'expense' ? expenseCategoryOf(trimmed) : null;
-    if (kind === null || (category !== null ? spent.has(category) : seen.has(kind))) {
+    const crop = kind === 'harvest' ? readCrop(trimmed)?.slug ?? null : null;
+
+    const alreadyRead = category !== null
+      ? spent.has(category)
+      : crop !== null
+        ? picked.has(crop)
+        : seen.has(kind);
+
+    if (alreadyRead) {
       unmatched.push(trimmed);
       continue;
     }
@@ -1338,6 +1389,7 @@ export function parseQuickRecord(
           };
 
     if (category !== null) spent.add(category);
+    else if (crop !== null) picked.add(crop);
     else seen.add(effective);
     fields.push(field);
   }
