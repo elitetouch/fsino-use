@@ -38,6 +38,7 @@ import {
   BUY_VERBS,
   EXPENSE_CATEGORIES,
   CROPS,
+  FEED_AMBIGUOUS_CROPS,
   HARVEST_VERBS,
   PRODUCE_ITEMS,
   SALE_VERBS,
@@ -764,6 +765,23 @@ function isProduceSaleClause(clause: string): boolean {
   if (!SALE_VERBS.test(clause)) return false;
   // A bird word means stock is moving; that is the `sold` kind's job.
   if (BIRD_WORDS.test(clause)) return false;
+
+  /**
+   * A CROP IS A SALEABLE ITEM, which it was not until now.
+   *
+   * The item had to come from PRODUCE_ITEMS, which is eggs,
+   * manure, spent litter and empty sacks. A crop is none of
+   * those, so "sold 12 baskets of pepper for 60000" failed here
+   * and fell through to the `sold` kind, meaning BIRDS SOLD: a
+   * greenhouse recorded twelve head of livestock leaving, and the
+   * sixty thousand naira was dropped on the floor, because the
+   * bird-sale kind has no money field to put it in.
+   *
+   * Wrong kind, wrong stock movement, and the revenue gone. On a
+   * farm that keeps no animals.
+   */
+  if (readCrop(clause) !== null) return readMoney(clause) !== undefined;
+
   if (!PRODUCE_ITEMS.some(({ re }) => re.test(clause))) return false;
   return readMoney(clause) !== undefined;
 }
@@ -802,7 +820,27 @@ function readCrop(clause: string): { slug: string; label: string } | null {
  * comparison and the ordering it depends on is three calls away.
  */
 function isHarvestClause(clause: string): boolean {
-  if (readCrop(clause) === null) return false;
+  const crop = readCrop(clause);
+  if (crop === null) return false;
+
+  /**
+   * A crop that is also the feed needs the farmer to say they
+   * picked it.
+   *
+   * "2 bags of maize" on a poultry farm is feed, and reading it
+   * as a harvest did not merely mislabel it: enabledKinds
+   * declines a harvest on poultry, so the feed record was refused
+   * outright with a "not tracked" reason rather than saved. Every
+   * existing farm is poultry, so this was the most expensive
+   * thing the crop vocabulary broke.
+   *
+   * An explicit picking verb settles it. "Harvested 20 bags of
+   * maize" is a harvest; "2 bags of maize" is feed, exactly as it
+   * was before crops existed.
+   */
+  if (FEED_AMBIGUOUS_CROPS.has(crop.slug) && !HARVEST_VERBS.test(clause)) {
+    return false;
+  }
 
   // A price makes it a sale, which isProduceSaleClause took first.
   if (SALE_VERBS.test(clause) && readMoney(clause) !== undefined) return false;
@@ -977,7 +1015,26 @@ function buildField(
   if (kind === 'produce_sale') {
     const amount = readMoney(clause);
     if (amount === undefined) return null;
-    const item = readProduceItem(clause);
+
+    /**
+     * THE CROP IS READ FIRST, AND IT HAS TO BE.
+     *
+     * readProduceItem only knows eggs, manure, spent litter and
+     * empty sacks, and the eggs entry matches the word "crates".
+     * So "sold 40 crates of tomatoes for 120000" came back as an
+     * EGG SALE: the grower's tomato money landed on their egg
+     * revenue line, where it reads as a perfectly ordinary good
+     * week of laying.
+     *
+     * A named crop settles what was sold before the crate is
+     * allowed to speak for it. The server stores the crop as
+     * item_type, which is what keeps tomato revenue and cucumber
+     * revenue on separate lines instead of merged under "other".
+     */
+    const crop = readCrop(clause);
+    const item = crop !== null
+      ? { value: 'other', label: crop.label }
+      : readProduceItem(clause);
     if (item === null) return null;
 
     const tiny = amount < IMPLAUSIBLE_EXPENSE;
@@ -987,7 +1044,14 @@ function buildField(
       confidence: tiny ? 'low' : 'high',
       caution: tiny ? 'That is a very small amount. Check it before saving' : undefined,
       sourceText: clause,
-      detail: { produceItem: item.value, produceLabel: item.label },
+      detail: crop !== null
+        ? {
+            produceItem: item.value,
+            produceLabel: item.label,
+            cropSlug: crop.slug,
+            cropLabel: crop.label,
+          }
+        : { produceItem: item.value, produceLabel: item.label },
     };
   }
 
@@ -1248,6 +1312,23 @@ export function parseQuickRecord(
   // category instead, so a genuine repeat of the same category is
   // still read as a repeat.
   const spent = new Set<string>();
+  /**
+   * A HARVEST IS THE SECOND EXCEPTION, FOR THE SAME REASON.
+   *
+   * "Harvested 40 crates of tomatoes and 12 baskets of pepper" is
+   * two different pickings, exactly as feed for 45,000 and fuel
+   * for 15,000 is two different costs. One-per-kind kept the
+   * tomatoes and pushed the pepper into the leftover note, which
+   * is a whole crop missing from the cycle's yield. A grower with
+   * mixed beds says that sentence every picking day.
+   *
+   * Deduped per CROP rather than per clause, so "40 crates of
+   * tomatoes and 50 crates of tomatoes" is still read as one
+   * record. That is the original rule's whole point: a second
+   * clause naming the same thing is a correction or a dictation
+   * repeat, and summing them would be the worst available guess.
+   */
+  const picked = new Set<string>();
 
   for (const clause of clauses) {
     const trimmed = clause.trim();
@@ -1272,8 +1353,21 @@ export function parseQuickRecord(
       ? classifyByAlias(trimmed, ctx.aliases)
       : null;
     const kind = known ?? scheduled ?? learned;
+    if (kind === null) {
+      unmatched.push(trimmed);
+      continue;
+    }
+
     const category = kind === 'expense' ? expenseCategoryOf(trimmed) : null;
-    if (kind === null || (category !== null ? spent.has(category) : seen.has(kind))) {
+    const crop = kind === 'harvest' ? readCrop(trimmed)?.slug ?? null : null;
+
+    const alreadyRead = category !== null
+      ? spent.has(category)
+      : crop !== null
+        ? picked.has(crop)
+        : seen.has(kind);
+
+    if (alreadyRead) {
       unmatched.push(trimmed);
       continue;
     }
@@ -1338,6 +1432,7 @@ export function parseQuickRecord(
           };
 
     if (category !== null) spent.add(category);
+    else if (crop !== null) picked.add(crop);
     else seen.add(effective);
     fields.push(field);
   }

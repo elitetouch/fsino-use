@@ -610,6 +610,23 @@ export const CROPS: ReadonlyArray<{ re: RegExp; slug: string; label: string }> =
   },
   { re: /\b(mushroom[s]?)\b/, slug: 'mushroom', label: 'Mushroom' },
 
+  /**
+   * A GARDEN EGG IS NOT AN EGG.
+   *
+   * It is an aubergine, it is grown in tunnels all over Nigeria,
+   * and the word contains "egg". Before this entry existed,
+   * "harvested 3 bags of garden egg" was filed as THREE EGGS: the
+   * eggs keyword matched and the grower's whole picking went in
+   * as a number that happens to look like a plausible bad day in
+   * a layer house. It has to sit in this list so the harvest
+   * reading wins before the egg keyword is ever consulted.
+   */
+  {
+    re: /\b(garden\s*egg(?:s)?|eggplant[s]?|aubergine[s]?)\b/,
+    slug: 'garden_egg',
+    label: 'Garden egg',
+  },
+
   // Field crops. Irrigation, mostly. No backend enum to match.
   { re: /\b(maize|corn)\b/, slug: 'maize', label: 'Maize' },
   { re: /\b(rice|paddy)\b/, slug: 'rice', label: 'Rice' },
@@ -625,7 +642,69 @@ export const CROPS: ReadonlyArray<{ re: RegExp; slug: string; label: string }> =
   { re: /\b(sorghum|guinea\s*corn)\b/, slug: 'sorghum', label: 'Sorghum' },
   { re: /\b(millet)\b/, slug: 'millet', label: 'Millet' },
   { re: /\b(soya?\s*bean[s]?|soybean[s]?)\b/, slug: 'soybean', label: 'Soybean' },
+  { re: /\b(melon|egusi)\b/, slug: 'melon', label: 'Melon' },
+  { re: /\b(irish\s*potato(?:es)?)\b/, slug: 'irish_potato', label: 'Irish potato' },
+  { re: /\b(sweet\s*potato(?:es)?)\b/, slug: 'sweet_potato', label: 'Sweet potato' },
+  { re: /\b(potato(?:es)?|potatos)\b/, slug: 'potato', label: 'Potato' },
+  { re: /\b(cocoyam[s]?)\b/, slug: 'cocoyam', label: 'Cocoyam' },
+  { re: /\b(carrot[s]?)\b/, slug: 'carrot', label: 'Carrot' },
+  { re: /\b(ginger)\b/, slug: 'ginger', label: 'Ginger' },
+  { re: /\b(garlic)\b/, slug: 'garlic', label: 'Garlic' },
+  { re: /\b(mango(?:es)?|mangos)\b/, slug: 'mango', label: 'Mango' },
+  { re: /\b(pineapple[s]?)\b/, slug: 'pineapple', label: 'Pineapple' },
+  { re: /\b(pawpaw[s]?|papaya[s]?)\b/, slug: 'pawpaw', label: 'Pawpaw' },
+  { re: /\b(sugar\s*cane)\b/, slug: 'sugarcane', label: 'Sugarcane' },
+  { re: /\b(sesame|benniseed|beniseed)\b/, slug: 'sesame', label: 'Sesame' },
+
+  /**
+   * A BARE "PEPPER", LAST, SO THE SPECIFIC ONES WIN.
+   *
+   * This is the single most common thing a Nigerian grower
+   * actually types, and until now it was read as eggs: "harvested
+   * 12 crates of pepper" came back as 360 eggs. readCrop returns
+   * the first entry that matches, so "sweet pepper", "tatashe",
+   * "rodo" and the rest are already settled above and only a
+   * plain "pepper" reaches here.
+   *
+   * It keeps its own slug rather than being guessed into
+   * sweet_pepper or hot_pepper. The grower did not say which, and
+   * inventing the distinction would put a precise-looking crop
+   * name on a harvest nobody classified. The totals then show
+   * "pepper" as its own line, which is exactly what was said.
+   */
+  { re: /\b(pepper[s]?)\b/, slug: 'pepper', label: 'Pepper' },
 ];
+
+/**
+ * Crops that are also standard poultry feed in Nigeria.
+ *
+ * THE REGRESSION THIS FIXES, which shipped. Teaching the parser
+ * crops made a bare container phrase enough to read a harvest, so
+ *
+ *     "2 bags of maize"  ->  harvest of maize
+ *
+ * on a POULTRY farm, where maize is the feed. Worse than a
+ * mislabel: enabledKinds declines a harvest on poultry, so the
+ * farmer's feed record was not saved at all, it was refused with
+ * a "not tracked" reason. Every existing farm is poultry.
+ *
+ * These crops therefore need an explicit picking verb before a
+ * clause counts as a harvest. "Harvested 20 bags of maize" is a
+ * harvest; "2 bags of maize" is feed, exactly as it was. The
+ * other crops are unambiguous and a bare phrase still reads,
+ * because "3 baskets of cucumber" is how a grower talks and
+ * nobody feeds cucumbers to birds.
+ */
+export const FEED_AMBIGUOUS_CROPS: ReadonlySet<string> = new Set([
+  'maize',
+  'rice',
+  'cassava',
+  'sorghum',
+  'millet',
+  'soybean',
+  'groundnut',
+  'beans',
+]);
 
 /**
  * Picking verbs.
