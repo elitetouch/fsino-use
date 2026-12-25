@@ -334,3 +334,61 @@ describe('two crops in one sentence', () => {
     expect(fields.map((f) => f.kind)).toEqual(['dead', 'feed']);
   });
 });
+
+describe('selling a crop', () => {
+  it('is no longer recorded as an egg sale', () => {
+    /**
+     * THE BUG, which was live and in the money.
+     *
+     * readProduceItem knows eggs, manure, spent litter and empty
+     * sacks, and its eggs entry matches the word "crates". So
+     * "sold 40 crates of tomatoes for 120000" was filed as an EGG
+     * SALE: the grower's tomato money landed on their egg revenue
+     * line, where it reads as a perfectly ordinary good week of
+     * laying and nothing looks wrong.
+     */
+    const field = only('sold 40 crates of tomatoes for 120000');
+
+    expect(field.kind).toBe('produce_sale');
+    expect(field.value).toBe(120000);
+    expect(field.detail?.produceItem).not.toBe('eggs');
+    expect(field.detail?.cropSlug).toBe('tomato');
+  });
+
+  it('no longer turns a pepper sale into twelve birds sold', () => {
+    /**
+     * THE WORSE HALF OF THE SAME BUG.
+     *
+     * A crop was not a saleable item, so the clause failed the
+     * produce-sale test and fell through to `sold`, which means
+     * BIRDS SOLD. A greenhouse recorded twelve head of livestock
+     * leaving, and the sixty thousand naira was dropped entirely,
+     * because the bird-sale kind has no money field to put it in.
+     *
+     * Wrong kind, a stock movement that never happened, and the
+     * revenue gone. On a farm that keeps no animals.
+     */
+    const field = only('sold 12 baskets of pepper for 60000');
+
+    expect(field.kind).toBe('produce_sale');
+    expect(field.kind).not.toBe('sold');
+    // The money survives, which is the part that was being lost.
+    expect(field.value).toBe(60000);
+    expect(field.detail?.cropSlug).toBe('pepper');
+  });
+
+  it('leaves an egg sale and a manure sale exactly as they were', () => {
+    // The crop check runs first, so it must not shadow the items
+    // that were already read correctly.
+    expect(only('sold 200 crates of eggs for 900000').detail?.produceItem).toBe('eggs');
+    expect(only('sold 30 bags of manure for 15000').detail?.produceItem).toBe('manure');
+  });
+
+  it('still sells birds when birds are what was sold', () => {
+    // A bird word means stock is moving, and that rule comes
+    // before any of this.
+    const fields = parseQuickRecord('sold 200 birds for 1.8 million', {}).fields ?? [];
+
+    expect(fields.some((f) => f.kind === 'sold')).toBe(true);
+  });
+});

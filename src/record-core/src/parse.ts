@@ -765,6 +765,23 @@ function isProduceSaleClause(clause: string): boolean {
   if (!SALE_VERBS.test(clause)) return false;
   // A bird word means stock is moving; that is the `sold` kind's job.
   if (BIRD_WORDS.test(clause)) return false;
+
+  /**
+   * A CROP IS A SALEABLE ITEM, which it was not until now.
+   *
+   * The item had to come from PRODUCE_ITEMS, which is eggs,
+   * manure, spent litter and empty sacks. A crop is none of
+   * those, so "sold 12 baskets of pepper for 60000" failed here
+   * and fell through to the `sold` kind, meaning BIRDS SOLD: a
+   * greenhouse recorded twelve head of livestock leaving, and the
+   * sixty thousand naira was dropped on the floor, because the
+   * bird-sale kind has no money field to put it in.
+   *
+   * Wrong kind, wrong stock movement, and the revenue gone. On a
+   * farm that keeps no animals.
+   */
+  if (readCrop(clause) !== null) return readMoney(clause) !== undefined;
+
   if (!PRODUCE_ITEMS.some(({ re }) => re.test(clause))) return false;
   return readMoney(clause) !== undefined;
 }
@@ -998,7 +1015,26 @@ function buildField(
   if (kind === 'produce_sale') {
     const amount = readMoney(clause);
     if (amount === undefined) return null;
-    const item = readProduceItem(clause);
+
+    /**
+     * THE CROP IS READ FIRST, AND IT HAS TO BE.
+     *
+     * readProduceItem only knows eggs, manure, spent litter and
+     * empty sacks, and the eggs entry matches the word "crates".
+     * So "sold 40 crates of tomatoes for 120000" came back as an
+     * EGG SALE: the grower's tomato money landed on their egg
+     * revenue line, where it reads as a perfectly ordinary good
+     * week of laying.
+     *
+     * A named crop settles what was sold before the crate is
+     * allowed to speak for it. The server stores the crop as
+     * item_type, which is what keeps tomato revenue and cucumber
+     * revenue on separate lines instead of merged under "other".
+     */
+    const crop = readCrop(clause);
+    const item = crop !== null
+      ? { value: 'other', label: crop.label }
+      : readProduceItem(clause);
     if (item === null) return null;
 
     const tiny = amount < IMPLAUSIBLE_EXPENSE;
@@ -1008,7 +1044,14 @@ function buildField(
       confidence: tiny ? 'low' : 'high',
       caution: tiny ? 'That is a very small amount. Check it before saving' : undefined,
       sourceText: clause,
-      detail: { produceItem: item.value, produceLabel: item.label },
+      detail: crop !== null
+        ? {
+            produceItem: item.value,
+            produceLabel: item.label,
+            cropSlug: crop.slug,
+            cropLabel: crop.label,
+          }
+        : { produceItem: item.value, produceLabel: item.label },
     };
   }
 
