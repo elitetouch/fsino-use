@@ -64,6 +64,7 @@ export interface VocabTerm {
 const KINDS: readonly FieldKind[] = [
   'expense', 'produce_sale', 'dead', 'culled', 'sold', 'lost', 'feed',
   'water', 'eggs', 'weight', 'vaccination', 'treatment', 'egg_weight',
+  'harvest',
 ];
 const KIND_SET: ReadonlySet<string> = new Set(KINDS);
 
@@ -71,7 +72,7 @@ const KIND_SET: ReadonlySet<string> = new Set(KINDS);
 const _allKindsListed: Record<FieldKind, true> = {
   expense: true, produce_sale: true, dead: true, culled: true, sold: true,
   lost: true, feed: true, water: true, eggs: true, weight: true,
-  vaccination: true, treatment: true, egg_weight: true,
+  vaccination: true, treatment: true, egg_weight: true, harvest: true,
 };
 void _allKindsListed;
 

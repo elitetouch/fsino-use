@@ -59,6 +59,7 @@ export {
 export {
   buildQuickRecordPayloads,
   buildExpensePayloads,
+  buildHarvestPayloads,
   buildProduceSalePayloads,
   goodsDescription,
   brandVendor,

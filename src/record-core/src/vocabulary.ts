@@ -44,7 +44,8 @@ export type FieldKind =
   | 'weight'
   | 'vaccination'
   | 'treatment'
-  | 'egg_weight';
+  | 'egg_weight'
+  | 'harvest';
 
 /**
  * Keyword sets, most specific first.
@@ -563,6 +564,80 @@ export const PER_BIRD =
   /\b(each|apiece|per\s*(?:bird|one|head|chicken|fowl)|a\s*(?:bird|head)|every\s*(?:bird|one))\b/;
 
 export const SALE_VERBS = /\b(sold|sell|sells|selling|sale)\b/;
+
+/**
+ * Things that grow in the ground, and the words a Nigerian grower
+ * uses for them.
+ *
+ * WHAT THIS LIST IS FOR. Two jobs, both of them narrow:
+ *
+ *  1. A crop named in a clause stops `eggs` claiming it. This is
+ *     the important one and it fixes a live bug. The eggs keyword
+ *     matches "crates", and nothing consulted the noun, so
+ *     "harvested 40 crates of tomatoes" was filed as 1,200 eggs:
+ *     any crate times thirty. Harmless while the app was poultry
+ *     only. Not harmless on a farm growing tomatoes.
+ *
+ *  2. It names the crop on a harvest or a produce sale, so a
+ *     grower's tomatoes and their cucumbers are totalled apart.
+ *
+ * It can only ever PREVENT a wrong egg record or LABEL a record
+ * that was going to be written anyway, so a word added here cannot
+ * invent a record. That is what makes the list safe to grow.
+ *
+ * THE FIRST SIX MIRROR THE BACKEND. GreenhouseCrop::CROPS is the
+ * authority on what a greenhouse grows, and those six carry its
+ * exact slug so a harvest lines up with the cycle it came off.
+ * The rest are field crops, which the backend does not enumerate;
+ * they are carried as item_type, which is free text.
+ *
+ * Rule 3 at the top of this file still applies. "Corn" is here and
+ * "cob" is not: a cob is also a thing you say about a chicken's
+ * feed. "Water" is obviously not here, though waterleaf is, which
+ * is why these are whole-word matches with their own boundaries.
+ */
+export const CROPS: ReadonlyArray<{ re: RegExp; slug: string; label: string }> = [
+  // The six the backend declares, with its slugs.
+  { re: /\b(tomato(?:es)?|tomatos)\b/, slug: 'tomato', label: 'Tomato' },
+  { re: /\b(sweet\s*pepper|bell\s*pepper|tatashe)\b/, slug: 'sweet_pepper', label: 'Sweet pepper' },
+  { re: /\b(hot\s*pepper|chilli?(?:es|s)?|scotch\s*bonnet|rodo|shombo|atarodo)\b/, slug: 'hot_pepper', label: 'Hot pepper' },
+  { re: /\b(cucumber[s]?)\b/, slug: 'cucumber', label: 'Cucumber' },
+  {
+    // Ugu is pumpkin leaf and is what most growers actually say.
+    re: /\b(lettuce|spinach|ugu|ugwu|waterleaf|water\s*leaf|scent\s*leaf|efo|soko|tete|cabbage|kale|leafy\s*green[s]?)\b/,
+    slug: 'leafy_green',
+    label: 'Leafy green',
+  },
+  { re: /\b(mushroom[s]?)\b/, slug: 'mushroom', label: 'Mushroom' },
+
+  // Field crops. Irrigation, mostly. No backend enum to match.
+  { re: /\b(maize|corn)\b/, slug: 'maize', label: 'Maize' },
+  { re: /\b(rice|paddy)\b/, slug: 'rice', label: 'Rice' },
+  { re: /\b(cassava|garri|gari)\b/, slug: 'cassava', label: 'Cassava' },
+  { re: /\b(yam[s]?)\b/, slug: 'yam', label: 'Yam' },
+  { re: /\b(onion[s]?|alubosa)\b/, slug: 'onion', label: 'Onion' },
+  { re: /\b(okra|okro)\b/, slug: 'okra', label: 'Okra' },
+  { re: /\b(beans?|cowpea[s]?|ewa)\b/, slug: 'beans', label: 'Beans' },
+  { re: /\b(groundnut[s]?|peanut[s]?)\b/, slug: 'groundnut', label: 'Groundnut' },
+  { re: /\b(watermelon[s]?)\b/, slug: 'watermelon', label: 'Watermelon' },
+  { re: /\b(plantain[s]?)\b/, slug: 'plantain', label: 'Plantain' },
+  { re: /\b(banana[s]?)\b/, slug: 'banana', label: 'Banana' },
+  { re: /\b(sorghum|guinea\s*corn)\b/, slug: 'sorghum', label: 'Sorghum' },
+  { re: /\b(millet)\b/, slug: 'millet', label: 'Millet' },
+  { re: /\b(soya?\s*bean[s]?|soybean[s]?)\b/, slug: 'soybean', label: 'Soybean' },
+];
+
+/**
+ * Picking verbs.
+ *
+ * "Collected" is deliberately NOT here even though a grower says
+ * it, because it is already the strongest egg verb and moving it
+ * would break every layer farm. "Collected 40 crates of tomatoes"
+ * still reaches harvest, through the crop name rather than the
+ * verb: see isHarvestClause.
+ */
+export const HARVEST_VERBS =
+  /\b(harvest(?:ed|ing|s)?|pick(?:ed|ing|s)?|pluck(?:ed|ing)?|reap(?:ed|ing)?|cut)\b/;
 
 export const PRODUCE_ITEMS: ReadonlyArray<{ re: RegExp; value: string; label: string }> = [
   { re: /\b(spent\s*litter|used\s*litter|litter)\b/, value: 'spent_litter', label: 'Spent litter' },

@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { CyclePicker } from '@/components/app/cycle-picker';
 import { CycleCardsGrid } from '@/components/app/cycle-cards-grid';
+import { HarvestCard } from '@/components/app/harvest-card';
 import { CycleWindowBanner } from '@/components/app/cycle-window-banner';
 import { PenClimateWithHistory } from '@/components/app/pen-climate';
 import { CycleFinanceTab } from '@/components/app/cycle-finance-tab';
@@ -242,7 +243,7 @@ function ResultsTab({
   pen?: PenDto;
   cycleLabel: string;
 }) {
-  const { stockPlural, stockDrinksWater, hasVaccination, cycle: cycleNoun } = useVertical();
+  const { stockPlural, stockDrinksWater, hasVaccination, cycle: cycleNoun, vertical } = useVertical();
 
   /**
    * The list promises what the wizard will actually ask.
@@ -357,6 +358,14 @@ function ResultsTab({
       <CycleWindowBanner flockId={cycle.id} window={writeWindow} />
 
       <CycleCardsGrid cycle={cycle} penId={pen?.id} />
+
+      {/* Harvest, comparison and forecast, for the verticals that
+          pick a crop. The server refuses a harvest on a farm that
+          keeps animals, so there is nothing for this card to show
+          on poultry or aquaculture and it is not rendered. */}
+      {vertical === 'greenhouse' || vertical === 'irrigation' ? (
+        <HarvestCard flockId={cycle.id} />
+      ) : null}
 
       {/* Quick-add row — hidden on a closed OR expired cycle. The backend
           rejects writes in both cases, so showing the button would only

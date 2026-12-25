@@ -20,8 +20,46 @@ import type { DailyRecordPrefs } from './types';
  * agreement, in one place, derived from the same preferences the
  * wizard reads.
  */
-export function enabledKinds(eff: DailyRecordPrefs | null | undefined): ReadonlySet<FieldKind> {
+/**
+ * The verticals that pick a crop.
+ *
+ * Kept as plain strings rather than importing a vertical enum,
+ * because this package has no runtime dependencies and that is
+ * what lets the landing site vendor the real parser and claim,
+ * truthfully, that the demo runs the farm app's own reader.
+ */
+const CROP_VERTICALS: ReadonlySet<string> = new Set(['greenhouse', 'irrigation']);
+
+export function enabledKinds(
+  eff: DailyRecordPrefs | null | undefined,
+  vertical?: string | null,
+): ReadonlySet<FieldKind> {
   const on = new Set<FieldKind>();
+
+  /**
+   * A harvest is decided by the VERTICAL, not by the preferences.
+   *
+   * Every key in the daily-record settings came from poultry, so
+   * there is no harvest switch to read, and the server decides
+   * the same way: picking is not an optional extra a greenhouse
+   * might turn off, it is what the vertical does.
+   *
+   * Gating it here matters more than it looks. The server refuses
+   * a harvest on a poultry or aquaculture farm, a 422 is
+   * permanent to the outbox, and a permanently rejected record
+   * sits in the sync screen under a "Try again" button that will
+   * refuse it every time. That is the exact failure this whole
+   * module was written to prevent, and a new kind is the easiest
+   * way to reintroduce it.
+   *
+   * With the vertical unknown it is allowed, matching how an
+   * unloaded preferences object is treated below: the server is
+   * still the authority, and a visible rejection beats an
+   * invisible drop.
+   */
+  if (vertical === undefined || vertical === null || CROP_VERTICALS.has(vertical)) {
+    on.add('harvest');
+  }
 
   // An expense is not a daily-record event. It is a separate ledger
   // with its own endpoint and its own permission, so the farm's
@@ -36,12 +74,18 @@ export function enabledKinds(eff: DailyRecordPrefs | null | undefined): Readonly
     // Preferences not loaded. Allow everything rather than silently
     // discarding what the farmer said — the server is still the
     // authority, and a visible rejection beats an invisible drop.
-    return new Set<FieldKind>([
+    const all = new Set<FieldKind>([
       'expense',
       'produce_sale',
       'dead', 'culled', 'sold', 'lost', 'feed', 'water', 'eggs', 'weight',
       'egg_weight', 'vaccination', 'treatment',
     ]);
+    // Not every kind: the vertical decision above still stands,
+    // because unloaded preferences say nothing about what the
+    // farm grows.
+    if (on.has('harvest')) all.add('harvest');
+
+    return all;
   }
 
   if (eff.feed?.include) on.add('feed');
@@ -85,6 +129,7 @@ const KIND_LABEL: Record<FieldKind, string> = {
   egg_weight: 'egg weight',
   vaccination: 'vaccinations',
   treatment: 'treatments',
+  harvest: 'harvests',
 };
 
 export function notTrackedReason(kind: FieldKind): string {

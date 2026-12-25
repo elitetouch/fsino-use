@@ -9,6 +9,7 @@ import {
   applyCarryForward,
   brandVendor,
   buildExpensePayloads,
+  buildHarvestPayloads,
   buildProduceSalePayloads,
   buildQuickRecordPayloads,
   enabledKinds,
@@ -111,6 +112,7 @@ const SHOW_READ_BACK = false;
 const KIND_LABEL: Readonly<Record<ParsedField['kind'], string>> = {
   expense: 'Spent',
   produce_sale: 'Sold',
+  harvest: 'Harvested',
   dead: 'Died',
   culled: 'Culled',
   sold: 'Sold',
@@ -209,7 +211,7 @@ export function QuickRecord({
   onSaved,
   onUseWizard,
 }: QuickRecordProps) {
-  const { stockPlural, stockDrinksWater } = useVertical();
+  const { stockPlural, stockDrinksWater, vertical, isLoading: verticalLoading } = useVertical();
   const inputId = useId();
   const [text, setText] = useState('');
   const [removed, setRemoved] = useState<ReadonlySet<number>>(new Set());
@@ -457,7 +459,18 @@ export function QuickRecord({
   // "20 litres of water" and have it accepted even though no water
   // step exists for them. Dropped here for the same reason the step
   // is hidden: the number would not mean anything.
-  const parsedAllowed = enabledKinds(enabled);
+  /**
+   * The vertical decides whether a harvest may be recorded, and
+   * the server decides the same way.
+   *
+   * It is passed as undefined while the farm list is still
+   * loading rather than as a wrong value, because enabledKinds
+   * treats an unknown vertical as "allow and let the server
+   * answer", which is the right call for a farmer who typed
+   * something real before the cache warmed. Sending a guessed
+   * vertical here would silently drop their words instead.
+   */
+  const parsedAllowed = enabledKinds(enabled, verticalLoading ? undefined : vertical);
   const allowed: ReadonlySet<FieldKind> = stockDrinksWater
     ? parsedAllowed
     : new Set([...parsedAllowed].filter((k) => k !== 'water'));
@@ -555,7 +568,13 @@ export function QuickRecord({
       recordDate,
       currency: DEFAULT_CURRENCY,
     });
-    const records = [...payloads, ...produce];
+    /**
+     * Harvests. Daily records like the rest, carrying a quantity
+     * and a unit instead of money, so they join the same list and
+     * ride the same endpoint.
+     */
+    const harvests = buildHarvestPayloads(kept, { recordDate });
+    const records = [...payloads, ...produce, ...harvests];
     if (records.length === 0 && expenses.length === 0) return;
 
     setSaving(true);

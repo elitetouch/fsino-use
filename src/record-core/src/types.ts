@@ -12,7 +12,10 @@
 
 export type DailyRecordEventType =
   | 'feed' | 'water' | 'vaccination' | 'treatment' | 'weight' | 'eggs'
-  | 'mortality' | 'bird_count' | 'sale' | 'produce_sale' | 'note';
+  | 'mortality' | 'bird_count' | 'sale' | 'produce_sale' | 'note'
+  // Greenhouse and irrigation only. The server refuses one on a
+  // poultry or aquaculture farm, so enabledKinds gates it too.
+  | 'harvest';
 
 export type ExpenseCategory =
   | 'birds' | 'feed' | 'vaccine' | 'treatment' | 'fuel' | 'utilities'

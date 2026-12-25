@@ -1071,6 +1071,15 @@ export const endpoints = {
   getFlockFinance: (flockId: string) =>
     unwrap<FlockFinanceDto>(api.get(`/flocks/${flockId}/finance`)),
 
+  /**
+   * What this crop cycle has picked, how it compares with the
+   * farm's own closed cycles, and where it is heading.
+   *
+   * Read gated by flocks.view, the same as viewing the cycle.
+   */
+  getHarvestReport: (flockId: string) =>
+    unwrap<HarvestReportDto>(api.get(`/flocks/${flockId}/harvest`)),
+
   // ───────────── Expenses (money-out ledger) ─────────────
   /**
    * Farm-scoped expense ledger. Read is gated by `expenses.view`,
@@ -2064,7 +2073,80 @@ export type DailyRecordEventType =
   // A sale that moves no birds — eggs, manure. `sale` requires
   // birds_delta, so produce had no way to be recorded at all.
   | 'produce_sale'
+  // What came off the plants. Greenhouse and irrigation only:
+  // the server refuses one on a farm that keeps animals, and
+  // enabledKinds declines it before it can be sent.
+  | 'harvest'
   | 'note';
+
+/**
+ * One line of a harvest total: a crop, a unit, and how much.
+ *
+ * A line per (crop, unit) and never one number, because a count
+ * and a weight do not add up. Pick 40 crates on Monday and 180kg
+ * on Tuesday and you have not harvested 220 of anything: a
+ * Nigerian tomato crate runs from about 25kg to about 50kg, so
+ * any conversion would be wrong by more than the thing it
+ * measures. The server keys the totals the same way.
+ */
+export type HarvestLineDto = {
+  crop: string | null;
+  unit: string;
+  unit_kind: 'weight' | 'count' | string;
+  quantity: number;
+  records: number;
+  describe: string;
+};
+
+export type HarvestForecastDto = {
+  projected: number;
+  low: number;
+  high: number;
+  spread: number;
+  unit: string;
+  crop: string | null;
+  peers: number;
+  picked_so_far: number;
+  day_index: number;
+  describe: string;
+};
+
+export type HarvestReportDto = {
+  cycle: {
+    id: string;
+    name: string | null;
+    crop: string | null;
+    variety: string | null;
+    start_date: string | null;
+    day_index: number | null;
+    closed: boolean;
+  };
+  totals: {
+    lines: HarvestLineDto[];
+    headline: HarvestLineDto | null;
+    first_date: string | null;
+    last_date: string | null;
+    picking_days: number;
+    records: number;
+  };
+  days_to_first_pick: number | null;
+  peers: Array<{
+    cycle_id: string;
+    name: string | null;
+    start_date: string | null;
+    picked_by_this_day: number;
+    finished_on: number;
+    unit: string;
+  }>;
+  forecast: HarvestForecastDto | null;
+  /**
+   * Why there is no forecast. Shown to the grower as it is: a
+   * missing number with no reason reads as a broken screen, and
+   * "not enough history" is a fact about their farm they can act
+   * on by finishing another cycle.
+   */
+  forecast_unavailable_because: string | null;
+};
 
 /**
  * Per-step payload for createDailyRecord. Backend validates per
