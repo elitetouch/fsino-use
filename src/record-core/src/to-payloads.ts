@@ -540,12 +540,70 @@ export function buildProduceSalePayloads(
     const raw = f.detail?.produceItem;
     const item = typeof raw === 'string' && PRODUCE_ITEM_VALUES.includes(raw) ? raw : 'other';
 
+    /**
+     * The crop rides along as item_type when one was named.
+     *
+     * The backend persists payload.item_type on the single path
+     * that writes every daily record, so this needs no server
+     * change. It is what lets a grower's tomato revenue be told
+     * apart from their cucumber revenue; without it both arrive
+     * as "other" and the two are added together.
+     */
+    const crop = f.detail?.cropSlug;
+
     out.push({
       event_type: 'produce_sale',
       record_date: opts.recordDate,
       amount: Math.round(amount * 100) / 100,
       currency: opts.currency,
-      payload: { item },
+      payload: typeof crop === 'string' && crop.length > 0
+        ? { item, item_type: crop }
+        : { item },
+    });
+  }
+
+  return out;
+}
+
+
+/**
+ * Harvests.
+ *
+ * Separate from the sale builder because a harvest carries no
+ * money and a sale carries no unit, and nothing good comes of a
+ * function that pretends those are the same shape.
+ *
+ * WHAT IS DELIBERATELY STRICT HERE. A harvest with no unit is
+ * dropped rather than sent. The server refuses it, a 422 is
+ * permanent to the outbox, and a permanently stuck record sits in
+ * the sync screen under a "Try again" button that will refuse it
+ * every time. The parser already drops these, so this is the
+ * second of two gates on the same rule: cheap, and the failure it
+ * prevents is one the farmer cannot clear themselves.
+ */
+export function buildHarvestPayloads(
+  fields: readonly ParsedField[],
+  opts: { readonly recordDate: string },
+): CreateDailyRecordPayload[] {
+  const out: CreateDailyRecordPayload[] = [];
+
+  for (const f of fields) {
+    if (f.kind !== 'harvest') continue;
+
+    const qty = f.value;
+    if (!Number.isFinite(qty) || qty <= 0) continue;
+
+    const unit = typeof f.unit === 'string' ? f.unit.trim() : '';
+    if (unit.length === 0) continue;
+
+    const crop = f.detail?.cropSlug;
+
+    out.push({
+      event_type: 'harvest',
+      record_date: opts.recordDate,
+      quantity: Math.round(qty * 100) / 100,
+      unit,
+      payload: typeof crop === 'string' && crop.length > 0 ? { item_type: crop } : {},
     });
   }
 

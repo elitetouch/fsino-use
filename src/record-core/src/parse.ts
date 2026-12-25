@@ -37,6 +37,8 @@ import {
   NON_BRAND_WORDS,
   BUY_VERBS,
   EXPENSE_CATEGORIES,
+  CROPS,
+  HARVEST_VERBS,
   PRODUCE_ITEMS,
   SALE_VERBS,
   MONEY_MULTIPLIERS,
@@ -163,6 +165,16 @@ export interface ParsedField {
     readonly treatmentType?: string;
     /** eggs — small / medium / jumbo. */
     readonly eggSize?: string;
+    /**
+     * harvest and produce_sale — what was picked.
+     *
+     * The slug is what the server stores as item_type and what
+     * totals are grouped by, so a grower's tomatoes and their
+     * cucumbers never land in one figure. The label is only ever
+     * shown.
+     */
+    readonly cropSlug?: string;
+    readonly cropLabel?: string;
   };
 }
 
@@ -756,6 +768,61 @@ function isProduceSaleClause(clause: string): boolean {
   return readMoney(clause) !== undefined;
 }
 
+/** The crop named in this clause, or null. */
+function readCrop(clause: string): { slug: string; label: string } | null {
+  for (const { re, slug, label } of CROPS) {
+    if (re.test(clause)) return { slug, label };
+  }
+
+  return null;
+}
+
+/**
+ * Did the farmer pick something off a plant?
+ *
+ * A CROP NAME IS REQUIRED, not merely a picking verb. That is the
+ * whole safety of this kind. "Harvested 40 crates" on a layer farm
+ * is an egg collection and must stay one, so the verb alone can
+ * never reach here; only naming a crop does.
+ *
+ * It follows that a sentence saying "collected 40 crates of
+ * tomatoes" is a harvest too, through the crop rather than the
+ * verb, which is why the crop test comes first and the verb list
+ * does not need to carry "collected".
+ *
+ * Picking and selling are different days and often different
+ * quantities, so "sold 40 crates of tomatoes for 120000" must be
+ * revenue and not also a pick, or the yield doubles.
+ *
+ * What actually guarantees that is the ORDER in classifyClause,
+ * which takes a produce sale first. The money check below is a
+ * backstop for a future reorder and nothing more: removing it
+ * leaves every test green, which is the honest measure of how
+ * much work it is doing today. It stays because it costs one
+ * comparison and the ordering it depends on is three calls away.
+ */
+function isHarvestClause(clause: string): boolean {
+  if (readCrop(clause) === null) return false;
+
+  // A price makes it a sale, which isProduceSaleClause took first.
+  if (SALE_VERBS.test(clause) && readMoney(clause) !== undefined) return false;
+
+  // Either a picking verb, or a container word with a crop in the
+  // same clause. The second is what catches "40 crates of tomatoes"
+  // said with no verb at all, which is how a busy grower talks.
+  return HARVEST_VERBS.test(clause) || CONTAINER_OR_WEIGHT.test(clause);
+}
+
+/**
+ * The containers and weights a harvest is counted in.
+ *
+ * Kept narrow and separate from the general unit table: this one
+ * decides whether a bare "40 crates of tomatoes" is a record at
+ * all, so a loose word here would start inventing harvests.
+ */
+const CONTAINER_OR_WEIGHT =
+  /\b(crates?|baskets?|bags?|sacks?|bunch(?:es)?|pieces?|pcs|kg|kgs|kilo(?:s|gram(?:me)?s?)?)\b/;
+
 /** The produce item named, or null. */
 function readProduceItem(clause: string): { value: string; label: string } | null {
   for (const { re, value, label } of PRODUCE_ITEMS) {
@@ -772,6 +839,16 @@ function classifyClause(clause: string): FieldKind | null {
   // so taking it first cannot steal a genuine purchase.
   if (isProduceSaleClause(clause)) return 'produce_sale';
   if (isExpenseClause(clause)) return 'expense';
+
+  // A harvest BEFORE the keyword table, which is where the eggs
+  // rule lives. The eggs keyword matches "crates" and consults no
+  // noun, so without this "harvested 40 crates of tomatoes" is
+  // filed as 1,200 eggs: any crate, times thirty. That was shipped
+  // and is the bug this kind exists to end.
+  //
+  // After expense, so "bought 3 bags of fertiliser for 45000"
+  // stays a cost rather than becoming a harvest of fertiliser.
+  if (isHarvestClause(clause)) return 'harvest';
 
   // VACCINES is the single source of truth for what counts as a
   // vaccination, checked before the keyword table rather than
@@ -911,6 +988,43 @@ function buildField(
       caution: tiny ? 'That is a very small amount. Check it before saving' : undefined,
       sourceText: clause,
       detail: { produceItem: item.value, produceLabel: item.label },
+    };
+  }
+
+  /**
+   * A harvest: a quantity, the container it was picked into, and
+   * the crop.
+   *
+   * The unit is NOT optional here and the field is dropped without
+   * one, which is stricter than any other kind. Forty could be
+   * crates or kilograms and the two differ by more than a factor
+   * of twenty, so a harvest whose unit nobody knows cannot be
+   * totalled, compared or forecast. The server refuses one for the
+   * same reason; dropping it here means the farmer sees nothing
+   * rather than a chip that will fail to save.
+   *
+   * No crate-to-eggs conversion, obviously, and none to kilograms
+   * either: a Nigerian tomato crate runs from about 25kg to about
+   * 50kg depending on the crate and the packer, so a converted
+   * figure would be wrong by more than the thing it measures.
+   */
+  if (kind === 'harvest') {
+    const crop = readCrop(clause);
+    if (crop === null) return null;
+
+    const qty = readNumber(clause);
+    if (qty === null || !isUsable(qty) || qty <= 0) return null;
+
+    const container = clause.match(CONTAINER_OR_WEIGHT);
+    if (container === null) return null;
+
+    return {
+      kind,
+      value: qty,
+      unit: container[0],
+      confidence: 'high',
+      sourceText: clause,
+      detail: { cropSlug: crop.slug, cropLabel: crop.label },
     };
   }
 
