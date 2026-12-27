@@ -326,8 +326,10 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
   const qc = useQueryClient();
   const farmId = useCurrentFarmId();
   /**
-   * Seeded from ?flock= so a link from a bay or a pond opens the
-   * form already pointed at that cycle. Read once rather than
+   * Seeded from ?cycle= so a link from a bay or a pond opens
+   * the form already pointed at that cycle. The parameter is
+   * `cycle`, not `flock`: a greenhouse has no flock, and this
+   * one is in the address bar where the grower reads it. Read once rather than
    * driven by the URL: the picker is the grower's to change, and
    * a value that snapped back every render would be a trap.
    */
@@ -356,14 +358,26 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
    * Scoped at the point of use, and `valid` hangs off it, so
    * the button cannot submit an id this farm does not own.
    */
-  const scopedFlockId = scopedCycleId(flockId, flocks.data?.flocks);
+  const scopedCycle = scopedCycleId(flockId, flocks.data?.flocks);
 
   const birdsNum = parseInt(birds || '0', 10) || 0;
   const amountNum = parseFloat(amount || '') || 0;
-  const valid = scopedFlockId !== '' && birdsNum > 0 && amountNum > 0;
+  /**
+   * The write waits for the list.
+   *
+   * A filter may pass an id through while the cycles load: the
+   * worst case is one render of the wrong list. A write cannot.
+   * Until the farm's cycles are known there is nothing to check
+   * the id against, so submitting would post against a cycle
+   * nobody has verified belongs here. The server refuses it, but
+   * the grower sees a failure they cannot explain while trying
+   * to record money they have already taken.
+   */
+  const valid =
+    flocks.isSuccess && scopedCycle !== '' && birdsNum > 0 && amountNum > 0;
 
   const create = useMutation({
-    mutationFn: () => endpoints.createSale(scopedFlockId, {
+    mutationFn: () => endpoints.createSale(scopedCycle, {
       birds_delta: birdsNum,
       amount: amountNum,
       currency: 'NGN',
@@ -412,7 +426,7 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
           <Field label="Cycle" htmlFor="flock">
             <select
               id="flock"
-              value={scopedFlockId}
+              value={scopedCycle}
               onChange={(e) => setFlockId(e.target.value)}
               disabled={flocks.isLoading}
               className="h-10 w-full rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 text-[0.84375rem]"

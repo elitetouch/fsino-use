@@ -1,7 +1,7 @@
 /**
  * A cycle id taken from the URL, kept inside the farm you are in.
  *
- * WHY THIS EXISTS. ?flock= lets a bay card on the greenhouse
+ * WHY THIS EXISTS. ?cycle= lets a bay card on the greenhouse
  * dashboard, or a batch on the pond page, link straight to that
  * cycle's costs or sales. The expenses and sales screens are
  * shared by all five verticals, so the id in the URL is the one

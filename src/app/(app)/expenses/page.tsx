@@ -46,8 +46,12 @@ export default function ExpensesPage() {
   // farms reused the previous farm's cached list.
   const farmId = useCurrentFarmId();
   /**
-   * Seeded from ?flock= so a link from a bay or a pond lands on
+   * Seeded from ?cycle= so a link from a bay or a pond lands on
    * that cycle's costs rather than the whole farm's.
+   *
+   * The parameter is `cycle`, not `flock`. A greenhouse has no
+   * flock and neither does a fish farm, and this one is in the
+   * address bar where the grower reads it.
    *
    * Read once into state rather than driven by the URL, because
    * the filter is the grower's to change from here and a URL
@@ -55,8 +59,8 @@ export default function ExpensesPage() {
    * cycle, see it snap back.
    */
   const params = useSearchParams();
-  const [filterFlockId, setFilterFlockId] = useState<string>(
-    () => params.get('flock') ?? '',
+  const [filterCycleId, setFilterFlockId] = useState<string>(
+    () => params.get('cycle') ?? '',
   );
   const [filterCategory, setFilterCategory] = useState<ExpenseCategory | ''>('');
   const [addOpen, setAddOpen] = useState(false);
@@ -78,12 +82,23 @@ export default function ExpensesPage() {
    * so there is no render where the query has already gone out
    * with a cycle from another farm attached to it.
    */
-  const scopedFlockId = scopedCycleId(filterFlockId, flocks.data?.flocks);
+  /**
+   * DISABLED IS NOT LOADING. A cold store has no cycles, so the
+   * query above never runs and `data` stays undefined forever.
+   * Undefined means "not loaded yet" to the scoper, which lets
+   * any id in the URL straight through on exactly the vertical
+   * that can never own one. An explicit empty list is the
+   * truthful answer there: this farm has no cycles.
+   */
+  const scopedCycle = scopedCycleId(
+    filterCycleId,
+    hasCycles ? flocks.data?.flocks : [],
+  );
 
   const expenses = useQuery({
-    queryKey: ['expenses', { flockId: scopedFlockId, category: filterCategory }],
+    queryKey: ['expenses', { flockId: scopedCycle, category: filterCategory }],
     queryFn: () => endpoints.listExpenses({
-      ...(scopedFlockId ? { flock_id: scopedFlockId } : {}),
+      ...(scopedCycle ? { flock_id: scopedCycle } : {}),
       ...(filterCategory ? { category: filterCategory } : {}),
       per_page: 50,
     }),
@@ -153,7 +168,7 @@ export default function ExpensesPage() {
             filter beside this one is the only one that applies. */}
         {hasCycles && (
         <select
-          value={scopedFlockId}
+          value={scopedCycle}
           onChange={(e) => setFilterFlockId(e.target.value)}
           className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.78125rem]"
         >

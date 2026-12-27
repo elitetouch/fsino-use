@@ -331,7 +331,7 @@ function ResultsTab({
               {cycle.outcome === 'terminated' ? 'Ended early' : 'Completed'}
             </span>
             <Button asChild size="sm" className="h-9">
-              <Link href={`/reports?flock=${cycle.id}`}>
+              <Link href={`/reports?cycle=${cycle.id}`}>
                 <FileText className="h-3.5 w-3.5" />
                 View full report
               </Link>

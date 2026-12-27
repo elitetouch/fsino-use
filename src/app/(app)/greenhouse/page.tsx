@@ -451,6 +451,12 @@ function BayCard({ row, unit }: { row: Row; unit: string }) {
  */
 function YieldSection({ row }: { row: Row }) {
   const { cycle, yields, versusLast, yieldLoading } = row;
+  /**
+   * The noun comes from the vertical, never from this file.
+   * Greenhouse declares plant/plants, and a word spelled into a
+   * view is how the wrong vertical's vocabulary gets on screen.
+   */
+  const { stockPlural } = useVertical();
 
   if (!cycle.is_crop) return null;
 
@@ -463,7 +469,7 @@ function YieldSection({ row }: { row: Row }) {
         {cycle.plants_placed > 0 && (
           <p className="text-[0.6875rem] tabular-nums text-[var(--color-brand-muted)]">
             {cycle.plants_now.toLocaleString()} of{' '}
-            {cycle.plants_placed.toLocaleString()} plants
+            {cycle.plants_placed.toLocaleString()} {stockPlural.toLowerCase()}
           </p>
         )}
       </div>
@@ -545,7 +551,7 @@ function YieldSection({ row }: { row: Row }) {
       )}
 
       {/*
-        GATED THE SAME WAY THE POND PAGE GATES ITS RECORDING.
+        GATED BY THE SAME PERMISSIONS THE RECORDING SCREENS USE.
         The farm can grant a field worker the right to log a pick
         without the right to see or enter money, which is a thing
         the product sells. Ungated buttons would hand that worker
@@ -569,7 +575,7 @@ function YieldSection({ row }: { row: Row }) {
             right cycle out of a list. */}
         <Gate perm="expenses.record">
         <Link
-          href={`/expenses?flock=${cycle.id}`}
+          href={`/expenses?cycle=${cycle.id}`}
           className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-input)] border border-[var(--color-brand-border)] px-3 text-xs font-bold text-[var(--color-brand-fg)]"
         >
           <Receipt className="h-3.5 w-3.5" /> Log a cost
@@ -577,7 +583,7 @@ function YieldSection({ row }: { row: Row }) {
         </Gate>
         <Gate perm="sales.record">
         <Link
-          href={`/sales?flock=${cycle.id}`}
+          href={`/sales?cycle=${cycle.id}`}
           className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-input)] border border-[var(--color-brand-border)] px-3 text-xs font-bold text-[var(--color-brand-fg)]"
         >
           <Banknote className="h-3.5 w-3.5" /> Record a sale

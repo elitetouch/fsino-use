@@ -203,3 +203,39 @@ describe('a vertical cannot land on another vertical\u2019s dashboard', () => {
     expect(isForeignDashboard('/home', VERTICALS.irrigation.dashboardHref)).toBe(false);
   });
 });
+
+describe('the dashboard guard cannot trap a vertical', () => {
+  /**
+   * A redirect guard's worst failure is not letting the wrong
+   * person in, it is bouncing the right person out forever. Each
+   * vertical is sent to its own dashboardHref, so if that target
+   * were itself blocked by any gate the grower would land on a
+   * screen that immediately redirects them again.
+   */
+  for (const v of ALL) {
+    const home = VERTICALS[v].dashboardHref;
+
+    it(`${v} can rest on ${home}`, () => {
+      // Not foreign to itself.
+      expect(isForeignDashboard(home, home)).toBe(false);
+
+      // And not caught by the cycle gate on the way in, which is
+      // the gate that would otherwise bounce cold chain off
+      // /cold-rooms the moment it arrived.
+      if (!VERTICALS[v].hasCycles) {
+        expect(isCycleOnlyPath(home)).toBe(false);
+      }
+    });
+  }
+
+  it('sends every vertical somewhere that exists', () => {
+    // A dashboardHref that was never a real route would redirect
+    // every login into a 404, and no unit test of the predicate
+    // alone would notice.
+    const ROUTES = new Set(['/home', '/ponds', '/greenhouse', '/cold-rooms']);
+
+    for (const v of ALL) {
+      expect(ROUTES.has(VERTICALS[v].dashboardHref), `${v}`).toBe(true);
+    }
+  });
+});

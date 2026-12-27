@@ -6,7 +6,7 @@ import { scopedCycleId } from './scoped-query-param';
  * Keeping one vertical's cycle out of another vertical's screen.
  *
  * The expenses and sales screens are shared by all five
- * verticals. ?flock= is the one place a cycle from another farm
+ * verticals. ?cycle= is the one place a cycle from another farm
  * can get into them, so this is the seam where a mix-up between
  * verticals would start.
  */
