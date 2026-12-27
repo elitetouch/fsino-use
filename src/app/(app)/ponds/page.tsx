@@ -250,7 +250,7 @@ export default function PondsPage() {
                 {currentBatch.outcome === 'terminated' ? 'Ended early' : 'Completed'}
               </span>
               <Button asChild size="sm" className="h-9">
-                <Link href={`/reports?flock=${currentBatch.id}`}>
+                <Link href={`/reports?cycle=${currentBatch.id}`}>
                   <FileText className="h-3.5 w-3.5" />
                   View full report
                 </Link>

@@ -259,3 +259,249 @@ export function severityRank(status: BandVerdict['status'] | null): number {
       return 4;
   }
 }
+
+/* ───────────────────────── What the bay has given back ───────────────────────── */
+
+export type YieldSummary = {
+  /**
+   * What has been picked, in the server's own words. Null when
+   * nothing has been picked yet.
+   */
+  picked: string | null;
+  /**
+   * The other units picked, where the cycle has more than one.
+   * A SEPARATE LINE RATHER THAN A SUM, because a count and a
+   * weight do not add up: 40 crates on Monday and 180kg on
+   * Tuesday is not 220 of anything, and a Nigerian tomato crate
+   * runs anywhere from 25kg to 50kg, so a conversion would be
+   * wrong by more than the figure it replaces.
+   */
+  alsoPicked: string[];
+  /** "6 picks over 4 days", or null before the first pick. */
+  cadence: string | null;
+  /**
+   * What is coming, or why nothing can be said about it. Never
+   * empty: a blank where a projection should be reads as a broken
+   * screen, and the grower stops trusting the rest of the card.
+   */
+  outlook: string;
+  /**
+   * The one state worth interrupting a grower for: the window has
+   * passed and the bay has given nothing. Everything else on this
+   * card is information; this is a question.
+   */
+  overdue: boolean;
+};
+
+/** The grower's words for why there is no projection yet. */
+const NO_FORECAST: Readonly<Record<string, string>> = {
+  unknown_unit: 'Picked in units that cannot be totalled together.',
+  nothing_picked_yet: 'Nothing picked yet, so there is nothing to project from.',
+  cycle_has_not_started: 'No planting date on this cycle yet.',
+  /**
+   * "A projection needs", not "needs".
+   *
+   * On screen this line sits directly under the comparison with
+   * the last cycle, so the bare version read:
+   *
+   *   Ahead of your last tomato cycle, which had 190 by this day.
+   *   Needs two finished cycles of this crop.
+   *
+   * which tells a grower they have no finished cycles one line
+   * after showing them one. The comparison needs one closed
+   * cycle and the projection needs two; naming which is which
+   * is the difference between a useful line and a page that
+   * appears not to know its own data.
+   */
+  not_enough_history:
+    'A projection needs two finished cycles of this crop. Close one more and this fills in.',
+};
+
+/**
+ * What to print under the climate on a bay card.
+ *
+ * WHY THE DASHBOARD CARRIES YIELD AT ALL. The page was built to
+ * answer "does anything need me right now", and climate answers
+ * that well. But a grower does not run a tunnel to keep it at
+ * 26°C, they run it to get tomatoes out of it, and the picking
+ * was only ever visible one level down on the cycle page. A
+ * dashboard that never shows what the house produced is a
+ * thermostat with a logo on it.
+ */
+export function summariseYield(
+  report: {
+    totals: {
+      headline: { describe: string } | null;
+      lines: ReadonlyArray<{ describe: string }>;
+      picking_days: number;
+      records: number;
+    };
+    forecast: { describe: string } | null;
+    forecast_unavailable_because: string | null;
+  } | null,
+  cycle: Pick<CropCycleDto, 'days_to_harvest'>,
+): YieldSummary {
+  const pastWindow =
+    cycle.days_to_harvest !== null && cycle.days_to_harvest < 0;
+
+  if (report === null) {
+    return {
+      picked: null,
+      alsoPicked: [],
+      cadence: null,
+      outlook: 'The picking for this bay could not be loaded.',
+      overdue: false,
+    };
+  }
+
+  const { headline, lines, picking_days: days, records } = report.totals;
+
+  if (headline === null) {
+    return {
+      picked: null,
+      alsoPicked: [],
+      cadence: null,
+      outlook: pastWindow
+        ? 'Past its window with nothing recorded. Either it has not been picked, or the picks were never logged.'
+        : 'Nothing picked yet.',
+      overdue: pastWindow,
+    };
+  }
+
+  // Every line but the headline, kept apart rather than added.
+  const also = lines
+    .filter((l) => l.describe !== headline.describe)
+    .map((l) => l.describe);
+
+  const cadence =
+    records === 0
+      ? null
+      : `${records === 1 ? '1 pick' : `${records} picks`}${
+          days > 1 ? ` over ${days} days` : ''
+        }`;
+
+  const outlook =
+    report.forecast !== null
+      ? report.forecast.describe
+      : (report.forecast_unavailable_because !== null
+          ? NO_FORECAST[report.forecast_unavailable_because]
+          : undefined) ?? 'No projection for this bay yet.';
+
+  return {
+    picked: headline.describe,
+    alsoPicked: also,
+    cadence,
+    outlook,
+    /**
+     * NOT OVERDUE, BECAUSE IT HAS BEEN PICKED.
+     *
+     * The flag is for a bay that has given nothing past its date,
+     * which is the only state here that needs a person. A bay
+     * with picks against it is doing its job, whether it is a
+     * tomato still giving thirty days past the nominal window or
+     * a lettuce that was cut and is simply finished.
+     *
+     * This read "past the window and not a continuous crop" at
+     * first, which put a warning on every lettuce bay that had
+     * already been harvested successfully. A dashboard that warns
+     * about work the grower has done is how they learn to ignore
+     * its colours.
+     */
+    overdue: false,
+  };
+}
+
+export type PeerComparison = {
+  /** "Ahead of your last tomato cycle by this day", or similar. */
+  sentence: string;
+  direction: 'ahead' | 'behind' | 'level';
+  /** The peer's figure, in the peer's own unit. */
+  peerPicked: number;
+  unit: string;
+};
+
+/**
+ * This cycle against the last one of the same crop, at the same
+ * age.
+ *
+ * WHY AGAINST THE SAME DAY AND NOT THE FINAL TOTAL. A cycle on
+ * day 40 has not finished, so comparing its running total with a
+ * closed cycle's final figure says only that unfinished things
+ * are smaller. The server records what each past cycle had
+ * picked BY THIS DAY, which is the only comparison that means
+ * anything mid-cycle.
+ *
+ * WHY THE UNITS MUST MATCH. Last season picked in kilos and this
+ * season in crates is not a comparison, it is two numbers. There
+ * is no conversion between them that is not invented, so where
+ * the units differ this returns null and the card says nothing
+ * rather than something wrong.
+ */
+export function comparePeers(
+  report: {
+    totals: { headline: { quantity: number; unit: string } | null };
+    peers: ReadonlyArray<{
+      start_date: string | null;
+      picked_by_this_day: number;
+      unit: string;
+    }>;
+  } | null,
+  cropLabel: string,
+): PeerComparison | null {
+  if (report === null) return null;
+
+  const headline = report.totals.headline;
+  if (headline === null) return null;
+
+  // The most recently started closed cycle is the one a grower
+  // actually remembers. An average across every past cycle hides
+  // the season they changed variety or supplier.
+  const comparable = report.peers
+    .filter((p) => p.unit === headline.unit && p.start_date !== null)
+    .sort((a, b) => String(b.start_date).localeCompare(String(a.start_date)));
+
+  const last = comparable[0];
+  if (last === undefined) return null;
+
+  const diff = headline.quantity - last.picked_by_this_day;
+
+  /**
+   * A five per cent band counts as level.
+   *
+   * Picking is lumpy: a grower who picks on Tuesday rather than
+   * Monday is not having a worse season, and a card that swings
+   * between "ahead" and "behind" on the day of the week teaches
+   * them to stop reading it.
+   */
+  const tolerance = Math.max(last.picked_by_this_day * 0.05, 0.5);
+
+  const direction: PeerComparison['direction'] =
+    Math.abs(diff) <= tolerance ? 'level' : diff > 0 ? 'ahead' : 'behind';
+
+  const crop = cropLabel.toLowerCase();
+
+  /**
+   * NO UNIT IN THIS SENTENCE, AND THAT IS DELIBERATE.
+   *
+   * The first version read "48 crates ahead", built from the
+   * difference and the peer's unit. The unit on the wire is the
+   * normalised singular, `crate`, so what it actually rendered
+   * was "48 crate ahead" the first time anyone looked at it.
+   *
+   * Inflecting it here is not the fix. This codebase does not
+   * build plurals in a view, having once shipped "fishs", and
+   * the server owns every quantity phrase for that reason. The
+   * server has no phrase for a difference, so the sentence is
+   * written not to need one: the peer's figure is a bare number
+   * and the unit is already on the headline directly above it.
+   */
+  const had = `which had ${last.picked_by_this_day.toLocaleString()} by this day`;
+  const sentence =
+    direction === 'level'
+      ? `Level with your last ${crop} cycle at this age.`
+      : direction === 'ahead'
+        ? `Ahead of your last ${crop} cycle, ${had}.`
+        : `Behind your last ${crop} cycle, ${had}.`;
+
+  return { sentence, direction, peerPicked: last.picked_by_this_day, unit: headline.unit };
+}

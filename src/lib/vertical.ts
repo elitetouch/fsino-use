@@ -585,6 +585,42 @@ const CYCLE_ONLY_PREFIXES = [
   '/settings/dashboard',
 ];
 
+/**
+ * Is this path another vertical's dashboard?
+ *
+ * WHAT WAS WRONG. Every vertical declares its own dashboard, and
+ * only one of them was guarded. /home redirected a greenhouse
+ * grower to /greenhouse, but nothing did the reverse: a poultry
+ * farm opening /greenhouse from a bookmark, a shared link or the
+ * back button got the greenhouse dashboard, found no crops, and
+ * was invited to "Place a crop". A fish farm could reach it too,
+ * and any of the three could reach /ponds.
+ *
+ * The cycle gate never catches this, because it blocks only a
+ * vertical with NO cycles, and poultry, aquaculture, greenhouse
+ * and irrigation all have them.
+ *
+ * DERIVED, NOT LISTED. The paths come from VERTICALS itself, so
+ * a vertical added later is covered the day its dashboard is
+ * declared. Every list in this file that had to be maintained by
+ * hand was eventually the bug: /diagnose and /wallet both sat in
+ * the wrong one, and both shipped.
+ *
+ * Note that two verticals share /home. For an irrigation farm
+ * /home is its own dashboard and must not redirect, which is why
+ * this asks whether the path is MINE rather than whether it
+ * belongs to some other vertical by name.
+ */
+export function isForeignDashboard(
+  pathname: string | null,
+  myDashboardHref: string,
+): boolean {
+  if (!pathname) return false;
+  if (pathname === myDashboardHref) return false;
+
+  return Object.values(VERTICALS).some((v) => v.dashboardHref === pathname);
+}
+
 export function isCycleOnlyPath(pathname: string | null): boolean {
   if (!pathname) return false;
 
@@ -650,13 +686,27 @@ export function useVerticalRouteGuard(pathname: string | null): boolean {
     !hasDiseaseCheck &&
     (pathname === '/diagnose' || (pathname?.startsWith('/diagnose/') ?? false));
 
-  // A vertical WITH cycles can still have its own dashboard. Greenhouse
-  // does, and /home is where login lands, so without this a grower
-  // arrives on the poultry dashboard — flock age, mortality, feed
-  // conversion — every time they sign in. The cycle guard above never
-  // catches it, because greenhouse genuinely has cycles.
+  /**
+   * On another vertical's dashboard.
+   *
+   * This checked only /home, which caught the common case: /home
+   * is where login lands, so without it a greenhouse grower
+   * arrived on the poultry dashboard — flock age, mortality,
+   * feed conversion — every time they signed in.
+   *
+   * It missed the other direction entirely. Nothing stopped a
+   * poultry farm opening /greenhouse from a bookmark, a shared
+   * link or the back button, finding no crops, and being invited
+   * to "Place a crop". The cycle guard above never catches it,
+   * because poultry genuinely has cycles.
+   *
+   * Now every vertical's dashboard is closed to the other four,
+   * derived from VERTICALS rather than a list to keep in step,
+   * and /home is no longer a special case: it is simply the
+   * dashboard that two verticals happen to share.
+   */
   const wrongDashboard =
-    !isLoading && pathname === '/home' && dashboardHref !== '/home';
+    !isLoading && isForeignDashboard(pathname, dashboardHref);
 
   // The token wallet, for a vertical that is not billed in tokens.
   const blockedTokens = !isLoading && !usesTokens && isTokenOnlyPath(pathname);

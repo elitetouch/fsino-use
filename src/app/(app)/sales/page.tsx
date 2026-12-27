@@ -3,6 +3,7 @@
 import { capitaliseNoun, useVertical } from '@/lib/vertical';
 import { useStockIcon } from '@/components/app/stock-icon';
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
@@ -15,6 +16,7 @@ import { apiErrorMessage, endpoints, type SaleRow } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { flocksKey, salesKey } from '@/lib/query-keys';
+import { scopedCycleId } from '@/lib/scoped-query-param';
 import { useCurrentFarmId } from '@/lib/farm-context';
 
 /**
@@ -323,7 +325,16 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
   const { stock, stockPlural } = useVertical();
   const qc = useQueryClient();
   const farmId = useCurrentFarmId();
-  const [flockId, setFlockId] = useState('');
+  /**
+   * Seeded from ?cycle= so a link from a bay or a pond opens
+   * the form already pointed at that cycle. The parameter is
+   * `cycle`, not `flock`: a greenhouse has no flock, and this
+   * one is in the address bar where the grower reads it. Read once rather than
+   * driven by the URL: the picker is the grower's to change, and
+   * a value that snapped back every render would be a trap.
+   */
+  const params = useSearchParams();
+  const [flockId, setFlockId] = useState(() => params.get('flock') ?? '');
   const [birds, setBirds] = useState('');
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -335,12 +346,38 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
     enabled: open,
   });
 
+  /**
+   * The cycle this sale will actually be written against.
+   *
+   * MATTERS MORE HERE THAN ON A FILTER. A filter with a foreign
+   * id shows the wrong list; this posts a sale against another
+   * farm's cycle. The server refuses it, but the grower sees a
+   * failure they cannot explain, and the one thing they were
+   * doing was recording money they had already taken.
+   *
+   * Scoped at the point of use, and `valid` hangs off it, so
+   * the button cannot submit an id this farm does not own.
+   */
+  const scopedCycle = scopedCycleId(flockId, flocks.data?.flocks);
+
   const birdsNum = parseInt(birds || '0', 10) || 0;
   const amountNum = parseFloat(amount || '') || 0;
-  const valid = flockId !== '' && birdsNum > 0 && amountNum > 0;
+  /**
+   * The write waits for the list.
+   *
+   * A filter may pass an id through while the cycles load: the
+   * worst case is one render of the wrong list. A write cannot.
+   * Until the farm's cycles are known there is nothing to check
+   * the id against, so submitting would post against a cycle
+   * nobody has verified belongs here. The server refuses it, but
+   * the grower sees a failure they cannot explain while trying
+   * to record money they have already taken.
+   */
+  const valid =
+    flocks.isSuccess && scopedCycle !== '' && birdsNum > 0 && amountNum > 0;
 
   const create = useMutation({
-    mutationFn: () => endpoints.createSale(flockId, {
+    mutationFn: () => endpoints.createSale(scopedCycle, {
       birds_delta: birdsNum,
       amount: amountNum,
       currency: 'NGN',
@@ -389,7 +426,7 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
           <Field label="Cycle" htmlFor="flock">
             <select
               id="flock"
-              value={flockId}
+              value={scopedCycle}
               onChange={(e) => setFlockId(e.target.value)}
               disabled={flocks.isLoading}
               className="h-10 w-full rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 text-[0.84375rem]"

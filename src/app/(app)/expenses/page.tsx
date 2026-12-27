@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Loader2, Plus, Receipt, Trash2, X } from 'lucide-react';
@@ -13,6 +14,7 @@ import {
 } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { flocksKey } from '@/lib/query-keys';
+import { scopedCycleId } from '@/lib/scoped-query-param';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { useVertical } from '@/lib/vertical';
 import {
@@ -43,7 +45,23 @@ export default function ExpensesPage() {
   // Scopes the flocks cache to this farm — without it, switching
   // farms reused the previous farm's cached list.
   const farmId = useCurrentFarmId();
-  const [filterFlockId, setFilterFlockId] = useState<string>('');
+  /**
+   * Seeded from ?cycle= so a link from a bay or a pond lands on
+   * that cycle's costs rather than the whole farm's.
+   *
+   * The parameter is `cycle`, not `flock`. A greenhouse has no
+   * flock and neither does a fish farm, and this one is in the
+   * address bar where the grower reads it.
+   *
+   * Read once into state rather than driven by the URL, because
+   * the filter is the grower's to change from here and a URL
+   * that kept overriding them would be a trap: pick a different
+   * cycle, see it snap back.
+   */
+  const params = useSearchParams();
+  const [filterCycleId, setFilterFlockId] = useState<string>(
+    () => params.get('cycle') ?? '',
+  );
   const [filterCategory, setFilterCategory] = useState<ExpenseCategory | ''>('');
   const [addOpen, setAddOpen] = useState(false);
   const [voiding, setVoiding] = useState<ExpenseDto | null>(null);
@@ -56,10 +74,31 @@ export default function ExpensesPage() {
     enabled: hasCycles,
   });
 
+  /**
+   * The filter the screen actually uses: the grower's choice,
+   * but only once it is known to belong to this farm.
+   *
+   * Scoped at the point of use rather than corrected in state,
+   * so there is no render where the query has already gone out
+   * with a cycle from another farm attached to it.
+   */
+  /**
+   * DISABLED IS NOT LOADING. A cold store has no cycles, so the
+   * query above never runs and `data` stays undefined forever.
+   * Undefined means "not loaded yet" to the scoper, which lets
+   * any id in the URL straight through on exactly the vertical
+   * that can never own one. An explicit empty list is the
+   * truthful answer there: this farm has no cycles.
+   */
+  const scopedCycle = scopedCycleId(
+    filterCycleId,
+    hasCycles ? flocks.data?.flocks : [],
+  );
+
   const expenses = useQuery({
-    queryKey: ['expenses', { flockId: filterFlockId, category: filterCategory }],
+    queryKey: ['expenses', { flockId: scopedCycle, category: filterCategory }],
     queryFn: () => endpoints.listExpenses({
-      ...(filterFlockId ? { flock_id: filterFlockId } : {}),
+      ...(scopedCycle ? { flock_id: scopedCycle } : {}),
       ...(filterCategory ? { category: filterCategory } : {}),
       per_page: 50,
     }),
@@ -129,7 +168,7 @@ export default function ExpensesPage() {
             filter beside this one is the only one that applies. */}
         {hasCycles && (
         <select
-          value={filterFlockId}
+          value={scopedCycle}
           onChange={(e) => setFilterFlockId(e.target.value)}
           className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.78125rem]"
         >

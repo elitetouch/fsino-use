@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   VERTICALS,
   isCycleOnlyPath,
+  isForeignDashboard,
   isTokenOnlyPath,
   type Vertical,
 } from './vertical';
@@ -148,6 +149,93 @@ describe('every vertical is configured, not defaulted', () => {
         expect(cycle, vertical).toBeNull();
         expect(cyclePlural, vertical).toBeNull();
       }
+    }
+  });
+});
+
+describe('a vertical cannot land on another vertical\u2019s dashboard', () => {
+  /**
+   * THE GAP THIS CLOSES. Only /home was guarded, which caught a
+   * greenhouse grower arriving on the poultry dashboard at
+   * login. Nothing caught the reverse: a poultry farm opening
+   * /greenhouse from a bookmark, a shared link or the back
+   * button found no crops and was invited to "Place a crop".
+   *
+   * The cycle gate never catches it, because poultry,
+   * aquaculture, greenhouse and irrigation all have cycles.
+   *
+   * Asserted over every pair, so a vertical added later is
+   * covered the day its dashboard is declared.
+   */
+  const DASHBOARDS = ALL.map((v) => VERTICALS[v].dashboardHref);
+
+  for (const mine of ALL) {
+    const home = VERTICALS[mine].dashboardHref;
+
+    it(`lets ${mine} stay on its own dashboard, ${home}`, () => {
+      expect(isForeignDashboard(home, home)).toBe(false);
+    });
+
+    for (const theirs of DASHBOARDS) {
+      if (theirs === home) continue;
+
+      it(`sends ${mine} away from ${theirs}`, () => {
+        expect(isForeignDashboard(theirs, home)).toBe(true);
+      });
+    }
+  }
+
+  it('leaves every other path alone', () => {
+    // The guard must not touch the shared screens. An expenses
+    // page is not a dashboard, and redirecting away from it
+    // would be a far louder bug than the one being fixed.
+    for (const path of ['/expenses', '/sales', '/cycles/abc', '/settings', '/sync', null]) {
+      expect(isForeignDashboard(path, '/home')).toBe(false);
+    }
+  });
+
+  it('does not redirect irrigation away from the dashboard it shares with poultry', () => {
+    // Two verticals genuinely share /home. The rule asks whether
+    // the path is MINE, not whether some other vertical also
+    // claims it, or irrigation would bounce off its own screen.
+    expect(VERTICALS.irrigation.dashboardHref).toBe('/home');
+    expect(VERTICALS.poultry.dashboardHref).toBe('/home');
+    expect(isForeignDashboard('/home', VERTICALS.irrigation.dashboardHref)).toBe(false);
+  });
+});
+
+describe('the dashboard guard cannot trap a vertical', () => {
+  /**
+   * A redirect guard's worst failure is not letting the wrong
+   * person in, it is bouncing the right person out forever. Each
+   * vertical is sent to its own dashboardHref, so if that target
+   * were itself blocked by any gate the grower would land on a
+   * screen that immediately redirects them again.
+   */
+  for (const v of ALL) {
+    const home = VERTICALS[v].dashboardHref;
+
+    it(`${v} can rest on ${home}`, () => {
+      // Not foreign to itself.
+      expect(isForeignDashboard(home, home)).toBe(false);
+
+      // And not caught by the cycle gate on the way in, which is
+      // the gate that would otherwise bounce cold chain off
+      // /cold-rooms the moment it arrived.
+      if (!VERTICALS[v].hasCycles) {
+        expect(isCycleOnlyPath(home)).toBe(false);
+      }
+    });
+  }
+
+  it('sends every vertical somewhere that exists', () => {
+    // A dashboardHref that was never a real route would redirect
+    // every login into a 404, and no unit test of the predicate
+    // alone would notice.
+    const ROUTES = new Set(['/home', '/ponds', '/greenhouse', '/cold-rooms']);
+
+    for (const v of ALL) {
+      expect(ROUTES.has(VERTICALS[v].dashboardHref), `${v}`).toBe(true);
     }
   });
 });

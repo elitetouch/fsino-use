@@ -5,19 +5,26 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import {
   AlertTriangle,
   ArrowRight,
+  Banknote,
   Droplets,
   Leaf,
   Loader2,
+  Minus,
   Plug,
+  Receipt,
   Sprout,
   ThermometerSun,
+  TrendingDown,
+  TrendingUp,
   Wind,
 } from 'lucide-react';
+import { Gate } from '@/lib/access';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { useVertical } from '@/lib/vertical';
 import {
   endpoints,
   type CropCycleDto,
+  type HarvestReportDto,
   type PenClimateDto,
 } from '@/lib/api';
 import {
@@ -25,7 +32,11 @@ import {
   assessVpd,
   isDaytime,
   severityRank,
+  comparePeers,
+  summariseYield,
   type BandVerdict,
+  type PeerComparison,
+  type YieldSummary,
 } from '@/lib/greenhouse';
 import { cn } from '@/lib/utils';
 
@@ -74,9 +85,55 @@ export default function GreenhouseDashboardPage() {
     })),
   });
 
+  /**
+   * One harvest query per cycle, alongside the climate ones.
+   *
+   * WHY THE DASHBOARD ASKS AT ALL. A grower does not run a tunnel
+   * to hold it at 26°C, they run it to get tomatoes out of it,
+   * and the picking was only ever visible one level down on the
+   * cycle page. Climate alone makes this a thermostat with a logo
+   * on it.
+   *
+   * Independent of the climate queries on purpose: a bay whose
+   * PENKEEP is unreachable still shows what it has produced, and
+   * a bay with no picks still shows its temperature.
+   */
+  const harvests = useQueries({
+    queries: list.map((c) => ({
+      queryKey: ['harvest-report', c.id],
+      queryFn: () => endpoints.getHarvestReport(c.id),
+      enabled: !!c.id && c.is_crop,
+      staleTime: POLL_MS,
+      retry: false,
+    })),
+  });
+
   const rows = list.map((cycle, i) => {
     const climate = climates[i]?.data as PenClimateDto | undefined;
     const loading = climates[i]?.isLoading ?? false;
+    const harvestQuery = harvests[i];
+    const harvest = harvestQuery?.data as HarvestReportDto | undefined;
+
+    /**
+     * A cycle on a leftover poultry production type has no crop
+     * and so no picking to speak of. It is shown rather than
+     * hidden, with nothing crop-shaped invented for it.
+     */
+    const yields: YieldSummary | null = !cycle.is_crop
+      ? null
+      : harvestQuery?.isLoading
+        ? null
+        : summariseYield(harvest ?? null, cycle);
+
+    /**
+     * This cycle against the last one of the same crop at the
+     * same age. Null where the units differ or there is no
+     * closed cycle to compare with, and the card then says
+     * nothing rather than something invented.
+     */
+    const versusLast: PeerComparison | null = !cycle.is_crop
+      ? null
+      : comparePeers(harvest ?? null, cycle.crop_label);
 
     const reading =
       climate?.stations?.find((s) => s.current !== null)?.current ?? null;
@@ -101,15 +158,42 @@ export default function GreenhouseDashboardPage() {
         ? null
         : assessVpd(temp, humidity, cycle.crop);
 
-    return { cycle, temp, humidity, co2, band, vpd, loading, hasDevice: !!climate };
+    return {
+      cycle,
+      temp,
+      humidity,
+      co2,
+      band,
+      vpd,
+      loading,
+      hasDevice: !!climate,
+      yields,
+      versusLast,
+      yieldLoading: harvestQuery?.isLoading ?? false,
+    };
   });
 
-  const sorted = [...rows].sort(
-    (a, b) => severityRank(a.band?.status ?? null) - severityRank(b.band?.status ?? null),
-  );
+  /**
+   * Heat first, then a bay that is holding an unpicked crop.
+   *
+   * Climate stays the primary key because heat damage is
+   * happening now and a late pick is not. But overdue breaks the
+   * tie, so a bay sitting past its window with nothing recorded
+   * cannot end up below four bays that are all simply fine.
+   */
+  const sorted = [...rows].sort((a, b) => {
+    const byBand =
+      severityRank(a.band?.status ?? null) - severityRank(b.band?.status ?? null);
+    if (byBand !== 0) return byBand;
+
+    return Number(b.yields?.overdue ?? false) - Number(a.yields?.overdue ?? false);
+  });
 
   const needingAttention = rows.filter(
-    (r) => r.band?.status === 'critical' || r.band?.status === 'high',
+    (r) =>
+      r.band?.status === 'critical' ||
+      r.band?.status === 'high' ||
+      r.yields?.overdue === true,
   ).length;
 
   if (verticalLoading || cycles.isLoading) {
@@ -181,6 +265,9 @@ type Row = {
   vpd: ReturnType<typeof assessVpd> | null;
   loading: boolean;
   hasDevice: boolean;
+  yields: YieldSummary | null;
+  versusLast: PeerComparison | null;
+  yieldLoading: boolean;
 };
 
 /**
@@ -346,7 +433,170 @@ function BayCard({ row, unit }: { row: Row; unit: string }) {
           A PENKEEP is paired but has not sent a reading yet.
         </p>
       )}
+
+      <YieldSection row={row} />
     </article>
+  );
+}
+
+/**
+ * What the bay has given back.
+ *
+ * Deliberately below the climate and deliberately quieter: the
+ * page's first question is still "does anything need me right
+ * now", and a yield figure is almost never the answer to that.
+ * It is here because a grower who opens this page twice a day
+ * should not have to open four cycle pages to learn what their
+ * house produced this week.
+ */
+function YieldSection({ row }: { row: Row }) {
+  const { cycle, yields, versusLast, yieldLoading } = row;
+  /**
+   * The noun comes from the vertical, never from this file.
+   * Greenhouse declares plant/plants, and a word spelled into a
+   * view is how the wrong vertical's vocabulary gets on screen.
+   */
+  const { stockPlural } = useVertical();
+
+  if (!cycle.is_crop) return null;
+
+  return (
+    <div className="mt-4 border-t border-[var(--color-brand-border)] pt-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--color-brand-muted)]">
+          <Sprout className="h-3 w-3" /> Picked
+        </p>
+        {cycle.plants_placed > 0 && (
+          <p className="text-[0.6875rem] tabular-nums text-[var(--color-brand-muted)]">
+            {cycle.plants_now.toLocaleString()} of{' '}
+            {cycle.plants_placed.toLocaleString()} {stockPlural.toLowerCase()}
+          </p>
+        )}
+      </div>
+
+      {yieldLoading && (
+        <p className="mt-1.5 text-xs text-[var(--color-brand-muted)]">
+          Loading the picking.
+        </p>
+      )}
+
+      {!yieldLoading && yields && (
+        <>
+          {yields.picked === null ? (
+            <p
+              className={cn(
+                'mt-1.5 text-xs leading-relaxed',
+                yields.overdue
+                  ? 'text-[var(--color-state-warning-fg)]'
+                  : 'text-[var(--color-brand-muted)]',
+              )}
+            >
+              {yields.overdue && (
+                <AlertTriangle className="mr-1 inline h-3.5 w-3.5" />
+              )}
+              {yields.outlook}
+            </p>
+          ) : (
+            <>
+              <p className="mt-1 text-base font-bold text-[var(--color-brand-fg)]">
+                {yields.picked}
+                {yields.cadence !== null && (
+                  <span className="ml-2 text-xs font-normal text-[var(--color-brand-muted)]">
+                    {yields.cadence}
+                  </span>
+                )}
+              </p>
+
+              {/* A count and a weight never add up, so a second
+                  unit gets its own line rather than a sum. */}
+              {yields.alsoPicked.map((also) => (
+                <p key={also} className="text-sm text-[var(--color-brand-fg)]">
+                  {also}
+                </p>
+              ))}
+
+              {/* Against the last cycle of this crop at the same
+                  age, which is the comparison a grower actually
+                  makes. Absent where the units differ, because a
+                  kilo and a crate are two numbers, not a
+                  comparison. */}
+              {versusLast !== null && (
+                <p
+                  className={cn(
+                    'mt-1.5 flex items-center gap-1.5 text-xs font-semibold',
+                    versusLast.direction === 'ahead'
+                      ? 'text-[var(--color-brand-primary-deep)]'
+                      : versusLast.direction === 'behind'
+                        ? 'text-[var(--color-state-warning-fg)]'
+                        : 'text-[var(--color-brand-muted)]',
+                  )}
+                >
+                  {versusLast.direction === 'ahead' ? (
+                    <TrendingUp className="h-3.5 w-3.5 shrink-0" />
+                  ) : versusLast.direction === 'behind' ? (
+                    <TrendingDown className="h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <Minus className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  {versusLast.sentence}
+                </p>
+              )}
+
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-brand-muted)]">
+                {yields.outlook}
+              </p>
+            </>
+          )}
+        </>
+      )}
+
+      {/*
+        GATED BY THE SAME PERMISSIONS THE RECORDING SCREENS USE.
+        The farm can grant a field worker the right to log a pick
+        without the right to see or enter money, which is a thing
+        the product sells. Ungated buttons would hand that worker
+        two links that fail at the server, and a button that
+        always fails reads as a broken app rather than a
+        permission they do not have.
+      */}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Gate perm="flocks.records.create">
+        <Link
+          href={`/cycles/${cycle.id}/record`}
+          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-input)] bg-[var(--color-brand-primary)] px-3 text-xs font-bold text-[var(--color-brand-on-primary)]"
+        >
+          Record a pick
+        </Link>
+        </Gate>
+        {/* Money in and money out, reachable from the bay they
+            belong to. Both ledgers existed and neither was
+            linked from here, so a grower logging the cost of
+            netting had to find the farm menu and then pick the
+            right cycle out of a list. */}
+        <Gate perm="expenses.record">
+        <Link
+          href={`/expenses?cycle=${cycle.id}`}
+          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-input)] border border-[var(--color-brand-border)] px-3 text-xs font-bold text-[var(--color-brand-fg)]"
+        >
+          <Receipt className="h-3.5 w-3.5" /> Log a cost
+        </Link>
+        </Gate>
+        <Gate perm="sales.record">
+        <Link
+          href={`/sales?cycle=${cycle.id}`}
+          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-input)] border border-[var(--color-brand-border)] px-3 text-xs font-bold text-[var(--color-brand-fg)]"
+        >
+          <Banknote className="h-3.5 w-3.5" /> Record a sale
+        </Link>
+        </Gate>
+        <Link
+          href={`/cycles/${cycle.id}`}
+          className="inline-flex h-9 items-center gap-1 rounded-[var(--radius-input)] border border-[var(--color-brand-border)] px-3 text-xs font-bold text-[var(--color-brand-fg)]"
+        >
+          This cycle <ArrowRight className="h-3 w-3" />
+        </Link>
+      </div>
+    </div>
   );
 }
 
