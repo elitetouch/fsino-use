@@ -298,8 +298,23 @@ const NO_FORECAST: Readonly<Record<string, string>> = {
   unknown_unit: 'Picked in units that cannot be totalled together.',
   nothing_picked_yet: 'Nothing picked yet, so there is nothing to project from.',
   cycle_has_not_started: 'No planting date on this cycle yet.',
+  /**
+   * "A projection needs", not "needs".
+   *
+   * On screen this line sits directly under the comparison with
+   * the last cycle, so the bare version read:
+   *
+   *   Ahead of your last tomato cycle, which had 190 by this day.
+   *   Needs two finished cycles of this crop.
+   *
+   * which tells a grower they have no finished cycles one line
+   * after showing them one. The comparison needs one closed
+   * cycle and the projection needs two; naming which is which
+   * is the difference between a useful line and a page that
+   * appears not to know its own data.
+   */
   not_enough_history:
-    'Needs two finished cycles of this crop. Close one more and this fills in.',
+    'A projection needs two finished cycles of this crop. Close one more and this fills in.',
 };
 
 /**
@@ -464,10 +479,29 @@ export function comparePeers(
     Math.abs(diff) <= tolerance ? 'level' : diff > 0 ? 'ahead' : 'behind';
 
   const crop = cropLabel.toLowerCase();
+
+  /**
+   * NO UNIT IN THIS SENTENCE, AND THAT IS DELIBERATE.
+   *
+   * The first version read "48 crates ahead", built from the
+   * difference and the peer's unit. The unit on the wire is the
+   * normalised singular, `crate`, so what it actually rendered
+   * was "48 crate ahead" the first time anyone looked at it.
+   *
+   * Inflecting it here is not the fix. This codebase does not
+   * build plurals in a view, having once shipped "fishs", and
+   * the server owns every quantity phrase for that reason. The
+   * server has no phrase for a difference, so the sentence is
+   * written not to need one: the peer's figure is a bare number
+   * and the unit is already on the headline directly above it.
+   */
+  const had = `which had ${last.picked_by_this_day.toLocaleString()} by this day`;
   const sentence =
     direction === 'level'
       ? `Level with your last ${crop} cycle at this age.`
-      : `${Math.abs(diff).toLocaleString()} ${headline.unit} ${direction} of your last ${crop} cycle at this age.`;
+      : direction === 'ahead'
+        ? `Ahead of your last ${crop} cycle, ${had}.`
+        : `Behind your last ${crop} cycle, ${had}.`;
 
   return { sentence, direction, peerPicked: last.picked_by_this_day, unit: headline.unit };
 }

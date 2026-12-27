@@ -101,6 +101,11 @@ describe('the outlook is never blank', () => {
     );
 
     expect(y.outlook).toContain('Close one more');
+    // It must name WHAT needs two cycles. On screen this line
+    // sits under the comparison with the last cycle, so a bare
+    // "needs two finished cycles" told the grower they had none
+    // one line after showing them one.
+    expect(y.outlook).toMatch(/^A projection needs/);
     expect(y.outlook.length).toBeGreaterThan(0);
   });
 
@@ -189,7 +194,13 @@ describe('this cycle against the last one of the same crop', () => {
     );
 
     expect(c?.direction).toBe('ahead');
-    expect(c?.sentence).toBe('30 crates ahead of your last tomato cycle at this age.');
+    expect(c?.sentence).toBe('Ahead of your last tomato cycle, which had 90 by this day.');
+    // NO UNIT IN THE SENTENCE. The unit on the wire is the
+    // normalised singular, so a phrase built here read "30 crate
+    // ahead" the first time it was looked at in a browser. The
+    // server owns quantity phrases and has none for a
+    // difference, so this one is written not to need a unit.
+    expect(c?.sentence).not.toMatch(/crate/);
   });
 
   it('says behind when it is behind', () => {
@@ -201,7 +212,8 @@ describe('this cycle against the last one of the same crop', () => {
     );
 
     expect(c?.direction).toBe('behind');
-    expect(c?.sentence).toContain('30 crates behind');
+    expect(c?.sentence).toBe('Behind your last tomato cycle, which had 90 by this day.');
+    expect(c?.sentence).not.toMatch(/crate/);
   });
 
   it('refuses to compare a kilo with a crate', () => {
