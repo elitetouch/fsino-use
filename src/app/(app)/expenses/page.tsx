@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Loader2, Plus, Receipt, Trash2, X } from 'lucide-react';
@@ -13,6 +14,7 @@ import {
 } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { flocksKey } from '@/lib/query-keys';
+import { scopedCycleId } from '@/lib/scoped-query-param';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { useVertical } from '@/lib/vertical';
 import {
@@ -43,7 +45,19 @@ export default function ExpensesPage() {
   // Scopes the flocks cache to this farm — without it, switching
   // farms reused the previous farm's cached list.
   const farmId = useCurrentFarmId();
-  const [filterFlockId, setFilterFlockId] = useState<string>('');
+  /**
+   * Seeded from ?flock= so a link from a bay or a pond lands on
+   * that cycle's costs rather than the whole farm's.
+   *
+   * Read once into state rather than driven by the URL, because
+   * the filter is the grower's to change from here and a URL
+   * that kept overriding them would be a trap: pick a different
+   * cycle, see it snap back.
+   */
+  const params = useSearchParams();
+  const [filterFlockId, setFilterFlockId] = useState<string>(
+    () => params.get('flock') ?? '',
+  );
   const [filterCategory, setFilterCategory] = useState<ExpenseCategory | ''>('');
   const [addOpen, setAddOpen] = useState(false);
   const [voiding, setVoiding] = useState<ExpenseDto | null>(null);
@@ -56,10 +70,20 @@ export default function ExpensesPage() {
     enabled: hasCycles,
   });
 
+  /**
+   * The filter the screen actually uses: the grower's choice,
+   * but only once it is known to belong to this farm.
+   *
+   * Scoped at the point of use rather than corrected in state,
+   * so there is no render where the query has already gone out
+   * with a cycle from another farm attached to it.
+   */
+  const scopedFlockId = scopedCycleId(filterFlockId, flocks.data?.flocks);
+
   const expenses = useQuery({
-    queryKey: ['expenses', { flockId: filterFlockId, category: filterCategory }],
+    queryKey: ['expenses', { flockId: scopedFlockId, category: filterCategory }],
     queryFn: () => endpoints.listExpenses({
-      ...(filterFlockId ? { flock_id: filterFlockId } : {}),
+      ...(scopedFlockId ? { flock_id: scopedFlockId } : {}),
       ...(filterCategory ? { category: filterCategory } : {}),
       per_page: 50,
     }),
@@ -129,7 +153,7 @@ export default function ExpensesPage() {
             filter beside this one is the only one that applies. */}
         {hasCycles && (
         <select
-          value={filterFlockId}
+          value={scopedFlockId}
           onChange={(e) => setFilterFlockId(e.target.value)}
           className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.78125rem]"
         >
