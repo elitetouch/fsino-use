@@ -239,3 +239,42 @@ describe('the dashboard guard cannot trap a vertical', () => {
     }
   });
 });
+
+describe('the example sentence in the record box', () => {
+  /**
+   * It was built as `15 ${stockPlural} died and I gave them 2
+   * bags of feed`, which translates the noun and leaves the
+   * rest. A greenhouse grower was shown "15 plants died and I
+   * gave them 2 bags of feed": half their vocabulary, half a
+   * chicken's, on the one box the whole product is sold on.
+   */
+  for (const v of ALL) {
+    const example = VERTICALS[v].recordPlaceholder;
+
+    it(`${v} has one of its own`, () => {
+      expect(example.length).toBeGreaterThan(0);
+    });
+
+    it(`${v} is not shown another vertical's example`, () => {
+      const others = ALL.filter((o) => o !== v && VERTICALS[o].recordPlaceholder !== example);
+
+      for (const other of others) {
+        expect(example).not.toBe(VERTICALS[other].recordPlaceholder);
+      }
+    });
+  }
+
+  it('never offers a crop farm a livestock sentence', () => {
+    // The specific failure that prompted this. A bay grows
+    // plants; it does not feed them bags of feed or bury them.
+    for (const v of ['greenhouse', 'irrigation'] as const) {
+      expect(VERTICALS[v].recordPlaceholder).not.toMatch(/\b(bird|birds|died|feed|fish)\b/i);
+    }
+  });
+
+  it('never offers a livestock farm a crop sentence', () => {
+    for (const v of ['poultry', 'aquaculture'] as const) {
+      expect(VERTICALS[v].recordPlaceholder).not.toMatch(/\b(harvest|harvested|crates of|plants)\b/i);
+    }
+  });
+});

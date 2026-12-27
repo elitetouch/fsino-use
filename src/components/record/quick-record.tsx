@@ -211,7 +211,8 @@ export function QuickRecord({
   onSaved,
   onUseWizard,
 }: QuickRecordProps) {
-  const { stockPlural, stockDrinksWater, vertical, isLoading: verticalLoading } = useVertical();
+  const { stock, stockDrinksWater, vertical, recordPlaceholder, isLoading: verticalLoading } =
+    useVertical();
   const inputId = useId();
   const [text, setText] = useState('');
   const [removed, setRemoved] = useState<ReadonlySet<number>>(new Set());
@@ -666,7 +667,7 @@ export function QuickRecord({
           autoComplete="off"
           autoCorrect="on"
           spellCheck={false}
-          placeholder={`15 ${stockPlural} died and I gave them 2 bags of feed`}
+          placeholder={recordPlaceholder}
           className={cn(
             // Right padding clears the mic button so long text never
             // runs underneath it.
@@ -872,7 +873,7 @@ export function QuickRecord({
                 ? `You spent ${money(impact.out)}`
                 : `You earned ${money(impact.in)}`}
             {/* The trailing phrase has to belong to ONE figure. With
-                money going both ways, "about ₦93.75 a bird" could
+                money going both ways, "about ₦93.75 per bird" could
                 attach to either, so the net is shown instead — which
                 is the thing a farmer wants from a sentence that both
                 spends and earns. */}
@@ -882,7 +883,24 @@ export function QuickRecord({
               </span>
             ) : impact.perBird !== null ? (
               <span className="font-semibold text-[var(--color-brand-muted)]">
-                {' \u00b7 about '}{money(impact.perBird)}{' a bird'}
+                {/*
+                  "per <noun>", from the declared noun, and both
+                  halves of that are the fix.
+                 
+                  The noun was hardcoded: a greenhouse grower who
+                  logged ₦8,000 of netting was told it came to
+                  "about ₦33.33 a bird" on a bay of tomatoes.
+                 
+                  "per" rather than "a" because the article has
+                  to agree with a noun this does not know. Cold
+                  chain's declared noun is "item", so the direct
+                  repair produced "about ₦33.33 a item". Picking
+                  "a" or "an" here would be building grammar in a
+                  view, which is how this app once shipped
+                  "fishs". "per" needs no article and is what the
+                  sales page one click away already says.
+                */}
+                {' \u00b7 about '}{money(impact.perBird)}{` per ${stock}`}
               </span>
             ) : null}
           </p>

@@ -288,6 +288,22 @@ export type VerticalConfig = {
   /** Short noun for a capacity figure shown inline, e.g. "40 tonnes". */
   capacityUnit: string;
   /** One sentence saying what a unit is, for setup step 2. */
+  /**
+   * The example sentence in the quick-record box.
+   *
+   * Declared per vertical because the old one was built as
+   * `15 ${stockPlural} died and I gave them 2 bags of feed`,
+   * which translates the noun and leaves the rest. A greenhouse
+   * grower was shown "15 plants died and I gave them 2 bags of
+   * feed": half their vocabulary, half a chicken's, on the one
+   * box the whole product is sold on.
+   *
+   * It must be a sentence the parser actually reads. An example
+   * the app cannot understand teaches the farmer the wrong
+   * shape and then fails them on it, which is worse than no
+   * example at all. There is a test.
+   */
+  recordPlaceholder: string;
   unitDescription: string;
   /**
    * What goes in the "<unit> type" dropdown.
@@ -332,6 +348,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     namePlaceholder: 'Sunrise Poultry Farm',
     unitNamePlaceholder: 'Pen 1, or House A',
     capacityUnit: 'birds',
+    recordPlaceholder: '15 birds died and I gave them 2 bags of feed',
     unitDescription: 'A pen is a house, cage, or section where a flock lives.',
     unitTypes: [
       { value: 'deep_litter', label: 'Deep litter' },
@@ -369,6 +386,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     namePlaceholder: 'Sunrise Greenhouse',
     unitNamePlaceholder: 'Bay 1, or Tunnel A',
     capacityUnit: 'm²',
+    recordPlaceholder: 'harvested 40 crates of tomatoes and spent 12k on netting',
     unitDescription: 'A bay is one enclosed growing space under its own climate control.',
     unitTypes: [
       { value: 'tunnel', label: 'Tunnel' },
@@ -407,6 +425,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     namePlaceholder: 'Sunrise Farm',
     unitNamePlaceholder: 'Plot 1, or North Field',
     capacityUnit: 'hectares',
+    recordPlaceholder: 'watered for 3 hours and spent 15k on diesel',
     unitDescription: 'A plot is one block of land watered on its own schedule.',
     unitTypes: [
       { value: 'drip', label: 'Drip' },
@@ -451,6 +470,25 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     namePlaceholder: 'Sunrise Cold Store',
     unitNamePlaceholder: 'Cold Room 1',
     capacityUnit: 'tonnes',
+    /**
+     * A cost, not a stock move, and the reason matters.
+     *
+     * A cold store's natural sentence is "moved 12 cartons into
+     * cold room 1", and the reader files nothing from it: stock
+     * moves are read by the separate box on /cold-chain/quick,
+     * against a list of consignments this one is never given.
+     *
+     * An example the reader cannot read is worse than none. It
+     * is printed as the shape to copy, so a farmer who copies it
+     * learns the feature does not work, and they are right.
+     * Diesel is a cold store's largest running cost and the
+     * sentence is one the reader actually files.
+     *
+     * This vertical has no cycles, so in practice it never
+     * reaches this box at all. The value is honest anyway rather
+     * than carrying an exemption that outlives the reason.
+     */
+    recordPlaceholder: 'spent 15k on diesel for the generator',
     unitDescription:
       'A cold room is one space held at its own temperature: a walk-in, a chest freezer, or a vaccine fridge.',
     // These are the ColdChainPreset codes the backend knows, so the
@@ -497,6 +535,7 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     namePlaceholder: 'Sunrise Fish Farm',
     unitNamePlaceholder: 'Pond 1, or Tank A',
     capacityUnit: 'fish',
+    recordPlaceholder: '20 fish died and I gave them 3 bags of feed',
     unitDescription: 'A pond is one body of water stocked and managed on its own.',
     unitTypes: [
       { value: 'earthen', label: 'Earthen pond' },
