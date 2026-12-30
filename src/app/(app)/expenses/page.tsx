@@ -23,6 +23,7 @@ import {
 } from '@/lib/expense-categories';
 import { CURRENCIES, DEFAULT_CURRENCY } from '@/lib/currencies';
 import { LoadFailed } from '@/components/app/load-failed';
+import { todayOnFarm } from '@/lib/format';
 import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
@@ -329,7 +330,7 @@ function AddExpenseDialog({
   const [category, setCategory] = useState<ExpenseCategory>('feed');
   const [amount, setAmount] = useState<string>('');
   const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY);
-  const [date, setDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState<string>(() => todayOnFarm());
   const [vendor, setVendor] = useState<string>('');
   const [description, setDescription] = useState<string>('');
 

@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { mins, money } from '@/lib/cold-chain-format';
 import { DEFAULT_CURRENCY } from '@/lib/currencies';
 import { LoadFailed } from '@/components/app/load-failed';
+import { daysAgoOnFarm } from '@/lib/format';
 import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
@@ -27,7 +28,7 @@ export default function ColdChainReportPage() {
   const farmId = useCurrentFarmId();
   const [days, setDays] = useState(30);
 
-  const from = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  const from = daysAgoOnFarm(days);
 
   const report = useQuery({
     queryKey: ['cold-report', farmId, days],

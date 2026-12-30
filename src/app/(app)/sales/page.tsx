@@ -14,7 +14,7 @@ import { PageHeader } from '@/components/app/page-header';
 import { Gate } from '@/lib/access';
 import { apiErrorMessage, endpoints, type SaleRow } from '@/lib/api';
 import { CURRENCIES, currencySymbol, DEFAULT_CURRENCY } from '@/lib/currencies';
-import { fmtDate } from '@/lib/format';
+import { fmtDate, todayOnFarm } from '@/lib/format';
 import { formatAmount, totalsByCurrency } from '@/lib/money-totals';
 import { cn } from '@/lib/utils';
 import { flocksKey, salesKey } from '@/lib/query-keys';
@@ -358,7 +358,7 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
   const [birds, setBirds] = useState('');
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY);
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => todayOnFarm());
   const [note, setNote] = useState('');
 
   const flocks = useQuery({

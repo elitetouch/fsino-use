@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 import { flocksKey } from '@/lib/query-keys';
 import { capitaliseNoun, productionLabelFor, useVertical } from '@/lib/vertical';
 import { useStockIcon } from '@/components/app/stock-icon';
-import { FARM_TIME_ZONE } from '@/lib/format';
+import { FARM_TIME_ZONE, todayOnFarm } from '@/lib/format';
 
 /**
  * Reports page — accuracy-first cycle report a bank / co-op officer
@@ -1267,7 +1267,7 @@ function formatMoney(n: number | null | undefined, currency: string): string {
 }
 
 function today(): string {
-  return new Date().toISOString().slice(0, 10);
+  return todayOnFarm();
 }
 
 function triggerBlobDownload(blob: Blob, filename: string): void {
