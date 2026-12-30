@@ -23,6 +23,8 @@ import { readCurrentFarmId, useCurrentFarmId } from '@/lib/farm-context';
 import { fmtDate } from '@/lib/format';
 import { STAFF_DEFAULT_PRESET, type FarmRole } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * Team page — manage farm members and outstanding invites.
@@ -45,6 +47,7 @@ export default function UsersPage() {
     queryFn: () => endpoints.listFarmMembers(farmId as string),
     enabled: !!farmId,
   });
+  const membersUnreadable = failedWithNothingToShow(members);
 
   const invites = useQuery({
     queryKey: ['farm-invites', farmId],
@@ -74,6 +77,8 @@ export default function UsersPage() {
         </h2>
         {members.isLoading ? (
           <SkeletonRows />
+        ) : membersUnreadable ? (
+          <LoadFailed error={members.error} what="the people on this farm" onRetry={() => void members.refetch()} />
         ) : (members.data?.members ?? []).filter((m) => m.status !== 'removed').length === 0 ? (
           <EmptyState title="No team members yet" body="Invite your first staff member to get started." />
         ) : (

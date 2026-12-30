@@ -18,6 +18,8 @@ import { cn } from '@/lib/utils';
 import { flocksKey, salesKey } from '@/lib/query-keys';
 import { scopedCycleId } from '@/lib/scoped-query-param';
 import { useCurrentFarmId } from '@/lib/farm-context';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * Sales — the money-IN ledger, counterpart to /expenses.
@@ -49,6 +51,7 @@ export default function SalesPage() {
     queryKey: salesKey(farmId, { perPage: 200 }),
     queryFn: () => endpoints.listSales({ per_page: 200 }),
   });
+  const salesUnreadable = failedWithNothingToShow(list);
 
   const rows = useMemo(() => list.data?.sales ?? [], [list.data]);
   const unpriced = useMemo(() => rows.filter((r) => r.needsPricing), [rows]);
@@ -141,6 +144,10 @@ export default function SalesPage() {
 
         {list.isLoading ? (
           <div className="p-4"><div className="h-40 animate-pulse rounded-lg bg-[var(--color-brand-surface-soft)]" /></div>
+        ) : salesUnreadable ? (
+          <div className="p-4">
+            <LoadFailed error={list.error} what="your sales" onRetry={() => void list.refetch()} />
+          </div>
         ) : filteredPriced.length === 0 ? (
           <div className="p-10 text-center">
             <span className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]">

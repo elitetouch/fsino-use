@@ -18,6 +18,8 @@ import {
   TOKEN_TYPES,
 } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * Wallet — current token balances + purchase history + buy dialog.
@@ -40,6 +42,7 @@ export default function WalletPage() {
     queryKey: ['token-purchases'],
     queryFn: () => endpoints.listPurchases(),
   });
+  const purchasesUnreadable = failedWithNothingToShow(purchases);
 
   const totalBirds = (balances.data?.balances ?? []).reduce((s, b) => s + b.balance, 0);
 
@@ -144,6 +147,8 @@ export default function WalletPage() {
         <h2 className="mb-2 text-[0.8125rem] font-semibold tracking-tight text-[var(--color-brand-primary-deep)]">Recent purchases</h2>
         {purchases.isLoading ? (
           <div className="h-24 animate-pulse rounded-xl bg-[var(--color-brand-surface)]" />
+        ) : purchasesUnreadable ? (
+          <LoadFailed error={purchases.error} what="your purchases" onRetry={() => void purchases.refetch()} />
         ) : (purchases.data?.purchases ?? []).length === 0 ? (
           <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-8 text-center">
             <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">No purchases yet</p>

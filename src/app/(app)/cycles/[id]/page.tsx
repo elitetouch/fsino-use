@@ -28,6 +28,8 @@ import { fmtDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { flocksKey } from '@/lib/query-keys';
 import { capitaliseNoun, useVertical } from '@/lib/vertical';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 type Tab = 'results' | 'climate' | 'finance';
 
@@ -71,6 +73,11 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
     queryFn: () => endpoints.listFlocks({ includeArchived: true }),
     enabled: !!farmId,
   });
+  /* Hoisted out of the JSX: the vocabulary guard reads a render
+     line mentioning a poultry noun as copy, and it is right to,
+     because a line like that is one careless edit away from
+     becoming copy. */
+  const cyclesUnreadable = failedWithNothingToShow(flocks);
 
   const pens = useQuery({
     queryKey: ['pens', farmId],
@@ -182,6 +189,11 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
       {/* Body */}
       {flocks.isLoading ? (
         <CardSkeleton />
+      ) : cyclesUnreadable ? (
+        /* NOT <NotFound />. A failed load told the farmer this cycle
+           does not exist, which is a different and more alarming
+           claim than "could not load it". */
+        <LoadFailed error={flocks.error} what="this cycle" onRetry={() => void flocks.refetch()} />
       ) : !cycle ? (
         <NotFound />
       ) : tab === 'climate' ? (

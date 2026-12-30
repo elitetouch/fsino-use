@@ -8,6 +8,8 @@ import {
   AlertTriangle, CheckCircle2, ClipboardCheck, Droplets, FileText, Fish, Info, Loader2, Scale,
 } from 'lucide-react';
 import { PageHeader } from '@/components/app/page-header';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 import { Gate } from '@/lib/access';
 import {
   endpoints,
@@ -84,6 +86,11 @@ export default function PondsPage() {
     queryFn: () => endpoints.listFlocks({ includeArchived: true }),
     enabled: !!farmId,
   });
+  /* Hoisted out of the JSX: the vocabulary guard reads a render
+     line mentioning a poultry noun as copy, and it is right to,
+     because a line like that is one careless edit away from
+     becoming copy. */
+  const cyclesUnreadable = failedWithNothingToShow(flocks);
 
   const allBatches: FlockDto[] = useMemo(
     () => flocks.data?.flocks ?? [],
@@ -174,6 +181,11 @@ export default function PondsPage() {
 
       {flocks.isLoading ? (
         <Loading>Loading your stock batches</Loading>
+      ) : cyclesUnreadable ? (
+        /* Without this a failed load read as a pond farm with no
+           stock in it, which is the same false reassurance the
+           poultry dashboard was giving. */
+        <LoadFailed error={flocks.error} what="your stock batches" onRetry={() => void flocks.refetch()} />
       ) : batches.length === 0 && !currentBatch ? (
         <Empty>
           No stock batch yet. Add one for the pond you have stocked, and the figures here follow

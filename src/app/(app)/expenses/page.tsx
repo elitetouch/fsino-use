@@ -22,6 +22,8 @@ import {
   EXPENSE_CATEGORY_KEYS,
 } from '@/lib/expense-categories';
 import { CURRENCIES, DEFAULT_CURRENCY } from '@/lib/currencies';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * Expenses ledger — the finance-only surface.
@@ -103,6 +105,7 @@ export default function ExpensesPage() {
       per_page: 50,
     }),
   });
+  const expensesUnreadable = failedWithNothingToShow(expenses);
 
   const rows = expenses.data?.expenses ?? [];
   // `meta?`, not `meta`. The optional chain stops at `data`, so a
@@ -195,6 +198,8 @@ export default function ExpensesPage() {
           <div className="flex items-center justify-center p-10 text-[0.8125rem] text-[var(--color-brand-muted)]">
             <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading expenses…
           </div>
+        ) : expensesUnreadable ? (
+          <LoadFailed error={expenses.error} what="your costs" onRetry={() => void expenses.refetch()} />
         ) : rows.length === 0 ? (
           <div className="p-10 text-center">
             <Receipt className="mx-auto h-8 w-8 text-[var(--color-brand-muted)]" />

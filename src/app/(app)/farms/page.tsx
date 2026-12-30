@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Tractor, Plus, MapPin, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/app/page-header';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 import { canCreateFarm, endpoints, type FarmDto } from '@/lib/api';
 import { useCurrentFarmId, writeCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
@@ -43,6 +45,11 @@ export default function FarmsPage() {
 
       {farms.isLoading ? (
         <Skeleton />
+      ) : failedWithNothingToShow(farms) ? (
+        /* A failed load used to fall through to the empty
+           state, so a server error read as a farm with
+           nothing in it. */
+        <LoadFailed error={farms.error} what="your farms" onRetry={() => void farms.refetch()} />
       ) : (farms.data?.farms ?? []).length === 0 ? (
         <Empty />
       ) : (

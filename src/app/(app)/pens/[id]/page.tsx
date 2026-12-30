@@ -19,6 +19,8 @@ import { fmtDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { productionLabelFor, useVertical } from '@/lib/vertical';
 import { useStockIcon } from '@/components/app/stock-icon';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * Pen detail — shows the pen's metadata + its full cycle history.
@@ -145,6 +147,12 @@ export default function PenDetailPage({ params }: { params: Promise<{ id: string
               <div key={i} className={cn('h-14 animate-pulse bg-[var(--color-brand-surface-soft)]', i < 2 && 'border-b border-[var(--color-brand-border)]')} />
             ))}
           </div>
+        ) : failedWithNothingToShow(history) ? (
+          <LoadFailed
+            error={history.error}
+            what="this pen's past cycles"
+            onRetry={() => void history.refetch()}
+          />
         ) : past.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] p-8 text-center">
             <p className="text-[0.8125rem] font-bold text-[var(--color-brand-fg)]">No completed cycles yet</p>

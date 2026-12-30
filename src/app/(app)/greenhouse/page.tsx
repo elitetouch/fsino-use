@@ -39,6 +39,8 @@ import {
   type YieldSummary,
 } from '@/lib/greenhouse';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * The greenhouse dashboard.
@@ -197,7 +199,17 @@ export default function GreenhouseDashboardPage() {
   ).length;
 
   if (verticalLoading || cycles.isLoading) {
+    if (failedWithNothingToShow(cycles)) {
+    // A failed load used to render "0 of 0 bays need you" and an
+    // empty grid, which reads as a greenhouse with nothing growing.
     return (
+      <div className="space-y-5">
+        <LoadFailed error={cycles.error} what="your bays" onRetry={() => void cycles.refetch()} />
+      </div>
+    );
+  }
+
+  return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="h-5 w-5 animate-spin text-[var(--color-brand-primary)]" />
       </div>

@@ -15,6 +15,8 @@ import {
 import { cn } from '@/lib/utils';
 import { useVertical } from '@/lib/vertical';
 import { FARM_TIME_ZONE } from '@/lib/format';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * Contact us — three ways to reach FS Innovation, in the order most
@@ -180,6 +182,7 @@ function SupportInbox() {
     queryKey: ['support-threads'],
     queryFn: () => endpoints.listSupportThreads({ per_page: 25 }),
   });
+  const threadsUnreadable = failedWithNothingToShow(threads);
 
   const canSubmit = subject.trim().length >= 3
     && body.trim().length >= 10
@@ -275,6 +278,8 @@ function SupportInbox() {
         <div className="flex items-center justify-center p-8 text-[0.8125rem] text-[var(--color-brand-muted)]">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading your messages…
         </div>
+      ) : threadsUnreadable ? (
+        <LoadFailed error={threads.error} what="your messages" onRetry={() => void threads.refetch()} />
       ) : rows.length === 0 ? (
         <div className="p-8 text-center">
           <p className="text-[0.8125rem] text-[var(--color-brand-fg-soft)]">

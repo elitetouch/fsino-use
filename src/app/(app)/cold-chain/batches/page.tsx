@@ -14,6 +14,8 @@ import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
 import { money } from '@/lib/cold-chain-format';
 import { CURRENCIES, DEFAULT_CURRENCY } from '@/lib/currencies';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 type KnownValues = { suppliers: string[]; customers: string[]; units: string[] };
 
@@ -65,6 +67,7 @@ export default function BatchesPage() {
     queryFn: () => endpoints.listColdChainBatches(),
     enabled: !!farmId,
   });
+  const batchesUnreadable = failedWithNothingToShow(batches);
 
   const rooms = useQuery({
     queryKey: ['cold-rooms', farmId],
@@ -157,6 +160,8 @@ export default function BatchesPage() {
 
       {batches.isLoading ? (
         <div className="h-40 animate-pulse rounded-2xl bg-[var(--color-brand-surface-soft)]" />
+      ) : batchesUnreadable ? (
+        <LoadFailed error={batches.error} what="what is in store" onRetry={() => void batches.refetch()} />
       ) : list.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-10 text-center">
           <Package className="mx-auto h-8 w-8 text-[var(--color-brand-muted)]" />

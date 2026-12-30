@@ -20,6 +20,8 @@ import { cn } from '@/lib/utils';
 import { useVertical } from '@/lib/vertical';
 import { useOnline } from '@/lib/offline';
 import { NeedsConnection } from '@/components/offline/needs-connection';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * Subscription page — the "what am I paying for" view.
@@ -174,6 +176,8 @@ export default function SubscriptionPage() {
           summary="Everything a farmer needs to run a cycle without paper: daily logging, breed-standard benchmarks, and a bank-ready PDF at harvest."
           features={BASIC_FEATURES}
           notIncluded={PREMIUM_ONLY_FEATURES}
+          loadError={prices.isError && prices.data === undefined ? prices.error : undefined}
+          onRetryPrices={() => void prices.refetch()}
           prices={pricesByTier.basic}
           loading={prices.isLoading}
           onBuy={() => openBuyFor('basic')}
@@ -185,6 +189,8 @@ export default function SubscriptionPage() {
           eyebrow="Full pen intelligence"
           summary="Everything Basic includes, plus the PENKEEP device streaming pen climate 24/7 into breed-standard verdicts, alerts, and cost / harvest projections."
           features={PREMIUM_FEATURES}
+          loadError={prices.isError && prices.data === undefined ? prices.error : undefined}
+          onRetryPrices={() => void prices.refetch()}
           prices={pricesByTier.premium}
           loading={prices.isLoading}
           onBuy={() => openBuyFor('premium')}
@@ -257,6 +263,8 @@ function PlanCard({
   notIncluded,
   prices,
   loading,
+  loadError,
+  onRetryPrices,
   onBuy,
   accent,
   highlighted,
@@ -272,6 +280,8 @@ function PlanCard({
   onBuy: () => void;
   accent: 'mint' | 'brand';
   highlighted?: boolean;
+  loadError?: unknown;
+  onRetryPrices?: () => void;
 }) {
   return (
     <div className={cn(
@@ -317,6 +327,11 @@ function PlanCard({
             <div className="flex items-center gap-2 rounded-lg border border-dashed border-[var(--color-brand-border)] p-3 text-[0.78125rem] text-[var(--color-brand-muted)]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading prices…
             </div>
+          ) : loadError !== undefined ? (
+            /* "Pricing isn't configured for your market yet. Contact
+               support." was shown for a failed request, sending the
+               farmer to support over a blip. */
+            <LoadFailed error={loadError} what="the prices" onRetry={onRetryPrices} />
           ) : prices.length === 0 ? (
             <div className="rounded-lg border border-dashed border-[var(--color-brand-border)] p-3 text-[0.78125rem] text-[var(--color-brand-muted)]">
               Pricing for this plan isn&apos;t configured for your market yet. Contact support.
