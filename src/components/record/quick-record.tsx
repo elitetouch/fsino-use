@@ -211,8 +211,30 @@ export function QuickRecord({
   onSaved,
   onUseWizard,
 }: QuickRecordProps) {
-  const { stock, stockDrinksWater, vertical, recordPlaceholder, isLoading: verticalLoading } =
-    useVertical();
+  const {
+    stock,
+    stockPlural,
+    unit,
+    stockDrinksWater,
+    vertical,
+    recordPlaceholder,
+    isLoading: verticalLoading,
+  } = useVertical();
+
+  /*
+   * The farm's own nouns, handed to the parser and to the
+   * "not tracked" message.
+   *
+   * record-core defaults these to poultry, which is how a fish farm
+   * came to be told "This farm isn't recording bird weight" and
+   * "More than the 480 birds currently in this pen". The vertical
+   * config has carried the right words all along; nothing passed
+   * them in.
+   */
+  const farmNouns = useMemo(
+    () => ({ stock: stock.toLowerCase(), stockPlural: stockPlural.toLowerCase(), unit: unit.toLowerCase() }),
+    [stock, stockPlural, unit],
+  );
   const inputId = useId();
   const [text, setText] = useState('');
   const [removed, setRemoved] = useState<ReadonlySet<number>>(new Set());
@@ -315,7 +337,7 @@ export function QuickRecord({
       // the actual parse, so the reading that mentioned eggs could
       // beat the one that mentioned the vaccine, and the vaccine was
       // lost.
-      const ctx = { currentBirds, aliases, productionType, schedule: protocol, today: recordDate, extraTerms };
+      const ctx = { currentBirds, aliases, productionType, schedule: protocol, today: recordDate, extraTerms, vocabulary: farmNouns };
 
       // ONLY high-confidence fields count, and alternative 0 has to be
       // beaten outright to be displaced.
@@ -347,7 +369,7 @@ export function QuickRecord({
     setEdited(new Map());
     setPicked(new Map());
     },
-    [currentBirds, aliases, productionType, protocol, recordDate, extraTerms],
+    [currentBirds, aliases, productionType, protocol, recordDate, extraTerms, farmNouns],
   );
 
   const dictation = useDictation(appendDictated);
@@ -480,7 +502,7 @@ export function QuickRecord({
   const notTracked = offFields.map((f) => ({
     kind: f.kind,
     sourceText: f.sourceText,
-    reason: notTrackedReason(f.kind),
+    reason: notTrackedReason(f.kind, farmNouns),
   }));
 
   const kept = onFields.filter((_, i) => !removed.has(i));

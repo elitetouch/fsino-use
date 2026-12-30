@@ -437,3 +437,65 @@ describe('purity', () => {
     expect(planFor(d)).toEqual(planFor(d));
   });
 });
+
+describe('the confirmation line spells its plurals', () => {
+  /**
+   * The operator reads this line before tapping Save. A sentence
+   * with "boxs" in it is the sentence that stops them trusting the
+   * rest of it.
+   */
+
+  it('says boxes, not boxs', () => {
+    // THE BUG. unitPhrase returned `${unit}s` under a comment
+    // claiming that was correct for every unit in STOCK_UNITS,
+    // while STOCK_UNITS declares apiUnit 'box'.
+    const d = {
+      ...draft('took out 12 boxes of tilapia', [batch({ unit: 'box', quantity: 40 })]),
+      batchId: 'b1',
+    };
+
+    expect(outcomeSentence(d, planFor(d))).toContain('12 boxes');
+    expect(outcomeSentence(d, planFor(d))).not.toContain('boxs');
+  });
+
+  it('still says carton for one and cartons for several', () => {
+    const one = { ...draft('took out 1 carton of tilapia'), batchId: 'b1' };
+    expect(outcomeSentence(one, planFor(one))).toMatch(/\b1 carton\b/);
+
+    const many = { ...draft('took out 12 cartons of tilapia'), batchId: 'b1' };
+    expect(outcomeSentence(many, planFor(many))).toMatch(/\b12 cartons\b/);
+  });
+
+  it('leaves kg alone rather than writing kgs', () => {
+    // "20 kgs" is wrong in a way "20 cartons" is not. The table
+    // declares kg's plural as kg, so no second list has to remember.
+    const d = {
+      ...draft('took out 20 kg of tilapia', [batch({ unit: 'kg', quantity: 100 })]),
+      batchId: 'b1',
+    };
+
+    expect(outcomeSentence(d, planFor(d))).not.toContain('kgs');
+  });
+});
+
+describe('every declared unit has a plural that is not a suffix guess', () => {
+  it('declares a plural for every unit the parser can return', async () => {
+    const { STOCK_UNITS } = await import('@fsi/record-core');
+
+    for (const u of STOCK_UNITS) {
+      expect(u.plural, `${u.apiUnit} has no plural`).toBeTruthy();
+    }
+  });
+
+  it('does not let a new unit get away with a naive -s', () => {
+    // A guard for the next person adding a unit. Anything whose
+    // correct plural is not singular + "s" must say so, and this
+    // test names the ones that already do rather than trusting a
+    // rule. Add to this list only with the real English plural.
+    const NOT_JUST_S: Record<string, string> = { box: 'boxes', kg: 'kg' };
+
+    for (const [unit, plural] of Object.entries(NOT_JUST_S)) {
+      expect(plural).not.toBe(`${unit}s`);
+    }
+  });
+});

@@ -516,14 +516,14 @@ function FcrLearnMoreBody({ fcr, ratingWord }: { fcr: number | null; ratingWord:
         <p>
           FCR is the <strong>feed-to-output ratio</strong>: how many kilograms
           of feed your birds eat for every kilogram of meat (broilers) or eggs
-          (layers) they produce. Lower is better &mdash; less feed for the same
+          (layers) they produce. Lower is better, less feed for the same
           output.
         </p>
       ) : (
         <p>
           FCR is the <strong>feed-to-output ratio</strong>: how many kilograms
           of feed your {stockPlural} eat for every kilogram they put on. Lower
-          is better &mdash; less feed for the same output.
+          is better, less feed for the same output.
         </p>
       )}
 
@@ -533,7 +533,7 @@ function FcrLearnMoreBody({ fcr, ratingWord }: { fcr: number | null; ratingWord:
           <strong className="text-[var(--color-brand-primary-deep)]">
             {fcr.toFixed(2)}
           </strong>
-          {ratingWord ? <> &mdash; rated <strong>{ratingWord}</strong>.</> : '.'}
+          {ratingWord ? <>, rated <strong>{ratingWord}</strong>.</> : '.'}
         </p>
       )}
 
@@ -541,19 +541,19 @@ function FcrLearnMoreBody({ fcr, ratingWord }: { fcr: number | null; ratingWord:
       <ul className="space-y-1.5">
         <li className="flex items-center gap-2">
           <span className="inline-block h-3 w-3 shrink-0 rounded-full bg-rose-600" />
-          <span><strong>Red (suspiciously low)</strong> &mdash; usually a logging error. Double-check your feed-amount entries are in the right unit.</span>
+          <span><strong>Red (suspiciously low)</strong>: usually a logging error. Double-check your feed-amount entries are in the right unit.</span>
         </li>
         <li className="flex items-center gap-2">
           <span className="inline-block h-3 w-3 shrink-0 rounded-full bg-orange-500" />
-          <span><strong>Orange (below target)</strong> &mdash; your {stockPlural} are growing slower than the benchmark suggests for the feed they&rsquo;re eating.</span>
+          <span><strong>Orange (below target)</strong>: your {stockPlural} are growing slower than the benchmark suggests for the feed they&rsquo;re eating.</span>
         </li>
         <li className="flex items-center gap-2">
           <span className="inline-block h-3 w-3 shrink-0 rounded-full bg-[var(--color-brand-primary)]" />
-          <span><strong>Green (on target)</strong> &mdash; you&rsquo;re in the expected efficiency window. Keep doing what you&rsquo;re doing.</span>
+          <span><strong>Green (on target)</strong>: you&rsquo;re in the expected efficiency window. Keep doing what you&rsquo;re doing.</span>
         </li>
         <li className="flex items-center gap-2">
           <span className="inline-block h-3 w-3 shrink-0 rounded-full bg-sky-600" />
-          <span><strong>Blue (above target)</strong> &mdash; more feed per kg of output than the benchmark. Common causes: feed waste, low-quality feed, illness, or wrong stocking density.</span>
+          <span><strong>Blue (above target)</strong>: more feed per kg of output than the benchmark. Common causes: feed waste, low-quality feed, illness, or wrong stocking density.</span>
         </li>
       </ul>
 
@@ -789,7 +789,7 @@ function WaterLearnMoreBody({ avg }: { avg: number | null }) {
         <p>
           Birds drink roughly 1.8&times; what they eat by weight. A sudden drop in
           water intake is often the <strong>first warning sign</strong> of illness
-          or heat stress &mdash; usually a day or two before mortality climbs.
+          or heat stress, usually a day or two before mortality climbs.
         </p>
       ) : (
         <p>
@@ -820,7 +820,7 @@ function WaterLearnMoreBody({ avg }: { avg: number | null }) {
       )}
       <DrawerSectionHeading>What to do</DrawerSectionHeading>
       <p>
-        Log water daily &mdash; even an estimate. A 20% week-on-week drop is
+        Log water daily, even an estimate. A 20% week-on-week drop is
         worth investigating: check your lines, your outlets, and how the{' '}
         {stockPlural} are behaving before it becomes a mortality spike.
       </p>
@@ -1003,7 +1003,7 @@ function MortalityLearnMoreBody({ rate, rateLabel }: { rate: number | null; rate
       <DrawerSectionHeading>What this number means</DrawerSectionHeading>
       <p>
         Mortality rate is the percentage of {stockPlural} you&rsquo;ve lost
-        since the cycle started &mdash; both natural deaths and culls. Tracking
+        since the cycle started, both natural deaths and culls. Tracking
         it day-by-day catches problems early.
       </p>
       {rate != null && (
@@ -1012,7 +1012,7 @@ function MortalityLearnMoreBody({ rate, rateLabel }: { rate: number | null; rate
           <strong className="text-[var(--color-brand-primary-deep)]">
             {rate.toFixed(2)}%
           </strong>
-          {rateLabel ? <> &mdash; rated <strong>{rateLabel.toLowerCase()}</strong>.</> : '.'}
+          {rateLabel ? <>, rated <strong>{rateLabel.toLowerCase()}</strong>.</> : '.'}
         </p>
       )}
       {poultry && (
@@ -1029,7 +1029,7 @@ function MortalityLearnMoreBody({ rate, rateLabel }: { rate: number | null; rate
       )}
       <DrawerSectionHeading>Logging tip</DrawerSectionHeading>
       <p>
-        Always record a <strong>cause</strong> alongside the count &mdash; over
+        Always record a <strong>cause</strong> alongside the count, over
         time, the primary-cause breakdown tells you whether to invest in
         biosecurity, climate, or feed quality.
       </p>
@@ -1140,7 +1140,7 @@ function BirdsSoldLearnMoreBody({ totalSold, percent }: { totalSold: number; per
       <DrawerSectionHeading>What this tracks</DrawerSectionHeading>
       <p>
         This counts every {stock} that has left this {unitWord} as a sale
-        &mdash; useful for tracking cash flow and seeing how the cycle is
+        This is useful for tracking cash flow and seeing how the cycle is
         winding down. Combined with the mortality card, you get a complete
         picture of where every placed {stock} went.
       </p>
@@ -1150,12 +1150,12 @@ function BirdsSoldLearnMoreBody({ totalSold, percent }: { totalSold: number; per
           <strong className="text-[var(--color-brand-primary-deep)]">
             {percent.toFixed(1)}%
           </strong>{' '}
-          of the placed {stockPlural.toLowerCase()} &mdash; {totalSold.toLocaleString()} {stockPlural.toLowerCase()} in total.
+          of the placed {stockPlural.toLowerCase()}, {totalSold.toLocaleString()} {stockPlural.toLowerCase()} in total.
         </p>
       )}
       <DrawerSectionHeading>Logging tip</DrawerSectionHeading>
       <p>
-        Record the <strong>sale amount</strong> with each entry &mdash; the
+        Record the <strong>sale amount</strong> with each entry. The
         finance section uses these numbers to compute revenue and margin
         per cycle.
       </p>
@@ -1321,14 +1321,14 @@ function BirdWeightLearnMoreBody({ latest, ratingWord }: { latest: number | null
           <strong className="text-[var(--color-brand-primary-deep)]">
             {formatKg(latest)} kg
           </strong>
-          {ratingWord ? <> &mdash; rated <strong>{ratingWord}</strong>.</> : '.'}
+          {ratingWord ? <>, rated <strong>{ratingWord}</strong>.</> : '.'}
         </p>
       )}
       <DrawerSectionHeading>How we rate gain</DrawerSectionHeading>
       <ul className="space-y-1.5">
-        <li><strong>Good</strong> &mdash; latest reading is at least 2% above the first in the window.</li>
-        <li><strong>Flat</strong> &mdash; within ±2%; usually means investigate.</li>
-        <li><strong>Poor</strong> &mdash; latest reading is at least 2% lower; rare and serious.</li>
+        <li><strong>Good</strong>: latest reading is at least 2% above the first in the window.</li>
+        <li><strong>Flat</strong>: within ±2%; usually means investigate.</li>
+        <li><strong>Poor</strong>: latest reading is at least 2% lower; rare and serious.</li>
       </ul>
       <DrawerSectionHeading>Logging tip</DrawerSectionHeading>
       <p>
@@ -1675,7 +1675,7 @@ function EggLearnMoreBody({ layRate, avgPerDay }: { layRate: number | null; avgP
       </ul>
       <DrawerSectionHeading>Damaged eggs</DrawerSectionHeading>
       <p>
-        Track damaged separately &mdash; a damaged-egg rate above 2&ndash;3%
+        Track damaged separately. A damaged-egg rate above 2&ndash;3%
         usually points at <strong>nest design, collection timing, or calcium
         deficiency</strong>, all of which are fixable.
       </p>
@@ -1785,7 +1785,7 @@ function EggSizeLearnMoreBody({ dominant }: { dominant: string | null }) {
         Grading by size tells you whether your flock has matured into its
         target egg-size band. Young layers start at <strong>Peewee</strong>
         / <strong>Small</strong> and trend up to <strong>Medium</strong> and
-        <strong> Large</strong> as they age &mdash; an early plateau is a
+        <strong> Large</strong> as they age. An early plateau is a
         nutrition or lighting signal.
       </p>
       {dominant && (
@@ -1975,8 +1975,8 @@ function EggWeightLearnMoreBody({ avgG, unit }: { avgG: number | null; unit: str
       <DrawerSectionHeading>Why egg weight matters</DrawerSectionHeading>
       <p>
         {/* poultry-copy: egg cards gated on hasEggs in cycle-cards-grid */}
-        Egg weight tracks <strong>shell quality and bird nutrition</strong> &mdash;
-        a sudden drop usually means the flock is short on protein, calcium,
+        Egg weight tracks <strong>shell quality and bird nutrition</strong>.
+        A sudden drop usually means the flock is short on protein, calcium,
         or both. Sample 10&ndash;20 eggs and weigh them every week so the
         trend stays honest.
       </p>
@@ -2367,21 +2367,21 @@ function VaccinationLearnMoreBody({
       <ul className="space-y-1.5">
         <li className="flex items-start gap-2">
           <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-brand-primary)]" strokeWidth={3} />
-          <span><strong>Green check</strong> &mdash; dose was given. We matched it from your daily records.</span>
+          <span><strong>Green check</strong>: dose was given. We matched it from your daily records.</span>
         </li>
         <li className="flex items-start gap-2">
           <XIcon className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" strokeWidth={3} />
-          <span><strong>Red X</strong> &mdash; dose was missed. Critical vaccines (Newcastle, Gumboro, Marek&rsquo;s) shown in deeper red.</span>
+          <span><strong>Red X</strong>: dose was missed. Critical vaccines (Newcastle, Gumboro, Marek&rsquo;s) shown in deeper red.</span>
         </li>
         <li className="flex items-start gap-2">
           <span className="mt-1.5 inline-block h-[3px] w-4 shrink-0 rounded-full bg-[var(--color-brand-border)]" />
-          <span><strong>Grey dash</strong> &mdash; upcoming, no action needed yet.</span>
+          <span><strong>Grey dash</strong>: upcoming, no action needed yet.</span>
         </li>
       </ul>
       <DrawerSectionHeading>Why this matters</DrawerSectionHeading>
       <p>
         Missing a critical vaccine at the wrong age can wipe out a {unitWord}.
-        Log vaccinations <strong>the day you give them</strong> &mdash; we&rsquo;ll
+        Log vaccinations <strong>the day you give them</strong>, and we&rsquo;ll
         auto-match them against the schedule so a green check appears here.
       </p>
     </>

@@ -78,7 +78,12 @@ export {
 export { moneyImpact } from './money-impact';
 
 // Dropping record types this farm has switched off.
-export { enabledKinds, notTrackedReason } from './enabled-kinds';
+export {
+  enabledKinds,
+  notTrackedReason,
+  POULTRY_VOCABULARY,
+  type RecordVocabulary,
+} from './enabled-kinds';
 
 // The option lists a picker shows. Both apps must use these.
 export {

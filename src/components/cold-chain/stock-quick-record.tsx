@@ -346,7 +346,7 @@ function DraftCard({
             onChange={(e) => onChange({ unit: e.target.value })}
             className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
-            <option value="">&mdash;</option>
+            <option value="">Not set</option>
             {UNIT_VALUES.map((u) => (
               <option key={u} value={u}>
                 {u}

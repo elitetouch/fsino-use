@@ -57,6 +57,7 @@ import {
   type FieldKind,
   type UnitSpec,
 } from './vocabulary';
+import { POULTRY_VOCABULARY, type RecordVocabulary } from './enabled-kinds';
 import { matchProtocol, reasonForTarget, type ProtocolMatch } from './protocol';
 import { matchOverlay, overlayName, type VocabTerm } from './overlay';
 import type { FlockScheduleItemDto } from './types';
@@ -255,6 +256,14 @@ export interface ParseContext {
    * it deliberately cannot do.
    */
   readonly extraTerms?: readonly VocabTerm[];
+  /**
+   * The nouns this farm uses, for any message the parser writes.
+   *
+   * Defaults to poultry, which is what every caller got before this
+   * existed. Without it the over-count caution read "More than the
+   * 480 birds currently in this pen" to a fish farm with ponds.
+   */
+  readonly vocabulary?: RecordVocabulary;
 }
 
 /**
@@ -1181,7 +1190,8 @@ function buildField(
     const converted = raw * unitSpec.perUnit;
     if (!isUsable(converted)) return null;
     value = converted;
-    conversionNote = `${raw} ${unitSpec.label}${raw === 1 ? '' : 's'} = ${converted}`;
+    const unitWord = raw === 1 ? unitSpec.label : unitSpec.plural;
+    conversionNote = `${raw} ${unitWord} = ${converted}`;
   }
 
   // Head counts are whole birds. A fractional bird is a mis-parse, not a
@@ -1204,7 +1214,8 @@ function buildField(
   if (isHeadCount && typeof ctx.currentBirds === 'number' && ctx.currentBirds >= 0) {
     if (value > ctx.currentBirds) {
       confidence = 'low';
-      caution = `More than the ${ctx.currentBirds} birds currently in this pen`;
+      const v = ctx.vocabulary ?? POULTRY_VOCABULARY;
+      caution = `More than the ${ctx.currentBirds} ${v.stockPlural} currently in this ${v.unit}`;
     } else if (ctx.currentBirds > 0 && value / ctx.currentBirds > 0.1) {
       confidence = 'low';
       caution = 'Unusually high for one day. Check before saving';

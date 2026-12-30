@@ -109,6 +109,7 @@ function VaccinationPickerView({
     >
       <EntryPicker
         eventLabel="vaccination"
+        eventLabelPlural="vaccinations"
         entries={existingList}
         summary={(r) => {
           const p = (r.payload ?? {}) as Record<string, unknown>;

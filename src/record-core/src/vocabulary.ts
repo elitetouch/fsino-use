@@ -384,11 +384,19 @@ export const EGG_SIZES: ReadonlyArray<{ re: RegExp; value: string }> = [
  *
  * `perUnit` converts a count of containers into the base unit the API
  * stores. Where it is null the container IS the stored unit.
+ *
+ * `plural` is declared rather than built. The conversion note read
+ * `${unitSpec.label}${raw === 1 ? '' : 's'}`, which happens to be
+ * right for the one convertible unit there is today, and would have
+ * printed "boxs" for the next one. STOCK_UNITS learned this the hard
+ * way; see the plural note there.
  */
 export interface UnitSpec {
   readonly apiUnit: string;
   readonly perUnit: number | null;
   readonly label: string;
+  /** What several are called. Never label + "s". */
+  readonly plural: string;
 }
 
 /** A crate of eggs is thirty, everywhere in Nigeria. */
@@ -398,11 +406,11 @@ export const UNITS: ReadonlyArray<{ re: RegExp; spec: UnitSpec }> = [
   {
     // MISHEARD forms included, same as the eggs keyword.
     re: /\b(crates?|trays?|grit|grits|greats?|grades?|kreyts?)\b/,
-    spec: { apiUnit: 'eggs', perUnit: EGGS_PER_CRATE, label: 'crate' },
+    spec: { apiUnit: 'eggs', perUnit: EGGS_PER_CRATE, label: 'crate', plural: 'crates' },
   },
   {
     re: /\b(eggs?|pieces?|pcs?)\b/,
-    spec: { apiUnit: 'eggs', perUnit: 1, label: 'egg' },
+    spec: { apiUnit: 'eggs', perUnit: 1, label: 'egg', plural: 'eggs' },
   },
   {
     // Feed bags are NOT converted to kilograms — see BAG_WEIGHT_NOTE.
@@ -412,21 +420,21 @@ export const UNITS: ReadonlyArray<{ re: RegExp; spec: UnitSpec }> = [
     // Nigeria is sold by the kilogram and the bag; nobody buying
     // poultry feed in Lagos is talking in pounds.
     re: /\b(bags?|sacks?|packs?|pounds?|lbs?)\b/,
-    spec: { apiUnit: 'bags', perUnit: null, label: 'bag' },
+    spec: { apiUnit: 'bags', perUnit: null, label: 'bag', plural: 'bags' },
   },
   {
     re: /\b(kgs?|kilos?|kilogram(?:me)?s?)\b/,
-    spec: { apiUnit: 'kg', perUnit: null, label: 'kg' },
+    spec: { apiUnit: 'kg', perUnit: null, label: 'kg', plural: 'kg' },
   },
   {
     re: /\b(g|grams?|grammes?)\b/,
-    spec: { apiUnit: 'g', perUnit: null, label: 'g' },
+    spec: { apiUnit: 'g', perUnit: null, label: 'g', plural: 'g' },
   },
   {
     re: /\b(litres?|liters?|leaders?|l)\b/,
-    spec: { apiUnit: 'liters', perUnit: null, label: 'litre' },
+    spec: { apiUnit: 'liters', perUnit: null, label: 'litre', plural: 'litres' },
   },
-  { re: /\b(ml|millilitres?|milliliters?)\b/, spec: { apiUnit: 'ml', perUnit: null, label: 'ml' } },
+  { re: /\b(ml|millilitres?|milliliters?)\b/, spec: { apiUnit: 'ml', perUnit: null, label: 'ml', plural: 'ml' } },
 ];
 
 /**

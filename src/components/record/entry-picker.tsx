@@ -121,6 +121,7 @@ export function useEntryChoice(
  */
 export function EntryPicker({
   eventLabel,
+  eventLabelPlural,
   entries,
   onSelect,
   onAddAnother,
@@ -128,7 +129,24 @@ export function EntryPicker({
   totalLine,
 }: {
   /** "feed entry" / "water entry" / "vaccination" — pluralised on the heading. */
+  /**
+   * What one of these is called: "feed entry", "weighing".
+   */
   eventLabel: string;
+  /**
+   * What several are called.
+   *
+   * REQUIRED, AND NOT DERIVED. This line used to read
+   *
+   *     {eventLabel}{entries.length === 1 ? '' : 's'}
+   *
+   * and the callers pass "feed entry", "water entry" and
+   * `${stock}-count entry`, so three of the six screens printed
+   * "entrys" to the farmer. English plurals are not a suffix, and
+   * this codebase has shipped "fishs" once already for the same
+   * reason. Declare both forms; never build one.
+   */
+  eventLabelPlural: string;
   entries: DailyRecordDto[];
   onSelect: (record: DailyRecordDto) => void;
   onAddAnother: () => void;
@@ -155,11 +173,11 @@ export function EntryPicker({
             Multiple entries today
           </p>
           <p className="mt-0.5 text-[0.8125rem] font-bold tracking-tight text-[var(--color-brand-fg)]">
-            Today already has {entries.length} {eventLabel}{entries.length === 1 ? '' : 's'}
+            Today already has {entries.length} {entries.length === 1 ? eventLabel : eventLabelPlural}
           </p>
           <p className="mt-0.5 text-[0.71875rem] leading-snug text-[var(--color-brand-muted)]">
             Tap an entry to edit it, or add a new one. Picking an entry only
-            changes that one row &mdash; the others stay untouched.
+            changes that one row. The others stay untouched.
           </p>
         </header>
 
