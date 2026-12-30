@@ -47,8 +47,27 @@ export interface OutboxEntry {
   /** Optional grouping tag — e.g. "flock:abc-123" so the UI can show
    *  per-resource sync status. */
   scope?: string;
-  /** Fingerprint of (method, url, body) — used to dedupe rapid duplicates. */
+  /** Fingerprint of (method, url, farm, body) — dedupes rapid duplicates. */
   fingerprint: string;
+  /**
+   * Who queued this, as the local user id.
+   *
+   * A phone here is shared between an owner and a hired hand, and the
+   * outbox survives sign-out on purpose, because the entries in it
+   * exist nowhere else. This is what keeps the two facts compatible:
+   * the drain skips entries belonging to anyone but the person signed
+   * in now, and the sync screen lists only your own.
+   *
+   * Without it, the first user's queued record drained under the
+   * second user's bearer and was created as them. Where both share a
+   * farm, which is the ordinary case, the server accepted it, stamped
+   * the wrong author, and then refused to let the real author edit it.
+   *
+   * Optional because entries queued before this shipped have no owner.
+   * Those are adopted by the departing user at sign-out, which is the
+   * last moment their owner is known for certain.
+   */
+  owner?: string;
 }
 
 export interface CacheEntry {
@@ -229,6 +248,41 @@ function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promi
 }
 
 // ─────────────── Meta helpers ───────────────
+
+/**
+ * Clear the cached reads, and SPARE THE OUTBOX.
+ *
+ * Used on sign-out, and when the boot-time ownership check finds the
+ * store belongs to somebody else.
+ *
+ * WHY NOT DELETE THE DATABASE. Deleting it is one line and covers
+ * every store, including ones added later. It also destroys the
+ * outbox, and the outbox is the one thing on this device that exists
+ * nowhere else: records a farmer spoke into the app with no signal,
+ * standing in a pen, which have not reached the server. Throwing
+ * those away to close a privacy hole would be trading a leak for
+ * silent data loss, and the farmer would never learn which day's
+ * records went missing.
+ *
+ * So the outbox stays and is protected a different way: every entry
+ * carries the id of the person who queued it, the drain skips
+ * entries belonging to anyone else, and the sync screen lists only
+ * your own. See queue.ts.
+ *
+ * A new object store added later is NOT covered here, deliberately.
+ * Whoever adds one has to decide which side of this line it falls
+ * on, and there is a test that fails until they do.
+ */
+export async function clearCachedResponses(): Promise<void> {
+  if (typeof window === 'undefined' || !('indexedDB' in window)) return;
+  const db = await getDB();
+  const tx = db.transaction(['cache', 'meta'], 'readwrite');
+  await Promise.all([
+    tx.objectStore('cache').clear(),
+    tx.objectStore('meta').clear(),
+    tx.done,
+  ]);
+}
 
 export async function setMeta(key: string, value: unknown): Promise<void> {
   const db = await getDB();

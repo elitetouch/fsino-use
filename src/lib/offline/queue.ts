@@ -1,6 +1,9 @@
 'use client';
 
+import { readUser } from '../auth';
+import { readCurrentFarmId } from '../farm-context';
 import { getDB, type OutboxEntry, type OutboxStatus } from './db';
+import { ownerIdOf } from './ownership';
 import { fingerprintMutation, newIdempotencyKey } from './idempotency';
 
 /**
@@ -56,7 +59,16 @@ export interface EnqueueResult {
  */
 export async function enqueue(input: EnqueueInput): Promise<EnqueueResult> {
   const db = await getDB();
-  const fingerprint = fingerprintMutation(input.method, input.url, input.body);
+  // The farm the interceptor will stamp on this request. Part of the
+  // fingerprint because for a farm-scoped endpoint with no farm in its
+  // path it is the only thing distinguishing two otherwise identical
+  // costs recorded on two different farms.
+  const fingerprint = fingerprintMutation(
+    input.method,
+    input.url,
+    input.body,
+    input.headers?.['X-Farm-ID'] ?? readCurrentFarmId(),
+  );
 
   return db.transaction('outbox', 'readwrite').store
     .index('by-fingerprint')
@@ -87,6 +99,7 @@ export async function enqueue(input: EnqueueInput): Promise<EnqueueResult> {
         enqueuedAt: now,
         scope: input.scope,
         fingerprint,
+        owner: currentOwnerId() ?? undefined,
       };
 
       // Re-open in writeable transaction since the cursor was readonly-ish
@@ -109,13 +122,71 @@ export async function getDrainable(now = Date.now()): Promise<OutboxEntry[]> {
   const entries = await tx.store.index('by-status').getAll('pending');
   return entries
     .filter((e) => e.nextAttemptAt <= now)
+    .filter((e) => isOwnedByCurrentUser(e))
     .sort((a, b) => a.enqueuedAt - b.enqueuedAt);
 }
 
-/** All outbox entries (for the sync-status panel). */
+/**
+ * The current user's outbox entries (for the sync screen).
+ *
+ * Filtered by owner for the same reason the drain is: the outbox
+ * survives sign-out so no unsent record is ever destroyed, which
+ * means the next person to use this phone must not be shown the
+ * previous person's pending records. Each row carries a readable
+ * label like "3 birds died", so an unfiltered list is a plain
+ * disclosure of another farm's day.
+ */
 export async function getAllEntries(): Promise<OutboxEntry[]> {
   const db = await getDB();
-  return db.getAll('outbox');
+  const all = await db.getAll('outbox');
+  return all.filter((e) => isOwnedByCurrentUser(e));
+}
+
+/**
+ * Stamp every unowned entry with the departing user.
+ *
+ * Called at sign-out, which is the last moment an unstamped entry's
+ * owner is known for certain. Entries queued before owners existed
+ * would otherwise be adopted by whoever signs in next, which is the
+ * exact swap this is all here to prevent.
+ */
+export async function claimUnownedEntries(owner: string): Promise<number> {
+  if (owner === '') return 0;
+  const db = await getDB();
+  const tx = db.transaction('outbox', 'readwrite');
+  const all = await tx.store.getAll();
+  let claimed = 0;
+  for (const e of all) {
+    if (e.owner === undefined || e.owner === '') {
+      await tx.store.put({ ...e, owner });
+      claimed += 1;
+    }
+  }
+  await tx.done;
+  return claimed;
+}
+
+/**
+ * Is this entry the current user's to send or to see?
+ *
+ * An entry with NO owner is treated as the current user's. Those
+ * predate owner stamping, and refusing to drain them would strand
+ * records a farmer is waiting on, with no way for them to tell why.
+ * Sign-out claims them for the departing user, so the unstamped
+ * population only shrinks.
+ */
+export function isOwnedByCurrentUser(
+  entry: Pick<OutboxEntry, 'owner'>,
+  current = currentOwnerId(),
+): boolean {
+  if (entry.owner === undefined || entry.owner === '') return true;
+  if (current === null) return false;
+  return entry.owner === current;
+}
+
+/** The signed-in user's id, as the outbox stamps it. */
+function currentOwnerId(): string | null {
+  return ownerIdOf(readUser());
 }
 
 export async function countByStatus(): Promise<Record<OutboxStatus, number>> {

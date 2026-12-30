@@ -2,7 +2,7 @@
 
 import type { QueryClient } from '@tanstack/react-query';
 import { endpoints } from '@/lib/api';
-import { flocksKey } from '@/lib/query-keys';
+import { farmScopedKey, flocksKey } from '@/lib/query-keys';
 import { readCurrentFarmId } from '@/lib/farm-context';
 import { readToken } from '@/lib/auth';
 import { isOnline } from './network';
@@ -71,10 +71,15 @@ export async function warmOfflineData(client: QueryClient): Promise<void> {
       client.prefetchQuery({ queryKey: ['pens', readCurrentFarmId()], queryFn: () => endpoints.listPens() }),
     ]).catch(() => undefined);
 
-    // Preferences — the record screen renders nothing without
-    // them, and one request covers every cycle.
+    // Preferences: the record screen renders nothing without them,
+    // and one request covers every cycle.
+    //
+    // Keyed by farm, like the reader. These are the current user's
+    // preferences FOR THE ACTIVE FARM, so a farm-free key here would
+    // prewarm an entry nobody reads while leaving the previous
+    // farm's step set in place for the record wizard to pick up.
     await client.prefetchQuery({
-      queryKey: ['my-preferences'],
+      queryKey: farmScopedKey('my-preferences', farmId),
       queryFn: () => endpoints.getMyPreferences(),
       staleTime: 30_000,
     });

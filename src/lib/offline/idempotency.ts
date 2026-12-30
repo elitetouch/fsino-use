@@ -47,13 +47,35 @@ export function newIdempotencyKey(): string {
 }
 
 /**
- * Build a stable cache key for a (method, url, body) tuple. Used to
- * dedupe outbox entries when the same mutation is fired twice in quick
- * succession (e.g. user double-taps the submit button).
+ * Build a stable cache key for a (method, url, farm, body) tuple.
+ * Used to dedupe outbox entries when the same mutation is fired twice
+ * in quick succession (e.g. user double-taps the submit button).
+ *
+ * THE FARM IS PART OF THE REQUEST, EVEN THOUGH IT IS NOT IN THE URL.
+ *
+ * Most write endpoints here carry no farm in their path: useCreateExpense
+ * posts to a bare /expenses, and an interceptor attaches X-Farm-ID from
+ * whichever farm is current. So for those, the farm is the ONLY thing
+ * telling two requests apart.
+ *
+ * Without it, a farmer who keeps two farms and works offline recorded
+ * the same real cost on each, "spent 15k on diesel", same date, same
+ * category, and the second was deduped into the first. One farm's
+ * ledger got it and the other never did. The caller is handed
+ * `deduped: true`, which it renders as saved, so both screens said the
+ * cost was recorded and only one of them was telling the truth.
+ *
+ * This is the same rule query-keys.ts states for the read cache,
+ * applied to the write queue: a header is still part of the request.
  */
-export function fingerprintMutation(method: string, url: string, body: unknown): string {
+export function fingerprintMutation(
+  method: string,
+  url: string,
+  body: unknown,
+  farmId?: string | null,
+): string {
   const json = body === undefined ? '' : safeStableStringify(body);
-  return `${method.toUpperCase()}|${url}|${json}`;
+  return `${method.toUpperCase()}|${url}|${farmId ?? ''}|${json}`;
 }
 
 function safeStableStringify(value: unknown): string {

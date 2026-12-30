@@ -44,6 +44,47 @@ export function flocksKey(farmId: string | null | undefined, opts: FlocksQueryOp
   ] as const;
 }
 
+/**
+ * Key for any farm-scoped list that carries no id of its own.
+ *
+ * THE SHAPE OF THE BUG THIS EXISTS TO END.
+ *
+ * flocksKey and salesKey below were each written after the same
+ * incident, one page at a time. The rule was understood and the
+ * fix was applied twice, by hand, to the two keys somebody had
+ * been burnt by. Five more farm-scoped reads were left keyed
+ * without a farm:
+ *
+ *   ['expenses', { ... }]        the other money page
+ *   ['my-preferences']           whose own docstring says
+ *                                "for the active farm"
+ *   ['farm-settings']
+ *   ['alerts', { status }]
+ *   ['diagnoses']
+ *
+ * Every one of those hits a route inside the farm.context group,
+ * so the server scopes the rows by the X-Farm-ID header and the
+ * response differs per farm while the key does not.
+ *
+ * WHY IT GOT WORSE RATHER THAN STAYING STILL. The farm switcher
+ * reloads the page (farms/page.tsx), which used to throw the
+ * in-memory cache away and hide this. Since the query cache is
+ * persisted to IndexedDB, the reload rehydrates the previous
+ * farm's entries off disk instead. The accident that was
+ * covering the bug stopped covering it.
+ *
+ * Prefer this builder over a hand-written array for anything the
+ * server scopes by farm. The farm argument is required, so a new
+ * call site cannot quietly omit it the way these five did.
+ */
+export function farmScopedKey(
+  prefix: string,
+  farmId: string | null | undefined,
+  opts?: Record<string, unknown>,
+) {
+  return [prefix, farmId ?? null, ...(opts ? [opts] : [])] as const;
+}
+
 export type SalesQueryOpts = {
   flockId?: string;
   needsPricing?: boolean;
