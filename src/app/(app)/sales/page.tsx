@@ -13,7 +13,9 @@ import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/app/page-header';
 import { Gate } from '@/lib/access';
 import { apiErrorMessage, endpoints, type SaleRow } from '@/lib/api';
+import { CURRENCIES, currencySymbol, DEFAULT_CURRENCY } from '@/lib/currencies';
 import { fmtDate } from '@/lib/format';
+import { formatAmount, totalsByCurrency } from '@/lib/money-totals';
 import { cn } from '@/lib/utils';
 import { flocksKey, salesKey } from '@/lib/query-keys';
 import { scopedCycleId } from '@/lib/scoped-query-param';
@@ -64,7 +66,7 @@ export default function SalesPage() {
   }, [priced, search]);
 
   const totals = useMemo(() => ({
-    revenue: priced.reduce((s, r) => s + (r.amount ?? 0), 0),
+    revenue: totalsByCurrency(priced),
     birdsPriced: priced.reduce((s, r) => s + r.birds, 0),
     birdsUnpriced: unpriced.reduce((s, r) => s + r.birds, 0),
   }), [priced, unpriced]);
@@ -86,7 +88,18 @@ export default function SalesPage() {
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatTile icon={Coins} label="Revenue recorded" value={money(totals.revenue)} tone="bg-emerald-50 text-emerald-800" />
+        <StatTile
+          icon={Coins}
+          label="Revenue recorded"
+          /* One currency reads as before. Several are listed apart,
+             because a cedi and a naira do not make a bigger naira. */
+          value={
+            totals.revenue.length === 0
+              ? formatAmount(0, DEFAULT_CURRENCY)
+              : totals.revenue.map((t) => formatAmount(t.amount, t.currency)).join('  ·  ')
+          }
+          tone="bg-emerald-50 text-emerald-800"
+        />
         <StatTile icon={StockGlyph} label={`${cap(stockPlural)} priced`} value={num(totals.birdsPriced)} tone="bg-slate-50 text-slate-800" />
         <StatTile
           icon={AlertTriangle}
@@ -172,10 +185,6 @@ export default function SalesPage() {
 function num(n: number): string {
   return n.toLocaleString();
 }
-function money(n: number): string {
-  return `₦${Math.round(n).toLocaleString()}`;
-}
-
 function StatTile({ icon: Icon, label, value, tone }: {
   icon: React.ElementType; label: string; value: string; tone: string;
 }) {
@@ -219,7 +228,7 @@ function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) 
   const price = useMutation({
     mutationFn: () => endpoints.priceSale(row.flockId, row.id, value),
     onSuccess: () => {
-      toast.success(`${money(value)} recorded for ${num(row.birds)} ${stockPlural}.`);
+      toast.success(`${formatAmount(value, row.currency)} recorded for ${num(row.birds)} ${stockPlural}.`);
       onPriced();
     },
     onError: (e) => toast.error(apiErrorMessage(e)),
@@ -240,15 +249,19 @@ function UnpricedRow({ row, onPriced }: { row: SaleRow; onPriced: () => void }) 
           {row.source === 'bird_count' ? ' · from daily record' : ''}
           {perBird !== null
             ? basis === 'each'
-              ? ` · ${num(row.birds)} × ${money(typed)} = ${money(value)}`
-              : ` · ≈ ${money(perBird)} per ${stock}`
+              ? ` · ${num(row.birds)} × ${formatAmount(typed, row.currency)} = ${formatAmount(value, row.currency)}`
+              : ` · ≈ ${formatAmount(perBird, row.currency)} per ${stock}`
             : ''}
         </p>
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
         <div className="flex h-10 items-center gap-1.5 rounded-lg border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3 focus-within:border-[var(--color-brand-primary)] focus-within:ring-2 focus-within:ring-[var(--color-brand-primary)]/20">
-          <span className="text-[0.8125rem] font-semibold text-[var(--color-brand-muted)]">₦</span>
+          {/* The ROW's currency, not a fixed naira sign. This box
+              prices a sale that already exists and already has one. */}
+          <span className="text-[0.8125rem] font-semibold text-[var(--color-brand-muted)]">
+            {currencySymbol(row.currency ?? DEFAULT_CURRENCY)}
+          </span>
           <input
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1'))}
@@ -302,7 +315,7 @@ function PricedRow({ row }: { row: SaleRow }) {
         </p>
         <p className="mt-0.5 truncate text-[0.71875rem] text-[var(--color-brand-muted)]">
           {row.recordDate ? fmtDate(row.recordDate) : '—'}
-          {row.pricePerBird ? ` · ${money(row.pricePerBird)} per ${stock}` : ''}
+          {row.pricePerBird ? ` · ${formatAmount(row.pricePerBird, row.currency)} per ${stock}` : ''}
           {row.createdByName ? ` · ${row.createdByName}` : ''}
         </p>
       </div>
@@ -313,7 +326,7 @@ function PricedRow({ row }: { row: SaleRow }) {
           </span>
         )}
         <span className="text-[0.875rem] font-bold tabular-nums text-emerald-800">
-          {money(row.amount ?? 0)}
+          {formatAmount(row.amount ?? 0, row.currency)}
         </span>
       </div>
     </li>
@@ -337,6 +350,7 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
   const [flockId, setFlockId] = useState(() => params.get('flock') ?? '');
   const [birds, setBirds] = useState('');
   const [amount, setAmount] = useState('');
+  const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY);
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [note, setNote] = useState('');
 
@@ -374,13 +388,14 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
    * to record money they have already taken.
    */
   const valid =
-    flocks.isSuccess && scopedCycle !== '' && birdsNum > 0 && amountNum > 0;
+    flocks.isSuccess && scopedCycle !== '' && birdsNum > 0 && amountNum > 0
+    && currency.length === 3;
 
   const create = useMutation({
     mutationFn: () => endpoints.createSale(scopedCycle, {
       birds_delta: birdsNum,
       amount: amountNum,
-      currency: 'NGN',
+      currency: currency.toUpperCase(),
       record_date: date,
       ...(note.trim() ? { note: note.trim() } : {}),
     }),
@@ -447,7 +462,10 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
                 inputMode="numeric"
               />
             </Field>
-            <Field label="Total amount (₦)" htmlFor="amt">
+            {/* The label no longer says (₦). It used to, while the
+                submit hardcoded NGN, so a Ghanaian farm was told to
+                type naira and had cedis filed as naira. */}
+            <Field label="Total amount" htmlFor="amt">
               <TextInput
                 id="amt"
                 value={amount}
@@ -457,9 +475,29 @@ function LogSaleDialog({ open, onClose }: { open: boolean; onClose: () => void }
             </Field>
           </div>
 
+          <Field label="Currency" htmlFor="cur">
+            {/* A picker, not a free-text box, for the reason the
+                expenses dialog already gives: "ngn", "NGN " and "NG"
+                all pass a size:3 check, and the totals then split one
+                currency across several rows and look like broken
+                arithmetic. */}
+            <select
+              id="cur"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.8125rem]"
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code} · {c.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+
           {birdsNum > 0 && amountNum > 0 && (
             <p className="text-[0.75rem] text-[var(--color-brand-muted)]">
-              That&rsquo;s <strong>{money(amountNum / birdsNum)}</strong> per {stock}.
+              That&rsquo;s <strong>{formatAmount(amountNum / birdsNum, currency)}</strong> per {stock}.
             </p>
           )}
 
