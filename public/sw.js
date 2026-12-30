@@ -55,7 +55,7 @@
  * even if the farmer has never reloaded on those screens.
  */
 
-const CACHE_VERSION = 'fsm-v6';
+const CACHE_VERSION = 'fsm-v7';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`; // precached documents + icons
 const PAGES_CACHE = `${CACHE_VERSION}-pages`; // runtime documents + RSC payloads
 const STATIC_CACHE = `${CACHE_VERSION}-static`; // immutable build output
@@ -123,7 +123,12 @@ const BOOT_DOCUMENTS = PRECACHE_DOCUMENTS;
 const PRECACHE_ASSETS = [
   '/offline.html',
   '/manifest.webmanifest',
-  '/logo.png',
+  // '/logo.png' is NOT here. It is 328 KB and the app draws the mark
+  // from /logo.svg, which is 55 KB of the same artwork. Precaching
+  // the PNG spent a third of a megabyte of a farmer's data, on the
+  // first boot and on the slowest connection, for a file no screen
+  // requests. It is still the <img> fallback, and a fallback that
+  // fires needs the network anyway.
   '/logo.svg',
   '/notification-icon.png',
   '/badge.png',

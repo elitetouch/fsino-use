@@ -25,6 +25,21 @@ const SOURCE = readFileSync(
   'utf8',
 );
 
+/**
+ * The cache version, read from the worker rather than written here.
+ *
+ * It was hardcoded as 'fsm-v6' in thirteen places, so the next bump
+ * failed ten tests with "expected [] to include '/home'" and said
+ * nothing about the version. sw.js's own rule is to bump this
+ * whenever the precache list changes, which means the suite was set
+ * up to punish following it.
+ */
+const V = (() => {
+  const m = SOURCE.match(/const CACHE_VERSION = '([^']+)'/);
+  if (m === null) throw new Error('sw.js no longer declares CACHE_VERSION');
+  return m[1];
+})();
+
 /* ------------------------------------------------------------------ */
 /*  Fakes                                                              */
 /* ------------------------------------------------------------------ */
@@ -258,7 +273,7 @@ describe('service worker — offline app shell', () => {
   it('precaches the signed-in screens, not just the signed-out ones', async () => {
     // The v3 bug in one assertion: the precache list held only the
     // logged-out routes, so every screen a farmer uses was absent.
-    const shell = await sw.cacheNamed('fsm-v6-shell');
+    const shell = await sw.cacheNamed(`${V}-shell`);
     const cached = [...shell.map.keys()].map((u) => new URL(u).pathname);
     for (const route of ['/home', '/cycles', '/menu', '/pens-flocks', '/reports', '/settings']) {
       expect(cached, `${route} must be precached`).toContain(route);
@@ -279,7 +294,7 @@ describe('service worker — offline app shell', () => {
     for (const r of APP_ROUTES) fresh.served.add(r);
     fresh.served.delete('/sales'); // pretend this route was renamed
     await fresh.fire('install', {});
-    const shell = await fresh.cacheNamed('fsm-v6-shell');
+    const shell = await fresh.cacheNamed(`${V}-shell`);
     const cached = [...shell.map.keys()].map((u) => new URL(u).pathname);
     expect(cached).not.toContain('/sales');
     expect(cached).toContain('/home');
@@ -344,7 +359,7 @@ describe('service worker — a cached page needs its code', () => {
   });
 
   it('pulls in the JS and CSS a boot screen references', async () => {
-    const staticCache = await sw.cacheNamed('fsm-v6-static');
+    const staticCache = await sw.cacheNamed(`${V}-static`);
     const held = [...staticCache.map.keys()].map((u) => new URL(u).pathname);
     expect(held).toContain('/_next/static/chunks/webpack-aa1.js');
     expect(held).toContain('/_next/static/chunks/app/home/page-bb2.js');
@@ -364,19 +379,19 @@ describe('service worker — a cached page needs its code', () => {
     fresh.bodies.set('/home', `<script src="${chunk}"></script>`);
     await fresh.fire('install', {});
 
-    const staticCache = await fresh.cacheNamed('fsm-v6-static');
+    const staticCache = await fresh.cacheNamed(`${V}-static`);
     const held = [...staticCache.map.keys()].map((u) => decodeURI(new URL(u).pathname));
     expect(held).toContain(decodeURI(chunk));
   });
 
   it('follows the flight payload’s relative chunk names too', async () => {
-    const staticCache = await sw.cacheNamed('fsm-v6-static');
+    const staticCache = await sw.cacheNamed(`${V}-static`);
     const held = [...staticCache.map.keys()].map((u) => new URL(u).pathname);
     expect(held).toContain('/_next/static/chunks/app/layout-cc3.js');
   });
 
   it('leaves images alone — they are big and optional', async () => {
-    const staticCache = await sw.cacheNamed('fsm-v6-static');
+    const staticCache = await sw.cacheNamed(`${V}-static`);
     const held = [...staticCache.map.keys()].map((u) => new URL(u).pathname);
     expect(held).not.toContain('/_next/static/media/logo-dd4.png');
   });
@@ -398,7 +413,7 @@ describe('service worker — a cached page needs its code', () => {
     );
     await sw.fire('message', { data: { type: 'FSM_PREWARM', paths: ['/cycles/abc/record'] } });
 
-    const staticCache = await sw.cacheNamed('fsm-v6-static');
+    const staticCache = await sw.cacheNamed(`${V}-static`);
     const held = [...staticCache.map.keys()].map((u) => new URL(u).pathname);
     expect(held).toContain('/_next/static/chunks/app/record-ee5.js');
   });
@@ -448,7 +463,7 @@ describe('service worker — a deploy must reach the cached shell', () => {
     sw.served.add('/_next/static/chunks/new-build.js');
     await sw.fire('message', { data: { type: 'FSM_REFRESH_SHELL' } });
 
-    const staticCache = await sw.cacheNamed('fsm-v6-static');
+    const staticCache = await sw.cacheNamed(`${V}-static`);
     const held = [...staticCache.map.keys()].map((u) => new URL(u).pathname);
     expect(held).toContain('/_next/static/chunks/new-build.js');
   });
@@ -525,7 +540,7 @@ describe('service worker — RSC payloads', () => {
     // One key for both would hand the router a document to parse as a
     // flight payload, or the browser a flight payload to render.
     await sw.fetchEvent(rsc('/home?_rsc=aaa'));
-    const pages = await sw.cacheNamed('fsm-v6-pages');
+    const pages = await sw.cacheNamed(`${V}-pages`);
     const keys = [...pages.map.keys()];
     expect(keys.some((k) => k.endsWith('/home?__rsc=1'))).toBe(true);
     expect(keys.some((k) => k.endsWith('/home'))).toBe(false);
@@ -565,7 +580,7 @@ describe('service worker — Vary does not hide the cache', () => {
 
   it('the harness really does enforce Vary', async () => {
     // Without this the two tests above would pass for the wrong reason.
-    const cache = await sw.cacheNamed('fsm-v6-pages');
+    const cache = await sw.cacheNamed(`${V}-pages`);
     await cache.put(
       { url: `${ORIGIN}/probe`, headers: new Headers({ RSC: '1' }) },
       new Response('x', { headers: { vary: 'RSC' } }),
@@ -600,7 +615,7 @@ describe('service worker — cache budgets', () => {
       await sw.fetchEvent(navigation(p));
     }
 
-    const staticCache = await sw.cacheNamed('fsm-v6-static');
+    const staticCache = await sw.cacheNamed(`${V}-static`);
     expect(await staticCache.match(new URL(boot, ORIGIN).href)).toBeDefined();
   });
 
@@ -610,7 +625,7 @@ describe('service worker — cache budgets', () => {
       sw.served.add(p);
       await sw.fetchEvent(navigation(p));
     }
-    const pages = await sw.cacheNamed('fsm-v6-pages');
+    const pages = await sw.cacheNamed(`${V}-pages`);
     expect(pages.map.size).toBeLessThanOrEqual(160);
   });
 
@@ -638,7 +653,7 @@ describe('service worker — prewarm is not an open fetcher', () => {
   it('warms a real in-app path', async () => {
     sw.served.add('/cycles/abc/record');
     await prewarm(['/cycles/abc/record']);
-    const pages = await sw.cacheNamed('fsm-v6-pages');
+    const pages = await sw.cacheNamed(`${V}-pages`);
     expect(await pages.match(new URL('/cycles/abc/record', ORIGIN).href)).toBeDefined();
   });
 
