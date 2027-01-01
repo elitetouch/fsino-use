@@ -13,7 +13,7 @@ import {
   type ExpenseCategory, type ExpenseDto, type FlockDto,
 } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { flocksKey } from '@/lib/query-keys';
+import { farmScopedKey, flocksKey } from '@/lib/query-keys';
 import { scopedCycleId } from '@/lib/scoped-query-param';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { useVertical } from '@/lib/vertical';
@@ -96,7 +96,10 @@ export default function ExpensesPage() {
   );
 
   const expenses = useQuery({
-    queryKey: ['expenses', { flockId: scopedCycle, category: filterCategory }],
+    queryKey: farmScopedKey('expenses', farmId, {
+      flockId: scopedCycle,
+      category: filterCategory,
+    }),
     queryFn: () => endpoints.listExpenses({
       ...(scopedCycle ? { flock_id: scopedCycle } : {}),
       ...(filterCategory ? { category: filterCategory } : {}),

@@ -10,6 +10,7 @@ import { Logo } from '@/components/brand/logo';
 import { Button } from '@/components/ui/button';
 import { useHydrated } from '@/lib/use-hydrated';
 import { clearToken, readUser } from '@/lib/auth';
+import { forgetLocalData } from '@/lib/offline/forget';
 import { useVertical } from '@/lib/vertical';
 import { useOnline } from '@/lib/offline';
 import { cn } from '@/lib/utils';
@@ -50,12 +51,27 @@ export function Topbar({
     return () => window.removeEventListener('click', close);
   }, [menuOpen]);
 
-  function signOut() {
+  async function signOut() {
+    // AWAITED, AND BEFORE THE TOKEN GOES.
+    //
+    // This clears the offline database: the persisted query cache,
+    // the GET cache and the outbox. Signing out used to leave all
+    // three on the handset, so the next person to sign in on a
+    // shared phone had the previous person's farm painted for them
+    // out of the cache before a single request went out.
+    //
+    // Awaited because the navigation below can tear the page down
+    // mid-delete, and a half-deleted store is the case the boot
+    // check in providers.tsx exists to catch rather than the one we
+    // should be creating. forgetLocalData never throws, so a
+    // browser without IndexedDB still signs out.
+    await forgetLocalData();
+
     clearToken();
     // The farm choice is deliberately KEPT. It is scoped to this user
     // now, so it cannot leak to whoever signs in next, and discarding
     // it was why signing back in no longer returned a farmer to the
-    // farm they had been working in — with nothing stored, the
+    // farm they had been working in: with nothing stored, the
     // dashboard fell through to the most recently created farm.
     router.replace('/');
   }
@@ -183,7 +199,7 @@ export function Topbar({
                   <MenuLink href="/settings" icon={UserIcon} label="Profile & settings" onClick={() => setMenuOpen(false)} />
                   <button
                     type="button"
-                    onClick={signOut}
+                    onClick={() => void signOut()}
                     className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[var(--color-brand-danger)] transition-colors hover:bg-red-50"
                   >
                     <LogOut className="h-4 w-4" />

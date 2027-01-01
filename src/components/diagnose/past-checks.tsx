@@ -5,6 +5,8 @@ import { ChevronDown, Stethoscope, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { endpoints, type DiagnosisHistoryDto } from '@/lib/api';
 import { VetConsultation } from '@/components/diagnose/vet-consultation';
+import { farmScopedKey } from '@/lib/query-keys';
+import { useCurrentFarmId } from '@/lib/farm-context';
 
 /**
  * Past checks, and — the reason this exists — the vet's replies.
@@ -30,7 +32,7 @@ export function PastChecks({ highlightId }: { highlightId?: string | null }) {
   const [expanded, setExpanded] = useState<string | null>(highlightId ?? null);
 
   const history = useQuery({
-    queryKey: ['diagnoses'],
+    queryKey: farmScopedKey('diagnoses', useCurrentFarmId()),
     queryFn: () => endpoints.listDiagnoses(),
   });
 

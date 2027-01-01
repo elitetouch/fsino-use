@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider, IsRestoringProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { useEffect, useState } from 'react';
+import { ensureStoreBelongsToCurrentUser } from '@/lib/offline/ownership';
 import { restoreQueryCache, startQueryPersistence } from '@/lib/offline/query-persist';
 import { DataWarmer } from '@/components/offline/data-warmer';
 
@@ -108,10 +109,35 @@ export function Providers({ children }: { children: React.ReactNode }) {
     };
 
     const deadline = setTimeout(settle, RESTORE_TIMEOUT_MS);
-    void restoreQueryCache(qc).finally(() => {
-      clearTimeout(deadline);
-      settle();
-    });
+
+    /*
+     * WHOSE CACHE IS THIS, BEFORE WE PAINT WITH IT.
+     *
+     * The restore below hydrates farms, profile, pens and the money
+     * pages straight from disk, and IsRestoringProvider holds every
+     * query until it lands, so whatever comes back is what the
+     * farmer sees first. On a handset passed from an owner to a
+     * hired hand, that must not be the previous person's farm.
+     *
+     * Sign-out clears these stores, so this is the backstop for the
+     * cases where it could not: the app was killed mid sign-out, the
+     * clear threw in a private-mode webview, or the token was
+     * swapped without going through sign-out at all.
+     *
+     * The outbox is untouched by a mismatch on purpose. Those
+     * entries are unsent records belonging to the other user, they
+     * exist nowhere else, and queue.ts already refuses to drain or
+     * display anyone else's. They wait for their owner.
+     */
+    void ensureStoreBelongsToCurrentUser()
+      .catch(() => {
+        /* No IndexedDB. Nothing was persisted, so nothing to guard. */
+      })
+      .then(() => restoreQueryCache(qc))
+      .finally(() => {
+        clearTimeout(deadline);
+        settle();
+      });
 
     return () => {
       cancelled = true;

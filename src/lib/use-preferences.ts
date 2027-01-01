@@ -7,6 +7,8 @@ import {
   type FarmSettingsDto, type MyPreferencesDto,
 } from '@/lib/api';
 import { deepMerge } from '@/components/settings/primitives';
+import { farmScopedKey } from '@/lib/query-keys';
+import { useCurrentFarmId } from '@/lib/farm-context';
 
 /* ------------------------------------------------------------------ */
 /*  My preferences                                                     */
@@ -18,7 +20,7 @@ import { deepMerge } from '@/components/settings/primitives';
  */
 export function useMyPreferences() {
   return useQuery({
-    queryKey: ['my-preferences'],
+    queryKey: farmScopedKey('my-preferences', useCurrentFarmId()),
     queryFn: () => endpoints.getMyPreferences(),
     staleTime: 30_000,
   });
@@ -112,7 +114,7 @@ export function useUpdateMyPreferences() {
 
 export function useFarmSettings() {
   return useQuery({
-    queryKey: ['farm-settings'],
+    queryKey: farmScopedKey('farm-settings', useCurrentFarmId()),
     queryFn: () => endpoints.getFarmSettings(),
     staleTime: 30_000,
   });

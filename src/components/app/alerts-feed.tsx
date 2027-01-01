@@ -9,6 +9,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { apiErrorMessage, endpoints, type FlockAlertDto } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { farmScopedKey } from '@/lib/query-keys';
+import { useCurrentFarmId } from '@/lib/farm-context';
 
 /**
  * Alerts feed — the early-warning surface on the home dashboard.
@@ -30,7 +32,7 @@ import { cn } from '@/lib/utils';
  */
 export function AlertsFeed({ className }: { className?: string }) {
   const alerts = useQuery({
-    queryKey: ['alerts', { status: 'active' }],
+    queryKey: farmScopedKey('alerts', useCurrentFarmId(), { status: 'active' }),
     queryFn: () => endpoints.listAlerts({ status: 'active', per_page: 50 }),
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
