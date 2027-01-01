@@ -9,6 +9,8 @@ import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
 import { mins, money } from '@/lib/cold-chain-format';
 import { DEFAULT_CURRENCY } from '@/lib/currencies';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * The facility breach report — every excursion across every room in a
@@ -72,7 +74,14 @@ export default function ColdChainReportPage() {
         ))}
       </div>
 
-      {report.isLoading || !data ? (
+      {failedWithNothingToShow(report) ? (
+        /* A FAILURE USED TO SPIN FOREVER. The branch was
+           `isLoading || !data`, and a failed query leaves data
+           undefined, so the skeleton never went away and the
+           operator sat waiting on a request that had already
+           given up. */
+        <LoadFailed error={report.error} what="this cold chain report" onRetry={() => void report.refetch()} />
+      ) : report.isLoading || !data ? (
         <div className="h-64 animate-pulse rounded-2xl bg-[var(--color-brand-surface-soft)]" />
       ) : (
         <>

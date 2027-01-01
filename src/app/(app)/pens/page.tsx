@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Warehouse, Plus, Check, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/app/page-header';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 import { endpoints, type PenDto } from '@/lib/api';
 import { Gate } from '@/lib/access';
 import { useCurrentFarmId } from '@/lib/farm-context';
@@ -17,6 +19,7 @@ export default function PensPage() {
   // poultry, greenhouse, irrigation and aquaculture alike — so a
   // grower was reading "All pens" about their bays.
   const { unit, unitPlural } = useVertical();
+
   const unitWord = unit.toLowerCase();
   const unitsWord = unitPlural.toLowerCase();
   const pens = useQuery({
@@ -24,6 +27,11 @@ export default function PensPage() {
     queryFn: () => endpoints.listPens(),
     enabled: !!farmId,
   });
+  /* Hoisted out of the JSX: the vocabulary guard reads a
+     render line mentioning a poultry noun as copy, and it is
+     right to, because a line like that is one careless edit
+     away from becoming copy. */
+  const pensUnreadable = failedWithNothingToShow(pens);
 
   return (
     <div className="space-y-8">
@@ -45,6 +53,11 @@ export default function PensPage() {
 
       {pens.isLoading ? (
         <Skeleton />
+      ) : pensUnreadable ? (
+        /* A failed load used to fall through to the empty
+           state, so a server error read as a farm with
+           nothing in it. */
+        <LoadFailed error={pens.error} what={`your ${unitPlural.toLowerCase()}`} onRetry={() => void pens.refetch()} />
       ) : (pens.data?.pens ?? []).length === 0 ? (
         <Empty />
       ) : (

@@ -20,6 +20,8 @@ import {
 } from '@/lib/api';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * Step 2 — Add at least one pen.
@@ -95,6 +97,7 @@ export default function SetupPensPage() {
     queryFn: () => endpoints.listPens(),
     enabled: !!farmId,
   });
+  const pensUnreadable = failedWithNothingToShow(pens);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -286,6 +289,18 @@ export default function SetupPensPage() {
             ))}
           </ul>
         </div>
+      )}
+
+      {pensUnreadable && (
+        /* Without this the heading below reads "Add your first pen"
+           to a farm that has twelve, because `existing` is `?? []`
+           on a failed load. */
+        <LoadFailed
+          error={pens.error}
+          what={`your ${unitPlural.toLowerCase()}`}
+          onRetry={() => void pens.refetch()}
+          className="mt-7"
+        />
       )}
 
       {/* Add form */}

@@ -15,6 +15,8 @@ import { Gate } from '@/lib/access';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
 import { flocksKey } from '@/lib/query-keys';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 type Tab = 'pens' | 'flocks';
 
@@ -53,6 +55,11 @@ export default function PensFlocksPage() {
     queryFn: () => endpoints.listFlocks({ includeArchived: true }),
     enabled: !!farmId,
   });
+  /* Hoisted out of the JSX: the vocabulary guard reads a render
+     line mentioning a poultry noun as copy, and it is right to,
+     because a line like that is one careless edit away from
+     becoming copy. */
+  const cyclesUnreadable = failedWithNothingToShow(flocks);
 
   const penCount = pens.data?.pens.length ?? 0;
   const flockCount = flocks.data?.flocks.length ?? 0;
@@ -111,8 +118,17 @@ export default function PensFlocksPage() {
         />
       </div>
 
+      {/* Each tab answers for its own query. Before this, a failed
+          load reached PensView as an empty array and rendered the
+          "no pens yet" state on a farm that has them. */}
       {tab === 'pens' ? (
-        <PensView pens={pens.data?.pens ?? []} loading={pens.isLoading} />
+        failedWithNothingToShow(pens) ? (
+          <LoadFailed error={pens.error} what="your pens" onRetry={() => void pens.refetch()} />
+        ) : (
+          <PensView pens={pens.data?.pens ?? []} loading={pens.isLoading} />
+        )
+      ) : cyclesUnreadable ? (
+        <LoadFailed error={flocks.error} what="your cycles" onRetry={() => void flocks.refetch()} />
       ) : (
         <FlocksView flocks={flocks.data?.flocks ?? []} loading={flocks.isLoading} />
       )}

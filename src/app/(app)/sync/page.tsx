@@ -8,9 +8,10 @@ import { toast } from 'sonner';
 import { PageHeader } from '@/components/app/page-header';
 import { Button } from '@/components/ui/button';
 import { useOutbox } from '@/lib/offline/hooks';
-import { discard, retry } from '@/lib/offline/queue';
+import { discard, getEntry, retry } from '@/lib/offline/queue';
 import { drain } from '@/lib/offline/sync';
 import { describe } from '@/lib/offline/outbox-label';
+import { describeRetry } from '@/lib/load-failure';
 import type { OutboxEntry, OutboxStatus } from '@/lib/offline/db';
 
 /**
@@ -129,7 +130,35 @@ export default function SyncPage() {
     try {
       await retry(entry.key);
       await drain();
-      toast.success('Sent.');
+
+      /*
+       * ASK WHETHER IT ACTUALLY WENT, RATHER THAN ASSUMING.
+       *
+       * This used to toast "Sent." the moment drain() resolved.
+       * drain() catches every per-entry failure, calls markFailed
+       * and returns a count, so it does not throw and the catch
+       * below never ran for the case that matters.
+       *
+       * A rejected record is the case that matters. A 422 is
+       * permanent: the entry goes back to pending, is refused
+       * identically, and is re-marked Rejected. The farmer tapped
+       * "Try again", got a green "Sent.", and the row was still
+       * sitting underneath it marked Rejected. The one channel
+       * telling them what happened was telling them the opposite.
+       *
+       * An entry that left the device is gone from the outbox, so
+       * its absence is the answer. drain() returns a batch count
+       * and cannot answer for one row.
+       */
+      const outcome = describeRetry(await getEntry(entry.key));
+
+      if (outcome.kind === 'sent') {
+        toast.success('Sent.');
+      } else if (outcome.kind === 'refused') {
+        toast.error(outcome.message);
+      } else {
+        toast.error('Still waiting to send. It stays queued.');
+      }
     } catch {
       toast.error('Still could not send it.');
     } finally {

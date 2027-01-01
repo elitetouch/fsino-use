@@ -9,6 +9,8 @@ import { Gate } from '@/lib/access';
 import { endpoints } from '@/lib/api';
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { DEFAULT_CURRENCY } from '@/lib/currencies';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * Quick record for a cold store.
@@ -82,6 +84,15 @@ export default function ColdChainQuickRecordPage() {
             <Loader2 className="h-4 w-4 animate-spin" />
             Loading what is in store
           </div>
+        ) : failedWithNothingToShow(rooms) ? (
+          /* "Add a cold room first" on a farm that has several is
+             worse than useless: it sends the operator to create a
+             duplicate. */
+          <LoadFailed
+            error={rooms.error}
+            what="your cold rooms"
+            onRetry={() => { void rooms.refetch(); void batches.refetch(); }}
+          />
         ) : roomList.length === 0 ? (
           <p className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
             Add a cold room first. Stock has to go somewhere, and the room is what its temperature

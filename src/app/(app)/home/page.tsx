@@ -15,6 +15,8 @@ import { CyclePicker } from '@/components/app/cycle-picker';
 import { CycleCardsGrid } from '@/components/app/cycle-cards-grid';
 import { CycleWindowBanner } from '@/components/app/cycle-window-banner';
 import { AlertsFeed } from '@/components/app/alerts-feed';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 import { endpoints, type FarmDto, type FlockDto, type PenDto } from '@/lib/api';
 import { Gate } from '@/lib/access';
 import { useHydrated } from '@/lib/use-hydrated';
@@ -176,6 +178,21 @@ export default function HomePage() {
     writeLastCycle(currentFarmId, user.id, cycle.id);
   }, [currentFarmId, user?.id, cycle?.id]);
 
+  /*
+   * DID THE FARM FAIL TO LOAD, OR IS IT GENUINELY EMPTY?
+   *
+   * Every figure below reads `?? []`, so before this the two were
+   * indistinguishable: a 500 or a 403 on an archived farm rendered
+   * "Active birds: 0 · Across 0 cycles" and then invited a farmer
+   * with two and a half thousand birds to place their first flock.
+   *
+   * A query that errored but still holds cached data keeps showing
+   * it: that is what the offline cache is for, and swapping real
+   * figures for a warning on every blipped refetch would be its own
+   * bug. Only no-data-and-failed is a lie worth interrupting for.
+   */
+  const farmUnreadable = failedWithNothingToShow(flocks) || failedWithNothingToShow(pens);
+
   const totalBirds = (flocks.data?.flocks ?? []).reduce(
     (s, f) => s + (f.currentBirds ?? f.placedBirds ?? 0),
     0,
@@ -251,7 +268,17 @@ export default function HomePage() {
           the badge fresh without hammering the API. */}
       <AlertsFeed />
 
-      {/* Stat row */}
+      {farmUnreadable && (
+        <LoadFailed
+          error={flocks.error ?? pens.error}
+          what="this farm"
+          onRetry={() => { void flocks.refetch(); void pens.refetch(); }}
+        />
+      )}
+
+      {/* Stat row. Hidden when the farm could not be read, because
+          every tile in it would read zero. */}
+      {!farmUnreadable && (
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard icon={StockGlyph} label={`Active ${stockPlural}`} value={totalBirds.toLocaleString()}
                   sub={`Across ${flocks.data?.flocks.length ?? 0} cycles`} tone="mint" />
@@ -264,6 +291,7 @@ export default function HomePage() {
                   value={costSoFar !== null && costSoFar > 0 ? fmtMoney(costSoFar, costCurrency) : '—'}
                   sub={costSoFar !== null && costSoFar > 0 ? 'Placement + operating' : 'Updates as you log expenses'} tone="rose" />
       </section>
+      )}
 
       {/* Cycle results — same cards as /cycles/[id] */}
       {cycle ? (
@@ -306,7 +334,10 @@ export default function HomePage() {
           <CycleCardsGrid cycle={cycle} penId={cycle.penId ?? undefined} />
 
         </>
-      ) : (
+      ) : farmUnreadable ? null : (
+        /* Only shown when the farm really is empty. On a failed load
+           this told a farmer with a running cycle to start their
+           first one. */
         <EmptyCycleNudge completedCount={completedCount} />
       )}
 

@@ -189,6 +189,19 @@ function currentOwnerId(): string | null {
   return ownerIdOf(readUser());
 }
 
+/**
+ * One entry by key, or undefined once it has been sent and removed.
+ *
+ * The sync screen uses this to find out whether a retry actually
+ * worked. drain() returns a count for the whole batch and swallows
+ * every per-entry failure, so a caller retrying a single row cannot
+ * learn its fate from the return value.
+ */
+export async function getEntry(key: string): Promise<OutboxEntry | undefined> {
+  const db = await getDB();
+  return db.get('outbox', key);
+}
+
 export async function countByStatus(): Promise<Record<OutboxStatus, number>> {
   const db = await getDB();
   const all = await db.getAll('outbox');

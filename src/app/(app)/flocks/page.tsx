@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/app/page-header';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 import { FlockCard } from '@/components/app/flock-card';
 import { endpoints, type FlockDto } from '@/lib/api';
 import { Gate } from '@/lib/access';
@@ -16,6 +18,7 @@ import { useStockIcon } from '@/components/app/stock-icon';
 export default function FlocksPage() {
   const farmId = useCurrentFarmId();
   const { cycle, cyclePlural } = useVertical();
+
   const cycleWord = (cycle ?? 'cycle').toLowerCase();
   const cyclesWord = (cyclePlural ?? 'cycles').toLowerCase();
   const flocks = useQuery({
@@ -23,6 +26,11 @@ export default function FlocksPage() {
     queryFn: () => endpoints.listFlocks(),
     enabled: !!farmId,
   });
+  /* Hoisted out of the JSX: the vocabulary guard reads a
+     render line mentioning a poultry noun as copy, and it is
+     right to, because a line like that is one careless edit
+     away from becoming copy. */
+  const cyclesUnreadable = failedWithNothingToShow(flocks);
 
   return (
     <div className="space-y-8">
@@ -44,6 +52,11 @@ export default function FlocksPage() {
 
       {flocks.isLoading ? (
         <SkeletonGrid />
+      ) : cyclesUnreadable ? (
+        /* A failed load used to fall through to the empty
+           state, so a server error read as a farm with
+           nothing in it. */
+        <LoadFailed error={flocks.error} what={cyclePlural ? `your ${cyclePlural.toLowerCase()}` : undefined} onRetry={() => void flocks.refetch()} />
       ) : (flocks.data?.flocks ?? []).length === 0 ? (
         <Empty />
       ) : (

@@ -26,6 +26,8 @@ import {
 import { useCurrentFarmId } from '@/lib/farm-context';
 import { cn } from '@/lib/utils';
 import { mins, money } from '@/lib/cold-chain-format';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * One cold room: what it is doing, and what it is supposed to be doing.
@@ -60,7 +62,11 @@ export default function ColdRoomPage({ params }: { params: Promise<{ id: string 
         All cold rooms
       </Link>
 
-      {room.isLoading || !data ? (
+      {failedWithNothingToShow(room) ? (
+        /* `isLoading || !data` left a failed load spinning for
+           ever, because a failure never fills data. */
+        <LoadFailed error={room.error} what="this cold room" onRetry={() => void room.refetch()} />
+      ) : room.isLoading || !data ? (
         <div className="h-64 animate-pulse rounded-2xl bg-[var(--color-brand-surface-soft)]" />
       ) : (
         <>

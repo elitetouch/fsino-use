@@ -17,6 +17,8 @@ import {
 } from '@/lib/api';
 import { readUser, writeUser, type AppUser } from '@/lib/auth';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 
 /**
  * Profile page — owner / staff personal record.
@@ -91,7 +93,12 @@ export default function ProfilePage() {
           <IdentityBlock user={user} farms={farmsQuery.data?.farms ?? []} />
           <div className="min-w-0 space-y-3 sm:space-y-4">
             <ContactBlock user={user} />
-            <FarmsBlock farms={farmsQuery.data?.farms ?? []} loading={farmsQuery.isLoading} />
+            <FarmsBlock
+              farms={farmsQuery.data?.farms ?? []}
+              loading={farmsQuery.isLoading}
+              loadError={failedWithNothingToShow(farmsQuery) ? farmsQuery.error : undefined}
+              onRetryFarms={() => void farmsQuery.refetch()}
+            />
           </div>
         </div>
       )}
@@ -498,7 +505,17 @@ function DetailRow({
 
 /* ─────────────────────────── Farms ─────────────────────────── */
 
-function FarmsBlock({ farms, loading }: { farms: FarmDto[]; loading: boolean }) {
+function FarmsBlock({
+  farms,
+  loading,
+  loadError,
+  onRetryFarms,
+}: {
+  farms: FarmDto[];
+  loading: boolean;
+  loadError?: unknown;
+  onRetryFarms?: () => void;
+}) {
   return (
     <article className="w-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -517,6 +534,10 @@ function FarmsBlock({ farms, loading }: { farms: FarmDto[]; loading: boolean }) 
             <div key={i} className="h-14 animate-pulse rounded-lg bg-[var(--color-brand-bg)]" />
           ))}
         </div>
+      ) : loadError !== undefined ? (
+        /* "You don't belong to any farms yet" is alarming and
+           wrong when the request simply failed. */
+        <LoadFailed error={loadError} what="your farms" onRetry={onRetryFarms} />
       ) : farms.length === 0 ? (
         <p className="rounded-lg border border-dashed border-[var(--color-brand-input-border)] px-3 py-6 text-center text-[0.75rem] text-[var(--color-brand-muted)]">
           You don&rsquo;t belong to any farms yet.

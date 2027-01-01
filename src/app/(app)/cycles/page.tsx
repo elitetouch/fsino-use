@@ -7,6 +7,8 @@ import { Bird, Search, Plus, ChevronRight, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageHeader } from '@/components/app/page-header';
+import { LoadFailed } from '@/components/app/load-failed';
+import { failedWithNothingToShow } from '@/lib/load-failure';
 import { endpoints, type FlockDto, type PenDto } from '@/lib/api';
 import { formatCycleNumber, numberCyclesByPen, type CycleNumber } from '@/lib/cycle-history';
 import { Gate } from '@/lib/access';
@@ -24,6 +26,7 @@ import { productionLabelFor, useVertical } from '@/lib/vertical';
 export default function CyclesPage() {
   const farmId = useCurrentFarmId();
   const { unitPlural, cycle: cycleNoun } = useVertical();
+
   const unitsWord = unitPlural.toLowerCase();
   const cycleWord = (cycleNoun ?? 'cycle').toLowerCase();
   const [q, setQ] = useState('');
@@ -47,6 +50,11 @@ export default function CyclesPage() {
     queryFn: () => endpoints.listFlocks({ includeArchived: true }),
     enabled: !!farmId,
   });
+  /* Hoisted out of the JSX: the vocabulary guard reads a
+     render line mentioning a poultry noun as copy, and it is
+     right to, because a line like that is one careless edit
+     away from becoming copy. */
+  const cyclesUnreadable = failedWithNothingToShow(flocks);
 
   /*
    * Memoised because `?? []` builds a NEW array every render while the
@@ -147,6 +155,11 @@ export default function CyclesPage() {
       {/* List */}
       {flocks.isLoading ? (
         <SkeletonList />
+      ) : cyclesUnreadable ? (
+        /* A failed load used to fall through to the empty
+           state, so a server error read as a farm with
+           nothing in it. */
+        <LoadFailed error={flocks.error} what={cycleNoun ? `your ${cycleNoun.toLowerCase()} list` : undefined} onRetry={() => void flocks.refetch()} />
       ) : cycles.length === 0 ? (
         <Empty filtered={all.length > 0} />
       ) : (
