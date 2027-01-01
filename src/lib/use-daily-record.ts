@@ -109,6 +109,15 @@ export function useCreateDailyRecord(flockId: string) {
       // flock's current_birds also changed — kick the flocks-list query
       // so any dashboards reading aggregate counts pick it up.
       qc.invalidateQueries({ queryKey: ['flocks'] });
+      // A harvest changes the greenhouse dashboard's yield figure and
+      // the crop cycle's running total. Neither was invalidated here,
+      // so the only thing refreshing them was a 60s stale clock on the
+      // dashboard: a grower recorded a pick, walked back to the
+      // overview and saw the figure from before it. Invalidating makes
+      // the poll a safety net rather than the mechanism, which is what
+      // lets the poll slow down.
+      qc.invalidateQueries({ queryKey: ['harvest-report'] });
+      qc.invalidateQueries({ queryKey: ['crop-cycles'] });
       // Surface any soft anomaly warnings the server returned. These
       // are advisory — the record was already saved.
       // Queued records get a plain confirmation instead of warnings —

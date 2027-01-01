@@ -58,7 +58,28 @@ import { failedWithNothingToShow } from '@/lib/load-failure';
  * Heat damage is local, so the worst probe is the honest one.
  */
 
-const POLL_MS = 60_000;
+/**
+ * How often this OVERVIEW re-asks. Five minutes, not one.
+ *
+ * This page fans out 1 + 2N queries: the cycle list, then a climate
+ * query and a harvest query per bay. At a 60s interval a ten-bay
+ * greenhouse sent ten climate requests every minute for as long as
+ * the tab stayed open, which on a farm laptop is the working day.
+ * That is six hundred requests an hour, on a metered connection, to
+ * redraw a temperature that moves over hours.
+ *
+ * The 30s poll on the pen climate PAGE is a different question and
+ * stays: that screen is open because someone is watching one bay.
+ * An overview is open because someone glanced at it.
+ *
+ * Nothing urgent depends on this cadence. A heat or humidity problem
+ * reaches the grower through the alerts feed, which the rule engine
+ * drives, and a recorded harvest now invalidates these keys outright
+ * (see use-daily-record.ts), so the figures are correct the moment
+ * they change rather than up to a poll later. The interval is only a
+ * safety net for a change made on another device.
+ */
+const POLL_MS = 300_000;
 
 export default function GreenhouseDashboardPage() {
   const farmId = useCurrentFarmId();
@@ -106,6 +127,8 @@ export default function GreenhouseDashboardPage() {
       queryFn: () => endpoints.getHarvestReport(c.id),
       enabled: !!c.id && c.is_crop,
       staleTime: POLL_MS,
+      // No interval. A harvest report changes when someone records a
+      // pick, and that now invalidates this key.
       retry: false,
     })),
   });
