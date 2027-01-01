@@ -38,6 +38,7 @@ import {
   type PeerComparison,
   type YieldSummary,
 } from '@/lib/greenhouse';
+import { readHumidityPct, readCo2Ppm, readTempC } from '@/lib/climate-readings';
 import { cn } from '@/lib/utils';
 import { LoadFailed } from '@/components/app/load-failed';
 import { failedWithNothingToShow } from '@/lib/load-failure';
@@ -163,17 +164,41 @@ export default function GreenhouseDashboardPage() {
     const reading =
       climate?.stations?.find((s) => s.current !== null)?.current ?? null;
 
-    const temp =
+    /**
+     * The warmest probe, counting only probes that reported.
+     *
+     * Math.max over the three raw zone values hid a dead zone behind
+     * a live one, which is harmless, but returned 0 when all three
+     * were dead, which is not: the page drew 0 C as the house
+     * temperature. readTempC drops a non-finite or out-of-range zone;
+     * an empty list is null rather than Math.max's -Infinity.
+     *
+     * Note that readTempC passes a literal 0, because 0 C is a real
+     * temperature even though it would be an extraordinary one in a
+     * Nigerian tunnel. If the probes turn out to send 0 as their own
+     * no-reading sentinel, that belongs in readTempC with the rest,
+     * not as a special case here.
+     */
+    const zoneTemps =
       reading === null
-        ? null
-        : Math.max(
-            reading.zones.left.current,
-            reading.zones.middle.current,
-            reading.zones.right.current,
-          );
+        ? []
+        : [
+            readTempC(reading.zones.left.current),
+            readTempC(reading.zones.middle.current),
+            readTempC(reading.zones.right.current),
+          ].filter((t): t is number => t !== null);
+    const temp = zoneTemps.length === 0 ? null : Math.max(...zoneTemps);
 
-    const humidity = reading?.humidity.value ?? null;
-    const co2 = reading?.airQuality.co2Ppm ?? null;
+    /**
+     * `?? null` cannot catch this on its own. The API types both of
+     * these as non-nullable numbers, so a probe that has not reported
+     * arrives as 0, `??` passes it straight through, and the page
+     * rendered "Humidity 0%" and "CO2 0 ppm" as measurements. The VPD
+     * below was then computed from the 0 and the grower was told to
+     * damp down or shade. See src/lib/climate-readings.ts.
+     */
+    const humidity = readHumidityPct(reading?.humidity.value);
+    const co2 = readCo2Ppm(reading?.airQuality.co2Ppm, reading?.airQuality.status);
 
     const band: BandVerdict | null =
       temp === null ? null : assessTemperature(temp, cycle);
