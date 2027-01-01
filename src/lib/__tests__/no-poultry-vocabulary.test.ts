@@ -410,3 +410,74 @@ describe('user-visible copy does not hard-code poultry vocabulary', () => {
     }
   });
 });
+
+/**
+ * The strings record-core writes BACK to the farmer.
+ *
+ * EXCLUDED_DIRS above lists 'src/record-core' wholesale, and has to:
+ * the parser must RECOGNISE "bird", "chicken" and "broiler" to read
+ * a poultry farmer's sentence at all, so scanning that directory for
+ * poultry words would fail on every line that does its job.
+ *
+ * But recognising a word and printing it back are different jobs,
+ * and only the second one is copy. Two of those printed-back strings
+ * said "bird" to every vertical:
+ *
+ *   enabled-kinds.ts  'birds sold', 'missing birds', 'bird weight',
+ *                     shown by notTrackedReason on the quick-record
+ *                     screen of a fish farm with weight tracking off
+ *   parse.ts          "More than the 480 birds currently in this
+ *                     pen", the over-count caution, shown to a pond
+ *
+ * Both now take the farm's nouns from a RecordVocabulary that
+ * defaults to poultry. These tests exercise the output rather than
+ * scanning the file, which is the only way to tell the two jobs
+ * apart.
+ */
+describe('what record-core says back to the farmer', () => {
+  const FISH = { stock: 'fish', stockPlural: 'fish', unit: 'pond' } as const;
+
+  it('does not tell a fish farm about bird weight', async () => {
+    const { notTrackedReason } = await import('@fsi/record-core');
+
+    expect(notTrackedReason('weight', FISH)).toContain('fish weight');
+    expect(notTrackedReason('weight', FISH)).not.toContain('bird');
+  });
+
+  it('does not tell a fish farm about birds sold or missing birds', async () => {
+    const { notTrackedReason } = await import('@fsi/record-core');
+
+    for (const kind of ['sold', 'lost'] as const) {
+      expect(notTrackedReason(kind, FISH)).not.toContain('bird');
+    }
+  });
+
+  it('keeps poultry wording exactly when no vocabulary is given', async () => {
+    // The default matters: the landing-page demo and every existing
+    // caller rely on it, and a poultry farm must still read "birds".
+    const { notTrackedReason } = await import('@fsi/record-core');
+
+    expect(notTrackedReason('weight')).toContain('bird weight');
+    expect(notTrackedReason('sold')).toContain('birds sold');
+  });
+
+  it('does not say birds or pen in an over-count caution on a pond', async () => {
+    const { parseQuickRecord } = await import('@fsi/record-core');
+
+    const r = parseQuickRecord('500 died today', { currentBirds: 480, vocabulary: FISH });
+    const cautions = r.fields.map((f) => f.caution).filter(Boolean).join(' ');
+
+    expect(cautions).toContain('fish');
+    expect(cautions).toContain('pond');
+    expect(cautions).not.toContain('birds');
+  });
+
+  it('still says birds and pen for a poultry farm', async () => {
+    const { parseQuickRecord } = await import('@fsi/record-core');
+
+    const r = parseQuickRecord('500 died today', { currentBirds: 480 });
+    const cautions = r.fields.map((f) => f.caution).filter(Boolean).join(' ');
+
+    expect(cautions).toMatch(/480 birds currently in this pen/);
+  });
+});

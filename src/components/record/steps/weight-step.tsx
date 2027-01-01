@@ -111,6 +111,7 @@ function WeightPickerView({
     >
       <EntryPicker
         eventLabel="weighing"
+        eventLabelPlural="weighings"
         entries={existingList}
         summary={(r) => {
           if (r.quantity == null) return 'No weight recorded';

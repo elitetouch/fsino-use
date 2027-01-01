@@ -158,31 +158,43 @@ export const DESTINATION_RE = /\b(?:to|into|onto|in\s+to)\s+(.{1,40})$/u;
  * BAG_WEIGHT_NOTE in vocabulary.ts, which is the same decision for
  * feed.
  *
+ * `plural` IS DECLARED, NOT DERIVED. A caller that wrote
+ * `${unit}s` printed "boxs" to the operator, because English
+ * plurals are not a suffix. This codebase has already shipped
+ * "fishs" once for the same reason, so the plural lives beside the
+ * singular that needs it and no caller builds one.
+ *
  * ORDER MATTERS. The first match wins, so the longer and more specific
  * words come before the ones that are substrings of other units in
  * speech. "Cartons" before "cans"; "tonnes" before "tins".
  */
-export const STOCK_UNITS: ReadonlyArray<{ re: RegExp; apiUnit: string; label: string }> = [
+export const STOCK_UNITS: ReadonlyArray<{
+  re: RegExp;
+  apiUnit: string;
+  label: string;
+  /** What several are called. 'box' is 'boxes', never 'boxs'. */
+  plural: string;
+}> = [
   // MISHEARD forms, observed from dictation on Nigerian English:
   // "cartoon" and "carton" are indistinguishable to most recognisers.
-  { re: /\b(cartons?|cartoons?|katons?)\b/, apiUnit: 'carton', label: 'carton' },
-  { re: /\b(crates?|kreyts?)\b/, apiUnit: 'crate', label: 'crate' },
-  { re: /\b(pallets?|palettes?)\b/, apiUnit: 'pallet', label: 'pallet' },
-  { re: /\b(baskets?)\b/, apiUnit: 'basket', label: 'basket' },
-  { re: /\b(bags?|sacks?)\b/, apiUnit: 'bag', label: 'bag' },
-  { re: /\b(boxes|box)\b/, apiUnit: 'box', label: 'box' },
-  { re: /\b(cases?)\b/, apiUnit: 'case', label: 'case' },
-  { re: /\b(drums?)\b/, apiUnit: 'drum', label: 'drum' },
-  { re: /\b(tonnes?|tons?|metric\s+tons?)\b/, apiUnit: 'tonne', label: 'tonne' },
+  { re: /\b(cartons?|cartoons?|katons?)\b/, apiUnit: 'carton', label: 'carton', plural: 'cartons' },
+  { re: /\b(crates?|kreyts?)\b/, apiUnit: 'crate', label: 'crate', plural: 'crates' },
+  { re: /\b(pallets?|palettes?)\b/, apiUnit: 'pallet', label: 'pallet', plural: 'pallets' },
+  { re: /\b(baskets?)\b/, apiUnit: 'basket', label: 'basket', plural: 'baskets' },
+  { re: /\b(bags?|sacks?)\b/, apiUnit: 'bag', label: 'bag', plural: 'bags' },
+  { re: /\b(boxes|box)\b/, apiUnit: 'box', label: 'box', plural: 'boxes' },
+  { re: /\b(cases?)\b/, apiUnit: 'case', label: 'case', plural: 'cases' },
+  { re: /\b(drums?)\b/, apiUnit: 'drum', label: 'drum', plural: 'drums' },
+  { re: /\b(tonnes?|tons?|metric\s+tons?)\b/, apiUnit: 'tonne', label: 'tonne', plural: 'tonnes' },
   // Pharmaceutical cold chain. A vial and a dose are not the same
   // thing — a multi-dose vial is one vial and twenty doses — so both
   // are here and neither converts to the other.
-  { re: /\b(vials?|viles?)\b/, apiUnit: 'vial', label: 'vial' },
-  { re: /\b(doses?|dosages?)\b/, apiUnit: 'dose', label: 'dose' },
-  { re: /\b(ampoules?|ampules?)\b/, apiUnit: 'ampoule', label: 'ampoule' },
-  { re: /\b(kgs?|kilos?|kilogram(?:me)?s?)\b/, apiUnit: 'kg', label: 'kg' },
-  { re: /\b(litres?|liters?)\b/, apiUnit: 'litre', label: 'litre' },
-  { re: /\b(pieces?|pcs?|units?)\b/, apiUnit: 'piece', label: 'piece' },
+  { re: /\b(vials?|viles?)\b/, apiUnit: 'vial', label: 'vial', plural: 'vials' },
+  { re: /\b(doses?|dosages?)\b/, apiUnit: 'dose', label: 'dose', plural: 'doses' },
+  { re: /\b(ampoules?|ampules?)\b/, apiUnit: 'ampoule', label: 'ampoule', plural: 'ampoules' },
+  { re: /\b(kgs?|kilos?|kilogram(?:me)?s?)\b/, apiUnit: 'kg', label: 'kg', plural: 'kg' },
+  { re: /\b(litres?|liters?)\b/, apiUnit: 'litre', label: 'litre', plural: 'litres' },
+  { re: /\b(pieces?|pcs?|units?)\b/, apiUnit: 'piece', label: 'piece', plural: 'pieces' },
 ];
 
 /**

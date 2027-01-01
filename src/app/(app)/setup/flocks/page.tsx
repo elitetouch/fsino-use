@@ -114,6 +114,7 @@ export default function SetupFlocksPage() {
     vertical,
     isLoading: verticalLoading,
     unit,
+    unitPlural,
     cycle,
     cyclePlural,
     stock,
@@ -136,6 +137,10 @@ export default function SetupFlocksPage() {
   const cycleWord = (cycle ?? 'flock').toLowerCase();
   const cyclePluralWord = (cyclePlural ?? 'flocks').toLowerCase();
   const unitWord = unit.toLowerCase();
+  // Declared by the vertical, not built. `${unitWord}s` happens to
+  // read correctly for pen, bay and pond, and is one vertical away
+  // from not doing.
+  const unitPluralWord = unitPlural.toLowerCase();
   const stockWord = stock.toLowerCase();
   const stockPluralWord = stockPlural.toLowerCase();
 
@@ -494,7 +499,7 @@ export default function SetupFlocksPage() {
                   {...form.register('pen_id')}
                   className="block h-12 w-full rounded-[var(--radius-input)] border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-3.5 text-[0.9375rem] focus:border-[var(--color-brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)]/20"
                 >
-                  <option value="">{freePens.length === 0 ? `No free ${unitWord}s yet. Create one below` : `Pick a ${unitWord}…`}</option>
+                  <option value="">{freePens.length === 0 ? `No free ${unitPluralWord} yet. Create one below` : `Pick a ${unitWord}…`}</option>
                   {freePens.map((p: PenDto) => (
                     <option key={p.id} value={p.id}>
                       {p.name}

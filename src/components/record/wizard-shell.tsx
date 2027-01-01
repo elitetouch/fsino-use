@@ -441,7 +441,7 @@ export function EditingBanner({
           <p className="font-bold">Editing this entry</p>
           <p className="mt-0.5 text-[var(--color-brand-fg-soft)]">
             Your edits will overwrite this entry only
-            {authorName ? <> &mdash; originally logged by <strong>{authorName}</strong></> : null}
+            {authorName ? <> · originally logged by <strong>{authorName}</strong></> : null}
             {loggedAt ? <> at <strong>{fmtShortTime(loggedAt)}</strong></> : null}
             . The day, event type and bird counts cannot be changed; log a
             fresh entry to correct those.

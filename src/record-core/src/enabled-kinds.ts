@@ -114,24 +114,62 @@ export function enabledKinds(
   return on;
 }
 
-/** The farmer's words for a kind, for the "not tracked" message. */
-const KIND_LABEL: Record<FieldKind, string> = {
-  expense: 'expenses',
-  produce_sale: 'produce sales',
-  dead: 'deaths',
-  culled: 'culls',
-  sold: 'birds sold',
-  lost: 'missing birds',
-  feed: 'feed',
-  water: 'water',
-  eggs: 'eggs',
-  weight: 'bird weight',
-  egg_weight: 'egg weight',
-  vaccination: 'vaccinations',
-  treatment: 'treatments',
-  harvest: 'harvests',
+/**
+ * The nouns a farm actually uses.
+ *
+ * WHY THIS EXISTS. record-core is shared by all five verticals and
+ * three of the labels below said "bird". A fish farm with weight
+ * recording off was told "This farm isn't recording bird weight",
+ * and a greenhouse was told about "birds sold". The app's own
+ * vocabulary guard could not see it, because its EXCLUDED_DIRS
+ * lists 'src/record-core' wholesale: the parser must RECOGNISE
+ * "bird" and "chicken" to read a poultry farmer's sentence, so the
+ * directory cannot simply be scanned. Recognising a word and
+ * printing it back are different jobs, and only the second one is
+ * copy.
+ *
+ * Defaults to poultry so every existing caller keeps its wording
+ * exactly, which is also what the landing-page demo relies on.
+ */
+export interface RecordVocabulary {
+  /** 'bird', 'fish', 'plant'. */
+  readonly stock: string;
+  /** Declared, never stock + "s": the plural of 'fish' is 'fish'. */
+  readonly stockPlural: string;
+  /** 'pen', 'pond', 'bay'. */
+  readonly unit: string;
+}
+
+export const POULTRY_VOCABULARY: RecordVocabulary = {
+  stock: 'bird',
+  stockPlural: 'birds',
+  unit: 'pen',
 };
 
-export function notTrackedReason(kind: FieldKind): string {
-  return `This farm isn't recording ${KIND_LABEL[kind] ?? kind}. Turn it on in Daily record settings.`;
+/** The farmer's words for a kind, for the "not tracked" message. */
+function kindLabels(v: RecordVocabulary): Record<FieldKind, string> {
+  return {
+    expense: 'expenses',
+    produce_sale: 'produce sales',
+    dead: 'deaths',
+    culled: 'culls',
+    sold: `${v.stockPlural} sold`,
+    lost: `missing ${v.stockPlural}`,
+    feed: 'feed',
+    water: 'water',
+    eggs: 'eggs',
+    weight: `${v.stock} weight`,
+    egg_weight: 'egg weight',
+    vaccination: 'vaccinations',
+    treatment: 'treatments',
+    harvest: 'harvests',
+  };
+}
+
+export function notTrackedReason(
+  kind: FieldKind,
+  vocabulary: RecordVocabulary = POULTRY_VOCABULARY,
+): string {
+  const label = kindLabels(vocabulary)[kind] ?? kind;
+  return `This farm isn't recording ${label}. Turn it on in Daily record settings.`;
 }

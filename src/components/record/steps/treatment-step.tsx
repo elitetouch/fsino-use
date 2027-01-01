@@ -107,6 +107,7 @@ function TreatmentPickerView({
     >
       <EntryPicker
         eventLabel="treatment"
+        eventLabelPlural="treatments"
         entries={existingList}
         summary={(r) => {
           const p = (r.payload ?? {}) as Record<string, unknown>;

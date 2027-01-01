@@ -152,6 +152,7 @@ function EggCollectionPickerView({
     >
       <EntryPicker
         eventLabel="egg collection"
+        eventLabelPlural="egg collections"
         entries={existingList}
         summary={(r) => {
           const p = (r.payload ?? {}) as Record<string, unknown>;
@@ -445,7 +446,7 @@ function EggCollectionForm({
           Enter the eggs you collect from the birds. In the dashboard you&rsquo;ll
           find an overview of the eggs collected, the laying rate, and the
           amount of damaged eggs. The figures get translated into crates
-          automatically &mdash; one crate is <strong>30 eggs</strong>.
+          automatically. One crate is <strong>30 eggs</strong>.
         </p>
         <LearnMoreHeading>Eggs or crates</LearnMoreHeading>
         <p>

@@ -104,6 +104,7 @@ function WaterPickerView({
     >
       <EntryPicker
         eventLabel="water entry"
+        eventLabelPlural="water entries"
         entries={existingList}
         summary={(r) => {
           const bits: string[] = [];

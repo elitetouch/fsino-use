@@ -139,6 +139,7 @@ function BirdCountPickerView({
     >
       <EntryPicker
         eventLabel={`${stock}-count entry`}
+        eventLabelPlural={`${stock}-count entries`}
         entries={existingList}
         summary={(r) => {
           const p = (r.payload ?? {}) as Record<string, unknown>;

@@ -265,7 +265,7 @@ export function DatePickerStep({
         <LearnMoreHeading>What the colours mean</LearnMoreHeading>
         <p>
           <strong>Green ring</strong> is today. <strong>Light green fill</strong> means
-          you&rsquo;ve already logged at least one record on that day &mdash; tapping it
+          you&rsquo;ve already logged at least one record on that day. Tapping it
           opens the wizard in <em>edit</em> mode so you can correct what you entered
           rather than duplicate it. <strong>White</strong> means the day is empty.
         </p>

@@ -176,6 +176,7 @@ function FeedPickerView({
     >
       <EntryPicker
         eventLabel="feed entry"
+        eventLabelPlural="feed entries"
         entries={existingList}
         summary={(r) => summariseFeed(r)}
         onSelect={pickRecord}

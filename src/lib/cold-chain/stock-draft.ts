@@ -14,6 +14,7 @@
 import {
   matchRoom,
   matchStoredBatch,
+  STOCK_UNITS,
   type BatchMatch,
   type StockDirection,
   type StockMovement,
@@ -348,10 +349,13 @@ function sentTo(d: StockDraft): { dispatchedTo?: string } {
  * them paying attention rather than skimming.
  *
  * The abbreviations are left alone: "20 kgs" is wrong in a way
- * "20 cartons" is not. Everything else takes a plain -s, which is
- * correct for every unit in STOCK_UNITS.
+ * "20 cartons" is not. The plural of each comes from STOCK_UNITS,
+ * which declares one per unit.
+ *
+ * This comment used to claim a plain -s "is correct for every unit
+ * in STOCK_UNITS". It never was: the table declares apiUnit 'box'.
+ * A comment asserting a rule is not a test of it.
  */
-const UNCOUNTABLE: ReadonlySet<string> = new Set(['kg', 'g', 'ml']);
 
 /** " to Musa", or nothing. */
 function to(plan: StockPlan): string {
@@ -362,8 +366,25 @@ function to(plan: StockPlan): string {
 
 function unitPhrase(unit: string, quantity: number): string {
   if (unit === '') return '';
-  if (UNCOUNTABLE.has(unit) || quantity === 1) return ` ${unit}`;
-  return ` ${unit}s`;
+  if (quantity === 1) return ` ${unit}`;
+
+  /*
+   * THE PLURAL IS LOOKED UP, NOT BUILT.
+   *
+   * This used to be `return ` ${unit}s``, under a comment claiming
+   * that was correct for every unit in STOCK_UNITS. It was not:
+   * STOCK_UNITS declares apiUnit 'box', so a cold store moving
+   * twelve boxes of tilapia was shown "Moves 12 boxs" on the
+   * confirmation line it is meant to read before saving.
+   *
+   * STOCK_UNITS now carries the plural beside each singular, which
+   * also retires the UNCOUNTABLE set: 'kg' pluralises to 'kg'
+   * because the table says so, not because a second list remembered
+   * to mention it. A unit the table does not know keeps the
+   * singular rather than inventing a form.
+   */
+  const declared = STOCK_UNITS.find((u) => u.apiUnit === unit);
+  return ` ${declared?.plural ?? unit}`;
 }
 
 /**
