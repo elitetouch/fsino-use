@@ -31,7 +31,17 @@ import type { MyPreferencesDto } from '@/lib/api';
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
 export default function DailyRecordPreferencesPage() {
-  const { stock, stockPlural, cycle, hasEggs, stockDrinksWater } = useVertical();
+  const {
+    stock,
+    stockPlural,
+    cycle,
+    hasEggs,
+    stockDrinksWater,
+    hasFeed,
+    hasVaccination,
+    hasStockWeight,
+    hasStockSales,
+  } = useVertical();
   const prefs = useMyPreferences();
   const mutate = useUpdateMyPreferences();
 
@@ -82,7 +92,10 @@ export default function DailyRecordPreferencesPage() {
           </div>
         </Section>
 
-        {/* Feed consumption */}
+        {/* Gated, not reworded, for the same reason water is: a
+            tomato does not eat, and two dead toggles on a grower's
+            settings screen are worse than none. */}
+        {hasFeed && (
         <Section title="Feed consumption">
           <SubToggleRow
             label="Include feed consumption"
@@ -98,6 +111,7 @@ export default function DailyRecordPreferencesPage() {
             onChange={(v) => patch({ feed: { twice_a_day: v } })}
           />
         </Section>
+        )}
 
         {/* Water */}
         {/* Gated, not reworded: see stockDrinksWater in vertical.ts.
@@ -119,7 +133,10 @@ export default function DailyRecordPreferencesPage() {
           </Section>
         )}
 
-        {/* Vaccination */}
+        {/* hasVaccination has been in the config all along. This
+            page simply never asked, so a greenhouse was offered a
+            dosage field for vaccinating its tomatoes. */}
+        {hasVaccination && (
         <Section title="Vaccination">
           <SubToggleRow
             label="Include vaccination"
@@ -135,19 +152,27 @@ export default function DailyRecordPreferencesPage() {
             onChange={(v) => patch({ vaccination: { capture_dosage: v } })}
           />
         </Section>
+        )}
 
         {/* Treatment */}
         <Section title="Treatment">
           <SubToggleRow
             label="Include treatment"
-            desc={`Antibiotics or other medication given to the ${(cycle ?? 'cycle').toLowerCase()}.`}
+            desc={
+              hasVaccination
+                ? `Antibiotics or other medication given to the ${(cycle ?? 'cycle').toLowerCase()}.`
+                : `Sprays or other inputs applied to the ${(cycle ?? 'cycle').toLowerCase()}.`
+            }
             checked={dr.treatment?.include}
             farmAllowed={farmAllows('treatment')}
             onChange={(v) => patch({ treatment: { include: v } })}
           />
         </Section>
 
-        {/* Bird weight */}
+        {/* You weigh a bird and you weigh a fish, because the
+            weight is what market-readiness and FCR come from. Nobody
+            weighs a tomato plant. */}
+        {hasStockWeight && (
         <Section title={`${cap(stock)} weight`}>
           <SubToggleRow
             label={`Generate average of five ${stockPlural}`}
@@ -164,6 +189,7 @@ export default function DailyRecordPreferencesPage() {
             onChange={(v) => patch({ bird_weight: { include: true, auto_average: !v } })}
           />
         </Section>
+        )}
 
         {/* Bird count */}
         <Section title={`${cap(stock)} count`}>
@@ -179,12 +205,15 @@ export default function DailyRecordPreferencesPage() {
             farmAllowed={farmAllowsBirdCount(farmDR, 'culled')}
             onChange={(v) => patch({ bird_count: { culled: v } })}
           />
-          <SubToggleRow
-            label={`Enter sold ${stockPlural}`}
-            checked={dr.bird_count?.sold}
-            farmAllowed={farmAllowsBirdCount(farmDR, 'sold')}
-            onChange={(v) => patch({ bird_count: { sold: v } })}
-          />
+          {/* A greenhouse sells tomatoes, not tomato plants. */}
+          {hasStockSales && (
+            <SubToggleRow
+              label={`Enter sold ${stockPlural}`}
+              checked={dr.bird_count?.sold}
+              farmAllowed={farmAllowsBirdCount(farmDR, 'sold')}
+              onChange={(v) => patch({ bird_count: { sold: v } })}
+            />
+          )}
           <SubToggleRow
             label={`Enter lost ${stockPlural}`}
             desc={`${cap(stockPlural)} that went missing without being recorded as dead or culled.`}

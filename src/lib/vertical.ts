@@ -75,6 +75,59 @@ export type VerticalConfig = {
   runPlural: string | null;
   hasCycles: boolean;
   /**
+   * Does this vertical feed its stock at all?
+   *
+   * WHY THIS HAD TO BE ADDED. It did not exist, so every screen that
+   * asks about feed asked everyone. A greenhouse growing tomatoes was
+   * offered a "Feed consumption" step in the record wizard, a
+   * "Feed consumption" section in Daily record preferences, a
+   * "Feed consumption" card on the cycle page inviting it to "start
+   * tracking your conversion rate", and a "Feed" category in the
+   * expense ledger. Tomatoes do not eat.
+   *
+   * This is the shape of the whole problem the flags below fix: the
+   * config only ever carried a flag for a difference somebody had
+   * noticed, so anything unflagged silently defaulted to poultry.
+   */
+  hasFeed: boolean;
+  /**
+   * Starter, Grower, Finisher.
+   *
+   * Separate from `hasFeed` because they are not the same question.
+   * Those three are BROILER growth phases. Nigerian catfish feed is
+   * also sold in them, so aquaculture keeps them; a vertical that
+   * feeds by something else sets this false and keeps hasFeed.
+   */
+  hasFeedPhases: boolean;
+  /**
+   * Do you weigh the individual thing in the unit?
+   *
+   * A bird and a fish are weighed, and the weight is the point: it
+   * is what market-readiness and FCR are computed from. A tomato
+   * plant is not weighed. The cycle page offered a "Plant weight"
+   * card to a greenhouse because nothing said otherwise.
+   */
+  hasStockWeight: boolean;
+  /**
+   * Do you sell the stock itself?
+   *
+   * A poultry farm sells birds and a pond sells fish, so "how many
+   * have you sold" is a question about the stock. A greenhouse sells
+   * TOMATOES, not tomato plants. The cycle page asked a grower how
+   * many plants they had sold and reported "No plants sold from this
+   * bay yet", which is both wrong and faintly alarming.
+   */
+  hasStockSales: boolean;
+  /**
+   * Do you take produce off the stock repeatedly while it lives?
+   *
+   * Near enough the inverse of hasStockSales. A crop is picked over
+   * and over and the plant stays; a bird is sold once and is gone.
+   * This is what a greenhouse should see in place of the four
+   * poultry cards it was given.
+   */
+  hasHarvest: boolean;
+  /**
    * What is actually inside the unit: a bird, a fish, a plant.
    *
    * The config already named the unit and the cycle and stopped
@@ -327,6 +380,11 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     run: 'Cycle',
     runPlural: 'Cycles',
     hasCycles: true,
+    hasFeed: true,
+    hasFeedPhases: true,
+    hasStockWeight: true,
+    hasStockSales: true,
+    hasHarvest: false,
     stock: 'bird',
     stockPlural: 'birds',
     breedLabel: 'Breed',
@@ -365,6 +423,11 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     run: 'Crop',
     runPlural: 'Crops',
     hasCycles: true,
+    hasFeed: false,
+    hasFeedPhases: false,
+    hasStockWeight: false,
+    hasStockSales: false,
+    hasHarvest: true,
     stock: 'plant',
     stockPlural: 'plants',
     breedLabel: 'Variety',
@@ -403,6 +466,11 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     run: 'Crop',
     runPlural: 'Crops',
     hasCycles: true,
+    hasFeed: false,
+    hasFeedPhases: false,
+    hasStockWeight: false,
+    hasStockSales: false,
+    hasHarvest: true,
     stock: 'plant',
     stockPlural: 'plants',
     breedLabel: 'Variety',
@@ -445,6 +513,11 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     run: null,
     runPlural: null,
     hasCycles: false,
+    hasFeed: false,
+    hasFeedPhases: false,
+    hasStockWeight: false,
+    hasStockSales: false,
+    hasHarvest: false,
     stock: 'item',
     stockPlural: 'items',
     breedLabel: 'Kind',
@@ -509,6 +582,11 @@ export const VERTICALS: Record<Vertical, VerticalConfig> = {
     run: 'Stock batch',
     runPlural: 'Stock batches',
     hasCycles: true,
+    hasFeed: true,
+    hasFeedPhases: true,
+    hasStockWeight: true,
+    hasStockSales: true,
+    hasHarvest: false,
     stock: 'fish',
     stockPlural: 'fish',
     breedLabel: 'Species',
