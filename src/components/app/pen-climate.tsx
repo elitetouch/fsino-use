@@ -9,13 +9,19 @@ import {
   Activity, AlertTriangle, BadgeCheck, Battery, BatteryCharging, BatteryFull,
   Calendar, CloudOff, Flame, Loader2, MapPin, Plug, Plus, Power, QrCode, Radio,
   RefreshCw, Signal, Thermometer, ThermometerSnowflake, ThermometerSun, Wifi,
-  Wind, Droplet, ArrowRight, BarChart3, Layers,
+  Wind, Droplet, ArrowRight, BarChart3, Layers, HelpCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   apiErrorMessage, endpoints,
   type PenClimateDto, type PenClimateRelay, type PenClimateStation, type PenClimateZone,
 } from '@/lib/api';
+import {
+  readHumidityPct,
+  readCo2Ppm,
+  readNh3Ppm,
+  readTempC,
+} from '@/lib/climate-readings';
 import { cn } from '@/lib/utils';
 import { useVertical } from '@/lib/vertical';
 
@@ -168,6 +174,20 @@ function Live({
   const safeIdx = Math.min(activeIdx, stations.length - 1);
   const active = stations[safeIdx];
   const activeCurrent = active.current;
+  /**
+   * Readings, or null where the probe has not reported. The API types
+   * all three as non-nullable numbers and sends 0 for "no reading",
+   * so the raw value cannot be trusted as a measurement.
+   */
+  const humidityPct = readHumidityPct(activeCurrent?.humidity.value);
+  const co2Ppm = readCo2Ppm(
+    activeCurrent?.airQuality.co2Ppm,
+    activeCurrent?.airQuality.status,
+  );
+  const nh3Ppm = readNh3Ppm(
+    activeCurrent?.airQuality.nh3Ppm,
+    activeCurrent?.airQuality.status,
+  );
 
   const multiStation = stations.length > 1;
 
@@ -241,12 +261,21 @@ function Live({
               description="Ammonia, CO2 and humidity. Out-of-range readings get the amber treatment so issues are obvious at a glance."
             />
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {/* A probe that has not reported sends 0, not null, so
+                  these read the value through the plausibility checks
+                  in climate-readings.ts before drawing it. Rendering
+                  the raw number put "Humidity 0%" on a live dashboard
+                  and, worse, gave CO2 a mint "good" tone because 0 is
+                  below every warning threshold: a dead sensor read as
+                  clean air. */}
               <EnvChip
                 icon={Droplet}
                 label="Humidity"
-                value={`${Math.round(activeCurrent.humidity.value)}%`}
-                sub={activeCurrent.humidity.unit}
-                tone={toneForStatus(activeCurrent.humidity.status)}
+                value={
+                  humidityPct === null ? 'No reading' : `${Math.round(humidityPct)}%`
+                }
+                sub={humidityPct === null ? 'probe silent' : activeCurrent.humidity.unit}
+                tone={humidityPct === null ? 'muted' : toneForStatus(activeCurrent.humidity.status)}
               />
               <EnvChip
                 icon={Wind}
@@ -255,19 +284,27 @@ function Live({
                 sub={aqiLabel(activeCurrent.airQuality.status)}
                 tone={toneForAQ(activeCurrent.airQuality.status)}
               />
+              {/* NH3 keeps 0 as a real reading: a well-ventilated
+                  house genuinely reads 0 ppm of ammonia and that zero
+                  is the good news. Only the device's own status rules
+                  it out. See readNh3Ppm. */}
               <EnvChip
                 icon={Wind}
                 label="NH₃"
-                value={`${activeCurrent.airQuality.nh3Ppm}`}
-                sub="ppm"
-                tone={activeCurrent.airQuality.nh3Ppm > 25 ? 'rose' : activeCurrent.airQuality.nh3Ppm > 10 ? 'amber' : 'mint'}
+                value={nh3Ppm === null ? 'No reading' : `${nh3Ppm}`}
+                sub={nh3Ppm === null ? 'probe silent' : 'ppm'}
+                tone={
+                  nh3Ppm === null ? 'muted' : nh3Ppm > 25 ? 'rose' : nh3Ppm > 10 ? 'amber' : 'mint'
+                }
               />
               <EnvChip
                 icon={Wind}
                 label="CO₂"
-                value={`${activeCurrent.airQuality.co2Ppm.toLocaleString()}`}
-                sub="ppm"
-                tone={activeCurrent.airQuality.co2Ppm > 5000 ? 'rose' : activeCurrent.airQuality.co2Ppm > 2500 ? 'amber' : 'mint'}
+                value={co2Ppm === null ? 'No reading' : co2Ppm.toLocaleString()}
+                sub={co2Ppm === null ? 'probe silent' : 'ppm'}
+                tone={
+                  co2Ppm === null ? 'muted' : co2Ppm > 5000 ? 'rose' : co2Ppm > 2500 ? 'amber' : 'mint'
+                }
               />
             </div>
           </section>
@@ -603,7 +640,7 @@ function DeviceStatusStrip({
   lastSeenLabel: string;
   battery: NonNullable<PenClimateStation['current']>['battery'];
   signal: 'excellent' | 'good' | 'fair' | 'poor';
-  overallStatus: { tone: 'mint' | 'amber' | 'rose'; label: string };
+  overallStatus: { tone: 'mint' | 'amber' | 'rose' | 'muted'; label: string };
   penName?: string;
   firmwareVersion: string;
   /** Set on multi-station pens to disambiguate which corner this is. */
@@ -651,7 +688,17 @@ function DeviceStatusStrip({
             tone={battery.level < 20 ? 'rose' : battery.level < 40 ? 'amber' : 'mint'}
           />
           <PillMetric
-            icon={overallStatus.tone === 'mint' ? BadgeCheck : AlertTriangle}
+            icon={
+              overallStatus.tone === 'mint'
+                ? BadgeCheck
+                : overallStatus.tone === 'muted'
+                  ? // Silence is not an alarm. A probe that has not
+                    // reported is a gap in what we know, not a problem
+                    // in the house, and drawing a warning triangle for
+                    // it sends a farmer out to a pen that is fine.
+                    HelpCircle
+                  : AlertTriangle
+            }
             label={overallStatus.label}
             tone={overallStatus.tone}
           />
@@ -666,13 +713,19 @@ function PillMetric({
 }: {
   icon: typeof BadgeCheck;
   label: string;
-  tone?: 'mint' | 'amber' | 'rose';
+  tone?: 'mint' | 'amber' | 'rose' | 'muted';
 }) {
+  /* 'muted' needs its own branch and cannot be left to the fall-
+     through, which is the green accent. A "No reading" pill drawn in
+     the same green as "All good" is the bug this change exists to
+     fix, one component further along. */
   const toneClass = tone === 'rose'
     ? 'bg-rose-50 text-rose-700'
     : tone === 'amber'
       ? 'bg-amber-50 text-amber-800'
-      : 'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]';
+      : tone === 'muted'
+        ? 'bg-[var(--color-brand-surface-soft)] text-[var(--color-brand-muted)]'
+        : 'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]';
   return (
     <span className={cn(
       'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.71875rem] font-semibold uppercase tracking-wider',
@@ -1091,20 +1144,42 @@ function Skeleton() {
 
 /* ─────────────────────────── Helpers ─────────────────────────── */
 
+/**
+ * The one-word verdict a farmer glances at.
+ *
+ * It used to fall through to a green "All good" whenever nothing had
+ * tripped a threshold, and a silent probe trips none: every reading
+ * arrives as 0, 0 is below every warning level, so a pen with no
+ * working sensor at all reported All good in green. Silence is not
+ * good news, so it now says so in the muted tone.
+ */
 function computeOverallStatus(current: NonNullable<PenClimateDto['current']>): {
-  tone: 'mint' | 'amber' | 'rose';
+  tone: 'mint' | 'amber' | 'rose' | 'muted';
   label: string;
 } {
+  const humidityPct = readHumidityPct(current.humidity.value);
+  const co2Ppm = readCo2Ppm(current.airQuality.co2Ppm, current.airQuality.status);
+  const nh3Ppm = readNh3Ppm(current.airQuality.nh3Ppm, current.airQuality.status);
+  const anyZoneReported = [
+    current.zones.left.current,
+    current.zones.middle.current,
+    current.zones.right.current,
+  ].some((v) => readTempC(v) !== null);
+
+  if (!anyZoneReported && humidityPct === null && co2Ppm === null && nh3Ppm === null) {
+    return { tone: 'muted', label: 'No reading' };
+  }
+
   const zones = [current.zones.left, current.zones.middle, current.zones.right];
   const anyHigh = zones.some((z) => z.status === 'high');
   if (anyHigh) return { tone: 'rose', label: 'Hot zone' };
   const anyLow = zones.some((z) => z.status === 'low');
   if (anyLow) return { tone: 'amber', label: 'Cold zone' };
 
-  if (current.airQuality.status === 'poor' || current.airQuality.nh3Ppm > 25 || current.airQuality.co2Ppm > 5000) {
+  if (current.airQuality.status === 'poor' || (nh3Ppm ?? 0) > 25 || (co2Ppm ?? 0) > 5000) {
     return { tone: 'rose', label: 'Air quality' };
   }
-  if (current.airQuality.status === 'moderate' || current.airQuality.nh3Ppm > 10 || current.airQuality.co2Ppm > 2500) {
+  if (current.airQuality.status === 'moderate' || (nh3Ppm ?? 0) > 10 || (co2Ppm ?? 0) > 2500) {
     return { tone: 'amber', label: 'Air quality' };
   }
 
