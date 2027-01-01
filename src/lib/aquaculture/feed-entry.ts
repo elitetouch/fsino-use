@@ -1,3 +1,5 @@
+import { todayOnFarm } from '@/lib/format';
+
 /**
  * Reading a feed amount off a form, and deciding whether to object.
  *
@@ -102,14 +104,19 @@ export function rationVerdict(
 /**
  * Today, as the date input wants it, in the FARMER'S timezone.
  *
- * Not toISOString().slice(0,10), which converts to UTC first. Nigeria
+ * Not toISOString().slice(0,10), which converts to UTC first. Lagos
  * is UTC+1, so from midnight to 01:00 local that returns yesterday,
  * and the form would silently back-date a record and then tell the
  * farmer their own feed does not count toward today.
  */
 export function todayISO(): string {
-  const d = new Date();
-  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-
-  return local.toISOString().slice(0, 10);
+  /*
+   * Delegates now. This used to subtract getTimezoneOffset(), which
+   * fixes the UTC bug for a phone sitting in Lagos and reintroduces
+   * it for anyone else: an agronomist checking a Kano farm from
+   * London got London's date. FARM_TIME_ZONE is how every date on
+   * screen is already formatted, so the date a record is filed under
+   * now agrees with the date it is shown under.
+   */
+  return todayOnFarm();
 }

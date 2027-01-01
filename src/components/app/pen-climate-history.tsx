@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Download, Filter, Loader2 } from 'lucide-rea
 import { Button } from '@/components/ui/button';
 import { apiErrorMessage, endpoints, type FlockClimateReadingRow, type PenClimateStation } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { FARM_TIME_ZONE } from '@/lib/format';
+import { FARM_TIME_ZONE, todayOnFarm } from '@/lib/format';
 
 /**
  * Pen climate — history table.
@@ -77,7 +77,7 @@ export function PenClimateHistory({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `flock-${flockId.slice(0, 8)}-climate-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `flock-${flockId.slice(0, 8)}-climate-${todayOnFarm()}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

@@ -38,6 +38,54 @@ const DATE_LOCALE = 'en-GB';
 export const FARM_TIME_ZONE = 'Africa/Lagos';
 
 /**
+ * Today, on the farm, as YYYY-MM-DD for a date input.
+ *
+ * THE BUG THIS REPLACES, in ten places:
+ *
+ *     new Date().toISOString().slice(0, 10)
+ *
+ * toISOString converts to UTC first. Lagos is UTC+1, so between
+ * midnight and 01:00 local that returns YESTERDAY. A farmer who
+ * opens the app at half past midnight to log the night's mortality
+ * gets a form pre-filled with the previous day, saves it without
+ * looking at a field they did not have to touch, and the record
+ * lands on the wrong day. Nothing on screen says so, and the cycle's
+ * figures are quietly wrong from then on.
+ *
+ * It is worse than a one-hour window on a farm. A pen check at
+ * 06:00 WAT is 05:00 UTC and reads correctly; the 00:00 to 01:00
+ * window is exactly when a farmer dealing with a night problem
+ * reaches for their phone.
+ *
+ * NOT the device offset either. An agronomist checking a Kano farm
+ * from London would get London's date. FARM_TIME_ZONE is already how
+ * every date on screen is formatted, and its own note says why:
+ * "Farm records belong to the farm's day". The date a record is
+ * FILED under must agree with the date it is DISPLAYED under, or the
+ * farmer sees a record they saved today sitting under yesterday.
+ *
+ * 'en-CA' because it formats as YYYY-MM-DD, which is what a date
+ * input wants, rather than reassembling parts by hand.
+ */
+export function todayOnFarm(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: FARM_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
+
+/**
+ * A date on the farm, n days back from today. Used for report
+ * windows, which were computed off Date.now() in UTC for the same
+ * reason and with the same off-by-one.
+ */
+export function daysAgoOnFarm(days: number, now: Date = new Date()): string {
+  return todayOnFarm(new Date(now.getTime() - days * 86_400_000));
+}
+
+/**
  * Format an ISO-ish date string as a short human date.
  *   "2026-06-02T23:00:00.000000Z" → "3 Jun 2026"
  *

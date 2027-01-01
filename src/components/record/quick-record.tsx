@@ -40,6 +40,7 @@ import { endpoints, type FlockFinanceDto, type FlockScheduleItemDto } from '@/li
 import { DEFAULT_CURRENCY } from '@/lib/currencies';
 import { apiErrorMessage, type DailyRecordPrefs } from '@/lib/api';
 import { toast } from 'sonner';
+import { todayOnFarm } from '@/lib/format';
 
 /**
  * One sentence instead of eight screens.
@@ -1229,7 +1230,7 @@ function HealthPicker({
 
 /** " · due today", " · 3 days away", " · was due 2 days ago". */
 function dueLabel(item: FlockScheduleItemDto): string {
-  const today = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+  const today = Date.parse(`${todayOnFarm()}T00:00:00Z`);
   const when = Date.parse(`${item.scheduledDate}T00:00:00Z`);
   if (!Number.isFinite(when) || !Number.isFinite(today)) return '';
   const days = Math.round((when - today) / 86_400_000);

@@ -27,6 +27,7 @@ import {
   type PenDto,
 } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { todayOnFarm } from '@/lib/format';
 
 /**
  * Step 3 (greenhouse) — Place your first crop.
@@ -91,7 +92,7 @@ export default function SetupCropsPage() {
       pen_id: '',
       plants_placed: '' as unknown as number,
       variety: '',
-      start_date: new Date().toISOString().slice(0, 10),
+      start_date: todayOnFarm(),
     },
   });
 

@@ -15,7 +15,7 @@ import { useVertical } from '@/lib/vertical';
 import { BuyTokensDialog } from '@/components/billing/buy-tokens-dialog';
 import { PromoCodeCard } from '@/components/billing/promo-code-card';
 import { AddPenInline } from '@/components/app/add-pen-inline';
-import { fmtDate } from '@/lib/format';
+import { fmtDate, todayOnFarm } from '@/lib/format';
 import {
   apiErrorMessage,
   endpoints,
@@ -188,7 +188,7 @@ export default function SetupFlocksPage() {
     defaultValues: {
       production_type: 'broiler',
       pen_id: '',
-      start_date: new Date().toISOString().slice(0, 10),
+      start_date: todayOnFarm(),
       age_when_placed: 1,
       breed: '',
       breed_id: '',
@@ -307,7 +307,7 @@ export default function SetupFlocksPage() {
       form.reset({
         production_type: 'broiler',
         pen_id: '',
-        start_date: new Date().toISOString().slice(0, 10),
+        start_date: todayOnFarm(),
         age_when_placed: 1,
         breed: '',
         breed_id: '',

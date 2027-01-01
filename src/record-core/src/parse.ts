@@ -398,7 +398,29 @@ function isUsable(n: number): boolean {
  * loaded it is never consulted at all.
  */
 function today(ctx: ParseContext): string {
-  return ctx.today ?? new Date().toISOString().slice(0, 10);
+  if (ctx.today !== undefined) return ctx.today;
+
+  /*
+   * The fallback is the farm's day, not UTC's.
+   *
+   * This was `new Date().toISOString().slice(0, 10)`, which converts
+   * to UTC first and so returns yesterday between midnight and 01:00
+   * in Lagos. Only a caller that passes no `today` ever reaches it,
+   * which is why it survived, but a protocol read against the wrong
+   * day ticks off the wrong dose.
+   *
+   * The zone is written out here rather than imported because
+   * record-core ships standalone, vendored into the landing site with
+   * no path aliases. It must stay in step with FARM_TIME_ZONE in
+   * src/lib/format.ts, which itself must stay in step with
+   * 'timezone' in the backend's config/app.php.
+   */
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Lagos',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
 }
 
 /**
