@@ -164,7 +164,7 @@ export default function CycleDetailPage({ params }: { params: Promise<{ id: stri
             <div className="flex rounded-md bg-black/15 p-0.5">
               {[
                 { key: 'results',  label: 'Cycle results' },
-                { key: 'climate',  label: 'Pen climate' },
+                { key: 'climate',  label: `${unitNoun} climate` },
                 { key: 'finance',  label: 'Finance' },
               ].map((t) => (
                 <button
@@ -255,7 +255,15 @@ function ResultsTab({
   pen?: PenDto;
   cycleLabel: string;
 }) {
-  const { stockPlural, stockDrinksWater, hasVaccination, cycle: cycleNoun, vertical } = useVertical();
+  const {
+    stockPlural,
+    stockDrinksWater,
+    hasVaccination,
+    hasFeed,
+    hasHarvest,
+    cycle: cycleNoun,
+    vertical,
+  } = useVertical();
 
   /**
    * The list promises what the wizard will actually ask.
@@ -273,7 +281,10 @@ function ResultsTab({
   const cycleNounLower = (cycleNoun ?? 'cycle').toLowerCase();
 
   const recordKinds = [
-    'feed',
+    // 'feed' used to sit here unconditionally, so a grower was
+    // promised a feed step on tomatoes. Harvest is what replaces it.
+    ...(hasFeed ? ['feed'] : []),
+    ...(hasHarvest ? ['harvest'] : []),
     ...(stockDrinksWater ? ['water'] : []),
     'mortality',
     ...(hasVaccination ? ['vaccines'] : []),

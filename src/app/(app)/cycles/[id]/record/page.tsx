@@ -179,7 +179,14 @@ export default function RecordWizardPage({ params }: { params: Promise<{ id: str
    * restored from the persisted offline cache, written by an older
    * build, and one put in the cache by the background warmer.
    */
-  const { stockDrinksWater } = useVertical();
+  const {
+    stockDrinksWater,
+    hasFeed,
+    hasVaccination,
+    hasStockWeight,
+    hasStockSales,
+    stock,
+  } = useVertical();
 
   const safeGuidance = useMemo(
     () => (guidance.data ? withSafeSections(guidance.data) : undefined),
@@ -188,7 +195,14 @@ export default function RecordWizardPage({ params }: { params: Promise<{ id: str
 
   const stepList = useMemo(() => {
     if (!safeGuidance || !prefs.data) return null;
-    return buildStepList(safeGuidance, prefs.data.preferences, stockDrinksWater);
+    return buildStepList(safeGuidance, prefs.data.preferences, {
+      stockDrinksWater,
+      hasFeed,
+      hasVaccination,
+      hasStockWeight,
+      hasStockSales,
+      stock,
+    });
   }, [safeGuidance, prefs.data, stockDrinksWater]);
 
   const totalSteps = (stepList?.length ?? 0) + 1; // +1 for date picker
@@ -493,8 +507,29 @@ interface WizardStep {
 function buildStepList(
   guidance: DailyRecordGuidance,
   prefs: MyPreferencesDto,
-  stockDrinksWater: boolean,
+  /**
+   * The vertical's capabilities, passed as one object rather than a
+   * growing list of booleans. Five of these had to be threaded in at
+   * once; a sixth should not change this signature again.
+   */
+  caps: {
+    stockDrinksWater: boolean;
+    hasFeed: boolean;
+    hasVaccination: boolean;
+    hasStockWeight: boolean;
+    hasStockSales: boolean;
+    stock: string;
+  },
 ): WizardStep[] {
+  const {
+    stockDrinksWater,
+    hasFeed,
+    hasVaccination,
+    hasStockWeight,
+    hasStockSales,
+    stock,
+  } = caps;
+  const stockWord = stock.charAt(0).toUpperCase() + stock.slice(1);
   // `?? {}` because this is reached with whatever the cache held.
   //
   // Every line below does `eff.<section>?.include`, which throws the
@@ -511,7 +546,14 @@ function buildStepList(
 
   const steps: WizardStep[] = [];
 
-  if (eff.feed?.include)        steps.push({ kind: 'feed',        label: 'Feed consumption' });
+  // Same rule as water below, and for the same reason: a greenhouse
+  // created before these flags existed already has feed switched on
+  // in its stored preferences, so gating the settings screen alone
+  // would have kept asking a grower how much Starter, Grower or
+  // Finisher the tomatoes ate today.
+  if (eff.feed?.include && hasFeed) {
+    steps.push({ kind: 'feed', label: 'Feed consumption' });
+  }
   // THE VERTICAL DECIDES WHETHER THIS QUESTION EXISTS, not the
   // preference. An aquaculture farm created before this flag landed
   // can already have water switched on in its settings, so reading
@@ -520,17 +562,25 @@ function buildStepList(
   if (eff.water?.include && stockDrinksWater) {
     steps.push({ kind: 'water', label: 'Water consumption' });
   }
-  if (eff.vaccination?.include) steps.push({ kind: 'vaccination', label: 'Vaccination' });
+  if (eff.vaccination?.include && hasVaccination) {
+    steps.push({ kind: 'vaccination', label: 'Vaccination' });
+  }
   if (eff.treatment?.include)   steps.push({ kind: 'treatment',   label: 'Treatment' });
 
   // Bird count appears when any of its sub-flags are on. The figma's
   // step shows all four sub-fields together, so we don't split them.
   const bc = eff.bird_count ?? {};
-  if (bc.dead || bc.culled || bc.sold || bc.lost) {
-    steps.push({ kind: 'bird_count', label: 'Bird count' });
+  // `sold` only counts toward opening the step where the stock itself
+  // is what gets sold. A greenhouse sells tomatoes, not plants.
+  const countsSold = !!bc.sold && hasStockSales;
+  if (bc.dead || bc.culled || countsSold || bc.lost) {
+    // Label was the literal "Bird count" on every vertical.
+    steps.push({ kind: 'bird_count', label: `${stockWord} count` });
   }
 
-  if (eff.bird_weight?.include) steps.push({ kind: 'weight', label: 'Bird weight' });
+  if (eff.bird_weight?.include && hasStockWeight) {
+    steps.push({ kind: 'weight', label: `${stockWord} weight` });
+  }
 
   // Layer-only steps. Three gates:
   //   1. Production type must include eggs (layer or mixed).

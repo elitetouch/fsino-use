@@ -8,6 +8,7 @@ import {
   EggCollectionCard, EggSizeCard, EggWeightCard, VaccinationCard,
 } from '@/components/app/cycle-cards';
 import { CostProjectionCard, HarvestForecastCard, PeerBenchmarkCard } from '@/components/app/insight-cards';
+import { HarvestYieldCard, DaysToFirstPickCard } from '@/components/app/harvest-cards';
 import { endpoints, type FlockDto } from '@/lib/api';
 import { useVertical } from '@/lib/vertical';
 
@@ -50,7 +51,23 @@ export function CycleCardsGrid({
     staleTime: 30_000,
   });
 
-  const { hasEggs, stockDrinksWater, vertical } = useVertical();
+  const { hasEggs, stockDrinksWater, vertical, hasHarvest } = useVertical();
+
+  /**
+   * The harvest report, for a vertical that picks rather than sells
+   * its stock. Keyed on the cycle, not the pen: two crops in the same
+   * bay must not share a cache entry, for the same reason the pen
+   * dashboard above is keyed on cycle.id.
+   *
+   * Only fetched where it will be rendered, so a poultry farm pays
+   * nothing for it.
+   */
+  const harvest = useQuery({
+    queryKey: ['harvest-report', cycle.id],
+    queryFn: () => endpoints.getHarvestReport(cycle.id),
+    enabled: hasHarvest,
+    staleTime: 30_000,
+  });
   const cards = dashboard.data?.cards;
   // FlockDto.productionType uses "dual_purpose" but the dashboard
   // payload uses "mixed"; tolerate both so the egg-collection card
@@ -123,6 +140,46 @@ export function CycleCardsGrid({
    * behind all of it. What it drops is vaccination, drinking water
    * and eggs.
    */
+  /**
+   * A crop keeps what is true of a plant under glass: what it has
+   * yielded, when it started yielding, what died, what the run will
+   * cost, how it compares with the last one, and the forecast.
+   *
+   * What it drops is every question that belongs to livestock. Before
+   * this branch existed a greenhouse fell through to the poultry set
+   * below and was asked for feed consumption and its conversion rate,
+   * shown a "Plant weight" card, told "No plants sold from this bay
+   * yet", and given a vaccination record, on tomatoes. Picking is
+   * what a grower comes to this page for and was the one thing not on
+   * it.
+   *
+   * Irrigation takes the same branch: it also has hasHarvest, also
+   * grows a crop, and also has no stock to feed, weigh or vaccinate.
+   */
+  if (hasHarvest) {
+    return (
+      <div className="grid gap-3 lg:grid-cols-2">
+        <BreedSummaryCard flock={cycle} />
+        <HarvestYieldCard data={harvest.data} onEdit={openRecord} />
+        <DaysToFirstPickCard data={harvest.data} />
+        {/* A plant does die, and a grower does want the count. The
+            card's own copy is what still needs the livestock taken
+            out of it; the question itself is legitimate here. */}
+        <MortalityCard data={cards?.mortality} onEdit={openRecord} />
+        {stockDrinksWater && (
+          <WaterConsumptionCard data={cards?.water} onEdit={openRecord} />
+        )}
+        {isVisible(cards?.harvestForecast) && (
+          <HarvestForecastCard data={cards?.harvestForecast} />
+        )}
+        {isVisible(cards?.peerBenchmark) && (
+          <PeerBenchmarkCard data={cards?.peerBenchmark} />
+        )}
+        {cards?.costProjection && <CostProjectionCard data={cards?.costProjection} />}
+      </div>
+    );
+  }
+
   if (vertical === 'aquaculture') {
     return (
       <div className="grid gap-3 lg:grid-cols-2">

@@ -110,7 +110,7 @@ export function DatePickerStep({
       <StepShell
         sectionIcon={<Calendar className="h-3.5 w-3.5" />}
         sectionLabel="Select date"
-        stepIndex={0}
+        stepIndex={null}
         stepCount={stepCount}
         onCancel={onCancel}
         onLearnMore={() => setDrawerOpen(true)}

@@ -20,6 +20,7 @@ import { useVertical } from '@/lib/vertical';
 import {
   expenseCategoryLabels,
   EXPENSE_CATEGORY_KEYS,
+  expenseCategoryKeysFor,
 } from '@/lib/expense-categories';
 import { CURRENCIES, DEFAULT_CURRENCY } from '@/lib/currencies';
 import { LoadFailed } from '@/components/app/load-failed';
@@ -40,10 +41,17 @@ import { failedWithNothingToShow } from '@/lib/load-failure';
  * daily records) and the row stays in the ledger struck through.
  */
 
+/**
+ * Every key, for anything that must render a category it was not
+ * offered. The PICKERS below take their list from
+ * expenseCategoryKeysFor, so a grower is never offered feed.
+ */
 const CATEGORY_KEYS = EXPENSE_CATEGORY_KEYS;
 
 export default function ExpensesPage() {
-  const { hasCycles, cyclePlural, stockPurchaseLabel } = useVertical();
+  const { hasCycles, cyclePlural, stockPurchaseLabel, hasFeed, hasVaccination } =
+    useVertical();
+  const offeredCategories = expenseCategoryKeysFor({ hasFeed, hasVaccination });
   const CATEGORY_LABELS = expenseCategoryLabels(stockPurchaseLabel);
   // Scopes the flocks cache to this farm — without it, switching
   // farms reused the previous farm's cached list.
@@ -191,7 +199,7 @@ export default function ExpensesPage() {
           className="h-9 rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.78125rem]"
         >
           <option value="">All categories</option>
-          {CATEGORY_KEYS.map((k) => (
+          {offeredCategories.map((k) => (
             <option key={k} value={k}>{CATEGORY_LABELS[k]}</option>
           ))}
         </select>
@@ -323,11 +331,25 @@ function AddExpenseDialog({
   /** Vendors already used on this farm, for the suggestion list. */
   knownVendors: string[];
 }) {
-  const { hasCycles, cycle, stockPurchaseLabel } = useVertical();
+  const { hasCycles, cycle, stockPurchaseLabel, hasFeed, hasVaccination } =
+    useVertical();
+  const offeredCategories = expenseCategoryKeysFor({ hasFeed, hasVaccination });
   const CATEGORY_LABELS = expenseCategoryLabels(stockPurchaseLabel);
   const qc = useQueryClient();
   const [flockId, setFlockId] = useState<string>(hasCycles ? flocks[0]?.id ?? '' : '');
-  const [category, setCategory] = useState<ExpenseCategory>('feed');
+  /**
+   * Defaults to the first category this farm is actually offered.
+   *
+   * It used to default to 'feed' outright. Once feed stopped being
+   * offered to a greenhouse, a <select> whose value matches no
+   * option displays the first one instead while the state still
+   * says 'feed', so a grower filing the cost of netting would have
+   * seen "Seedlings / planting" selected and filed it under Feed.
+   * A picker must never disagree with the value it will submit.
+   */
+  const [category, setCategory] = useState<ExpenseCategory>(
+    () => expenseCategoryKeysFor({ hasFeed, hasVaccination })[0] ?? 'other',
+  );
   const [amount, setAmount] = useState<string>('');
   const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY);
   const [date, setDate] = useState<string>(() => todayOnFarm());
@@ -413,7 +435,7 @@ function AddExpenseDialog({
               onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
               className="h-10 w-full rounded-md border border-[var(--color-brand-input-border)] bg-[var(--color-brand-surface)] px-2 text-[0.8125rem]"
             >
-              {CATEGORY_KEYS.map((k) => (
+              {offeredCategories.map((k) => (
                 <option key={k} value={k}>{CATEGORY_LABELS[k]}</option>
               ))}
             </select>

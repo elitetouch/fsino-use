@@ -2558,7 +2558,9 @@ function chronologicalOrder(items: VaccinationItemDto[]): VaccinationItemDto[] {
 
 // ────────────── PRIMITIVES ──────────────
 
-function Card({ children, className }: { children: React.ReactNode; className?: string }) {
+/** Exported so the harvest cards share this exact shell rather than
+ *  growing a second, slightly different card. */
+export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <article
       className={cn(
@@ -2571,7 +2573,7 @@ function Card({ children, className }: { children: React.ReactNode; className?: 
   );
 }
 
-function CardHeader({
+export function CardHeader({
   icon: Icon,
   title,
   rightSlot,

@@ -59,7 +59,17 @@ export function StepShell({
   sectionLabel: string;
   /** Tint of the section pill — green by default, red for warnings. */
   sectionTint?: 'green' | 'amber' | 'rose';
-  stepIndex: number;        // 1-based
+  /**
+   * 1-based. Pass null for a screen that is not one of the counted
+   * steps.
+   *
+   * The date picker passed 0 into a counter documented as 1-based,
+   * so the first thing a farmer saw on opening Add record was
+   * "STEP 0 OF 4". Picking the date is not step zero of anything; it
+   * is what you do before the steps start, so it now shows no
+   * counter at all.
+   */
+  stepIndex: number | null;
   stepCount: number;
   /** When true, render the "Editing" badge in the section pill. */
   editing?: boolean;
@@ -158,9 +168,11 @@ export function StepShell({
               </button>
             )}
           </div>
-          <p className="shrink-0 text-[0.6875rem] font-bold uppercase tracking-wider">
-            Step {stepIndex} of {stepCount}
-          </p>
+          {stepIndex !== null && (
+            <p className="shrink-0 text-[0.6875rem] font-bold uppercase tracking-wider">
+              Step {stepIndex} of {stepCount}
+            </p>
+          )}
         </div>
       </div>
 
