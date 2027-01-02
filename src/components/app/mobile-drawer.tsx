@@ -76,7 +76,12 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
                     className={cn(
                       'flex h-11 items-center gap-2.5 rounded-lg px-3 text-[0.8125rem] font-medium transition-colors',
                       active
-                        ? 'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]'
+                        /* Matches the sidebar: the active item
+                           carries the vertical's accent, so the phone
+                           and the desktop tell a farmer the same
+                           thing. The user tests on Chrome for iOS, so
+                           this is the one that gets seen. */
+                        ? 'bg-[var(--color-vertical-accent)] text-[var(--color-vertical-deep)]'
                         : 'text-[var(--color-brand-fg-soft)] hover:bg-[var(--color-brand-surface-soft)]',
                     )}
                   >

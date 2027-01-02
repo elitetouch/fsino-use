@@ -8,7 +8,8 @@ import { MobileDrawer } from '@/components/app/mobile-drawer';
 import { VerifyEmailBanner } from '@/components/app/verify-email-banner';
 import { AccessGuard, ruleForPath } from '@/lib/access';
 import { readToken } from '@/lib/auth';
-import { useVerticalRouteGuard } from '@/lib/vertical';
+import { useVerticalRouteGuard, useVertical } from '@/lib/vertical';
+import { verticalAttr } from '@/lib/vertical-theme';
 
 const TITLE_BY_PATH: Record<string, string> = {
   '/home':        'Dashboard',
@@ -73,9 +74,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   // cycles, so the cycle-only routes are not "empty" for it — they do
   // not apply, and it is sent to its own dashboard instead.
   const redirectingVertical = useVerticalRouteGuard(pathname);
+  const { vertical } = useVertical();
 
   return (
-    <div className="flex min-h-screen bg-[var(--color-brand-surface-soft)]">
+    /* The vertical is written as an attribute, not an inline style,
+       so the stylesheets can answer it per theme. globals.css holds
+       the light accents and styles/dark.css the dark ones; an inline
+       style would have beaten both and stayed light in dark mode. */
+    <div
+      {...verticalAttr(vertical)}
+      className="flex min-h-screen bg-[var(--color-brand-surface-soft)]"
+    >
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar title={title} onOpenDrawer={() => setDrawer(true)} />

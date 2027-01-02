@@ -38,6 +38,11 @@ import {
   type PeerComparison,
   type YieldSummary,
 } from '@/lib/greenhouse';
+import {
+  LeadVerdict,
+  Instrument,
+  InstrumentRow,
+} from '@/components/app/dashboard-kit';
 import { cn } from '@/lib/utils';
 import { LoadFailed } from '@/components/app/load-failed';
 import { failedWithNothingToShow } from '@/lib/load-failure';
@@ -388,78 +393,78 @@ function BayCard({ row, unit }: { row: Row; unit: string }) {
 
       {!loading && hasDevice && temp !== null && band && tone && (
         <>
-          <div className="mt-5 flex items-end gap-4">
-            <div>
-              <p className="flex items-baseline gap-1 font-extrabold tabular-nums text-[var(--color-brand-fg)]">
-                <span style={{ fontSize: '2.25rem', lineHeight: 1 }}>
-                  {temp.toFixed(1)}
-                </span>
-                <span className="text-base">°C</span>
-              </p>
-              <p className="mt-1 text-[0.6875rem] text-[var(--color-brand-muted)]">
-                warmest probe
-              </p>
-            </div>
-            <span
-              className={cn(
-                'mb-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold',
-                tone.bg,
-                tone.fg,
-              )}
-            >
-              <span className={cn('h-1.5 w-1.5 rounded-full', tone.dot)} />
-              {band.headline}
-            </span>
-          </div>
+          {/* THE VERDICT LEADS. This card used to open on "31.6 C /
+              warmest probe" with the sentence explaining what to do
+              about it in grey underneath. A grower does not come to
+              this screen for a number, they come to find out whether
+              the house is right, so the answer is now the largest
+              thing on the card and the readings sit under it.
 
-          {band.status === 'critical' && (
-            <p className="mt-3 flex gap-2 rounded-xl bg-[var(--color-state-danger-bg)] px-3 py-2.5 text-xs leading-relaxed text-[var(--color-state-danger-fg)]">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>{band.note}</span>
-            </p>
-          )}
-
-          {band.status !== 'critical' && (
-            <p className="mt-2 text-xs leading-relaxed text-[var(--color-brand-muted)]">
-              {band.note}
-            </p>
-          )}
-
-          <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-[var(--color-brand-border)] pt-4">
-            <Metric
-              icon={<Droplets className="h-3.5 w-3.5" />}
-              label="Humidity"
-              value={humidity === null ? '—' : `${humidity.toFixed(0)}%`}
-            />
-            <Metric
-              icon={<ThermometerSun className="h-3.5 w-3.5" />}
-              label="VPD"
-              value={
-                vpd === null || vpd.level === 'not_applicable'
-                  ? '—'
-                  : `${vpd.kpa.toFixed(2)} kPa`
+              The VPD advice is folded in here too, rather than
+              trailing the instruments, because "too dry" and "over
+              the night band" are the same question to a farmer: is
+              the air wrong, and what do I do. */}
+          <div className="mt-4">
+            <LeadVerdict
+              headline={
+                vpd && vpd.level !== 'good' && vpd.level !== 'not_applicable'
+                  ? `${band.headline}. ${vpd.label}.`
+                  : band.headline
+              }
+              detail={
+                vpd && vpd.level !== 'good' && vpd.level !== 'not_applicable'
+                  ? vpd.note
+                  : band.note
               }
               tone={
-                vpd?.level === 'too_dry' || vpd?.level === 'too_humid'
-                  ? 'warn'
-                  : undefined
+                band.status === 'critical'
+                  ? 'critical'
+                  : band.status === 'ok'
+                    ? 'settled'
+                    : 'attention'
+              }
+              icon={band.status === 'critical' ? AlertTriangle : undefined}
+            />
+          </div>
+
+          <InstrumentRow>
+            <Instrument
+              plain="Warmest spot in the house"
+              term="air temperature"
+              value={temp.toFixed(1)}
+              unit="°C"
+              tone={band.status === 'critical' ? 'bad' : band.status === 'ok' ? 'normal' : 'warn'}
+            />
+            <Instrument
+              plain="Moisture in the air"
+              term="relative humidity"
+              value={humidity === null ? null : humidity.toFixed(0)}
+              unit="%"
+            />
+            {/* Not removed, demoted and explained. A smallholder does
+                not know what a kilopascal is; a commercial grower
+                does, and the figure is the right one, so the plain
+                description leads and the term follows. */}
+            <Instrument
+              plain="How hard the air pulls water from the leaf"
+              term="VPD"
+              value={
+                vpd === null || vpd.level === 'not_applicable'
+                  ? null
+                  : vpd.kpa.toFixed(2)
+              }
+              unit="kPa"
+              tone={
+                vpd?.level === 'too_dry' || vpd?.level === 'too_humid' ? 'warn' : 'normal'
               }
             />
-            <Metric
-              icon={<Wind className="h-3.5 w-3.5" />}
-              label="CO₂"
-              value={co2 === null ? '—' : `${co2.toFixed(0)} ppm`}
+            <Instrument
+              plain="Air the plants breathe"
+              term="CO₂"
+              value={co2 === null ? null : co2.toFixed(0)}
+              unit="ppm"
             />
-          </dl>
-
-          {vpd && vpd.level !== 'good' && (
-            <p className="mt-2.5 text-xs leading-relaxed text-[var(--color-brand-muted)]">
-              <strong className="font-bold text-[var(--color-brand-fg)]">
-                {vpd.label}:
-              </strong>{' '}
-              {vpd.note}
-            </p>
-          )}
+          </InstrumentRow>
         </>
       )}
 

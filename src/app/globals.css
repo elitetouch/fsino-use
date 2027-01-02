@@ -61,6 +61,15 @@
      so the button looks like the brand and the label can be read. */
   --color-brand-primary-fill: #0d6b31;   /* 6.64:1 with white */
 
+  /* Per-vertical accent. Defaults to the poultry green, so a screen
+     rendered outside the shell resolves to the brand colour rather
+     than to nothing. The per-vertical values are at the foot of this
+     file; the dark ones are in styles/dark.css. */
+  --color-vertical-primary: #15a34a;
+  --color-vertical-deep: #0a5b29;
+  --color-vertical-accent: #d6f5e3;
+  --color-vertical-fill: #0d6b31;
+
   /* States */
   --color-brand-danger: #c1272d;
   --color-brand-warning: #d97706;
@@ -354,4 +363,71 @@ button {
     opacity: 1;
     transform: none;
   }
+}
+
+
+/* ─────────────────── Per-vertical accent (light) ───────────────────
+
+   ONE ACCENT PER VERTICAL, so a farmer who switches from a pond to a
+   bay can see the screen changed hands before reading a word of it.
+   Customers had reported mixing the verticals up, and colour is the
+   only cue that works before reading.
+
+   WHAT CONSTRAINED THESE VALUES:
+
+   - Amber, orange and red were not available. They mean warning and
+     critical in this app, and an accent borrowing one would make a
+     healthy screen look alarming.
+   - Poultry keeps the brand green exactly. It is the flagship and
+     what existing customers recognise.
+   - Every `deep` clears 7:1 on white and 4.5:1 on its own accent;
+     every `fill` clears 4.5:1 carrying white text. Measured, not
+     eyeballed. The ratio is in each comment.
+   - The five hues sit 54, 33, 33 and 32 degrees apart, so they read
+     as one family and no two can be confused. A first draft gave
+     greenhouse #2f7d32, which is a few degrees off the poultry green
+     and would have been indistinguishable beside it.
+
+   The attribute is written by the app shell. See
+   src/lib/vertical-theme.ts. */
+
+[data-vertical='poultry'] {
+  --color-vertical-primary: #15a34a;
+  --color-vertical-deep: #0a5b29;      /* 8.26:1 on white, 7.09 on accent */
+  --color-vertical-accent: #d6f5e3;
+  --color-vertical-fill: #0d6b31;      /* 6.64:1 with white */
+}
+
+/* Olive-lime: new growth under glass, deliberately on the yellow side
+   of green so it cannot be read as the poultry green. */
+[data-vertical='greenhouse'] {
+  --color-vertical-primary: #5ea50f;
+  --color-vertical-deep: #315705;      /* 8.41:1 on white, 7.35 on accent */
+  --color-vertical-accent: #e6f5d1;
+  --color-vertical-fill: #44750b;      /* 5.53:1 with white */
+}
+
+/* Pond teal: standing water. */
+[data-vertical='aquaculture'] {
+  --color-vertical-primary: #0e9a8e;
+  --color-vertical-deep: #0a5a53;      /* 8.08:1 on white, 6.80 on accent */
+  --color-vertical-accent: #cef3ee;
+  --color-vertical-fill: #0c6d64;      /* 6.20:1 with white */
+}
+
+/* A clearer blue than the pond: water that is delivered, not standing. */
+[data-vertical='irrigation'] {
+  --color-vertical-primary: #1179d6;
+  --color-vertical-deep: #0a487f;      /* 9.35:1 on white, 7.38 on accent */
+  --color-vertical-accent: #d2e7fc;
+  --color-vertical-fill: #0d5aa3;      /* 6.98:1 with white */
+}
+
+/* Indigo: cold. The furthest from green, because nothing grows in a
+   cold room. */
+[data-vertical='cold_chain'] {
+  --color-vertical-primary: #5b5bd6;
+  --color-vertical-deep: #3a3a99;      /* 9.35:1 on white, 7.23 on accent */
+  --color-vertical-accent: #e0e0fb;
+  --color-vertical-fill: #4646b5;      /* 7.49:1 with white */
 }

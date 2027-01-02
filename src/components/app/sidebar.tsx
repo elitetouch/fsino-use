@@ -86,8 +86,14 @@ function SidebarLink({ href, label, icon: Icon, beta }: NavItem) {
       href={href}
       className={cn(
         'group flex h-10 items-center gap-2.5 rounded-lg px-3 text-[0.8125rem] font-medium transition-colors',
+        /* THE ACTIVE ITEM CARRIES THE VERTICAL'S ACCENT. This is the
+           one element on every screen, so it is the cheapest place to
+           tell a farmer which farm they are looking at, and it costs
+           them no reading. The deep-on-accent pairing is measured for
+           all five verticals in both themes: at least 4.5:1 light and
+           7:1 dark. See globals.css and styles/dark.css. */
         active
-          ? 'bg-[var(--color-brand-accent)] text-[var(--color-brand-primary-deep)]'
+          ? 'bg-[var(--color-vertical-accent)] text-[var(--color-vertical-deep)]'
           : 'text-[var(--color-brand-fg-soft)] hover:bg-[var(--color-brand-surface-soft)]',
       )}
     >
@@ -95,7 +101,7 @@ function SidebarLink({ href, label, icon: Icon, beta }: NavItem) {
         className={cn(
           'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors',
           active
-            ? 'bg-[var(--color-brand-primary)]/15 text-[var(--color-brand-primary-deep)]'
+            ? 'bg-[var(--color-vertical-primary)]/15 text-[var(--color-vertical-deep)]'
             : 'bg-[var(--color-brand-surface-soft)] text-[var(--color-brand-muted)] group-hover:bg-[var(--color-brand-surface)]',
         )}
       >
@@ -110,7 +116,7 @@ function SidebarLink({ href, label, icon: Icon, beta }: NavItem) {
       <ChevronRight
         className={cn(
           'h-3.5 w-3.5 shrink-0 transition-opacity',
-          active ? 'opacity-100 text-[var(--color-brand-primary-deep)]' : 'opacity-0 group-hover:opacity-60',
+          active ? 'opacity-100 text-[var(--color-vertical-deep)]' : 'opacity-0 group-hover:opacity-60',
         )}
       />
     </Link>

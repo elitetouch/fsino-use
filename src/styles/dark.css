@@ -360,3 +360,90 @@
     --color-brand-primary-fill: var(--dark-primary);
   }
 }
+
+/* ─────────────────── Per-vertical accent (dark) ───────────────────
+
+   The dark half of the accents declared at the foot of globals.css.
+
+   `deep` INVERTS ITS MEANING HERE. In the light theme it is a dark
+   colour on white; in the dark it is a light colour on a dark
+   surface. Same variable, same job (text and icons in the vertical's
+   colour), opposite end of the scale. `accent` likewise stops being a
+   pale wash and becomes a dark one.
+
+   MEASURED AGAINST --dark-surface-soft, the lightest dark surface and
+   so the hardest case, to the 7:1 AAA bar this file moved to after
+   body copy at the 4.5:1 AA floor was reported as hard to read. The
+   ratio in each comment is against surface-soft; all five are more
+   comfortable again on the card and the page.
+
+   `fill` stays a mid-tone carrying WHITE text in both themes, so a
+   primary button does not change meaning between them.
+
+   Both blocks below repeat the same values rather than sharing them,
+   matching how the rest of this file handles the no-JavaScript
+   fallback. */
+
+:root[data-theme='dark'] [data-vertical='poultry'] {
+  --color-vertical-primary: #6fe09a;
+  --color-vertical-deep: #6fe09a;      /* 9.72:1 on surface-soft */
+  --color-vertical-accent: #10301d;
+  --color-vertical-fill: #0d6b31;
+}
+:root[data-theme='dark'] [data-vertical='greenhouse'] {
+  --color-vertical-primary: #b4e468;
+  --color-vertical-deep: #b4e468;      /* 10.81:1 on surface-soft */
+  --color-vertical-accent: #212e0d;
+  --color-vertical-fill: #44750b;
+}
+:root[data-theme='dark'] [data-vertical='aquaculture'] {
+  --color-vertical-primary: #5ce3d2;
+  --color-vertical-deep: #5ce3d2;      /* 10.15:1 on surface-soft */
+  --color-vertical-accent: #0b302c;
+  --color-vertical-fill: #0c6d64;
+}
+:root[data-theme='dark'] [data-vertical='irrigation'] {
+  --color-vertical-primary: #7cc2fb;
+  --color-vertical-deep: #7cc2fb;      /* 8.33:1 on surface-soft */
+  --color-vertical-accent: #0d2740;
+  --color-vertical-fill: #0d5aa3;
+}
+:root[data-theme='dark'] [data-vertical='cold_chain'] {
+  --color-vertical-primary: #b0b0fb;
+  --color-vertical-deep: #b0b0fb;      /* 7.93:1 on surface-soft */
+  --color-vertical-accent: #1f1f42;
+  --color-vertical-fill: #4646b5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) [data-vertical='poultry'] {
+    --color-vertical-primary: #6fe09a;
+    --color-vertical-deep: #6fe09a;
+    --color-vertical-accent: #10301d;
+    --color-vertical-fill: #0d6b31;
+  }
+  :root:not([data-theme]) [data-vertical='greenhouse'] {
+    --color-vertical-primary: #b4e468;
+    --color-vertical-deep: #b4e468;
+    --color-vertical-accent: #212e0d;
+    --color-vertical-fill: #44750b;
+  }
+  :root:not([data-theme]) [data-vertical='aquaculture'] {
+    --color-vertical-primary: #5ce3d2;
+    --color-vertical-deep: #5ce3d2;
+    --color-vertical-accent: #0b302c;
+    --color-vertical-fill: #0c6d64;
+  }
+  :root:not([data-theme]) [data-vertical='irrigation'] {
+    --color-vertical-primary: #7cc2fb;
+    --color-vertical-deep: #7cc2fb;
+    --color-vertical-accent: #0d2740;
+    --color-vertical-fill: #0d5aa3;
+  }
+  :root:not([data-theme]) [data-vertical='cold_chain'] {
+    --color-vertical-primary: #b0b0fb;
+    --color-vertical-deep: #b0b0fb;
+    --color-vertical-accent: #1f1f42;
+    --color-vertical-fill: #4646b5;
+  }
+}
